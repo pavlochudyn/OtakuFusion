@@ -49,9 +49,23 @@ export default function PrivacyPolicyPage() {
               text={
                 <>
                   {t('privacy.s10Text')}{' '}
-                  <span className="font-semibold text-[var(--color-brand-orange)]">
-                    maks.chudin567@gmail.com
-                  </span>
+                  <a
+                    className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
+                    href="https://github.com/pavlochudyn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub
+                  </a>
+                  {' · '}
+                  <a
+                    className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
+                    href="https://www.linkedin.com/in/pavlo-chudyn-978547246"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    LinkedIn
+                  </a>
                 </>
               }
             />

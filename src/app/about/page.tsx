@@ -43,6 +43,25 @@ export default function AboutPage() {
           <p className="text-lg text-center mt-4 font-medium text-[var(--color-brand-orange)]">
             {t('about.cta')}
           </p>
+          <p className="text-center text-lg">
+            <a
+              className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
+              href="https://github.com/pavlochudyn"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+            {' · '}
+            <a
+              className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
+              href="https://www.linkedin.com/in/pavlo-chudyn-978547246"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>
+          </p>
         </div>
       </div>
     </div>

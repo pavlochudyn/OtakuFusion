@@ -35,36 +35,34 @@ export const metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: 'OtakuFusion',
   title: {
-    default: 'OtakuFusion — Free Anime Streaming in HD',
+    default: 'OtakuFusion — Portfolio demo',
     template: '%s · OtakuFusion',
   },
   description:
-    'Stream anime online in HD with subtitles and dubs. Pick up where you left off, browse new releases, and save favorites on OtakuFusion.',
+    'Personal portfolio demo of an anime catalog, HLS player, and accounts. Not a commercial streaming service. Third-party media stays with its owners.',
   keywords: [
     'OtakuFusion',
-    'anime streaming',
-    'watch anime online',
-    'anime sub',
-    'anime dub',
-    'HD anime',
-    'continue watching anime',
+    'portfolio',
+    'Next.js',
+    'HLS player',
+    'anime catalog demo',
   ],
-  authors: [{ name: 'OtakuFusion' }],
-  creator: 'OtakuFusion',
+  authors: [{ name: 'Pavlo Chudyn', url: 'https://github.com/pavlochudyn' }],
+  creator: 'Pavlo Chudyn',
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: siteUrl,
     siteName: 'OtakuFusion',
-    title: 'OtakuFusion — Free Anime Streaming in HD',
+    title: 'OtakuFusion — Portfolio demo',
     description:
-      'Stream anime online in HD with subtitles and dubs. Continue watching, discover series, and save favorites.',
+      'Personal portfolio demo of an anime catalog, HLS player, and accounts. Not a commercial streaming service.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'OtakuFusion — Free Anime Streaming in HD',
+    title: 'OtakuFusion — Portfolio demo',
     description:
-      'Stream anime online in HD with subtitles and dubs on OtakuFusion.',
+      'Personal portfolio demo. Not a commercial streaming service.',
   },
   robots: {
     index: true,

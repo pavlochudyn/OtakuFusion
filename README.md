@@ -8,7 +8,7 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![CI](https://github.com/Pashahu1/OtakuFusion/actions/workflows/ci.yml/badge.svg)](https://github.com/Pashahu1/OtakuFusion/actions/workflows/ci.yml)
+[![CI](https://github.com/pavlochudyn/OtakuFusion/actions/workflows/ci.yml/badge.svg)](https://github.com/pavlochudyn/OtakuFusion/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-otaku--fusion.vercel.app-9146FF?style=flat-square)](https://otaku-fusion.vercel.app/)
 
 [Live demo](https://otaku-fusion.vercel.app/) · [Features](#features) · [Playback](#playback) · [Quick start](#quick-start) · [Deploy](#deployment-vercel)
@@ -30,7 +30,7 @@ OtakuFusion is a full-stack **Next.js 16** (App Router) app for browsing and wat
 
 **Live demo:** [https://otaku-fusion.vercel.app/](https://otaku-fusion.vercel.app/)
 
-This is a **portfolio / educational project**, not a licensed commercial streaming service.
+This is a **personal portfolio and educational project**. It is not a commercial streaming service. The author does not monetize the site, sell access, or claim ownership of any anime, video, subtitles, or artwork. Metadata and playback, when they work, come from public third-party APIs and stay the property of their owners. See [LICENSE](LICENSE) for the source-code grant and the portfolio notice.
 
 ---
 
@@ -240,7 +240,7 @@ flowchart LR
 ### 1. Clone & install
 
 ```bash
-git clone https://github.com/Pashahu1/OtakuFusion.git
+git clone https://github.com/pavlochudyn/OtakuFusion.git
 cd OtakuFusion
 npm install
 ```
@@ -397,7 +397,7 @@ workers/
 - [ ] Optional: deploy `workers/hls-relay`, set `NEXT_PUBLIC_M3U8_PROXY_BASE`
 - [ ] Redeploy after any `NEXT_PUBLIC_*` change
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Pashahu1/OtakuFusion)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/pavlochudyn/OtakuFusion)
 
 **Smoke test (~5 min)**
 
@@ -425,9 +425,8 @@ workers/
 
 **Pavlo Chudyn** — Software Engineer
 
-[![GitHub](https://img.shields.io/badge/GitHub-Pashahu1-181717?style=flat-square&logo=github)](https://github.com/Pashahu1)
+[![GitHub](https://img.shields.io/badge/GitHub-pavlochudyn-181717?style=flat-square&logo=github)](https://github.com/pavlochudyn)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-pavlo--chudyn-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/pavlo-chudyn-978547246)
-[![Telegram](https://img.shields.io/badge/Telegram-PashaChudin-26A5E4?style=flat-square&logo=telegram)](https://t.me/PashaChudin)
 
 ---
 

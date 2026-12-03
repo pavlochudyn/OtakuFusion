@@ -79,7 +79,7 @@ export function Footer() {
           <div className="footer__information">
             <Link
               className="footer__link"
-              href="https://github.com/Pashahu1"
+              href="https://github.com/pavlochudyn"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -88,21 +88,12 @@ export function Footer() {
             </Link>
             <Link
               className="footer__link"
-              href="https://t.me/PashaChudin"
+              href="https://www.linkedin.com/in/pavlo-chudyn-978547246"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Image width={20} height={20} src="/icon/telegram.svg" alt="" />
-              <span>Telegram</span>
-            </Link>
-            <Link
-              className="footer__link"
-              href="https://www.instagram.com/_chudin.pasha_/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image width={20} height={20} src="/icon/instagram.svg" alt="" />
-              <span>Instagram</span>
+              <Image width={20} height={20} src="/icon/linkedin.svg" alt="" />
+              <span>LinkedIn</span>
             </Link>
           </div>
         </div>
