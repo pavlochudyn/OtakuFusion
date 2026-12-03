@@ -137,7 +137,7 @@ export function setTracksPanelOpen(art: Artplayer, open: boolean): void {
   const layer = art.layers.tracksPanel as HTMLElement | undefined;
   if (!panel || !layer) return;
   panel.hidden = !open;
-  layer.style.pointerEvents = open ? 'auto' : 'none';
+  layer.style.pointerEvents = 'none';
   if (open) art.controls.show = true;
 }
 
