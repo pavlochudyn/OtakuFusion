@@ -24,6 +24,7 @@ type Props = {
   previewScope?: string;
   icon?: ReactNode;
   className?: string;
+  optionsClassName?: string;
   name?: string;
 };
 export function WaySelect({
@@ -37,6 +38,7 @@ export function WaySelect({
   previewScope,
   icon,
   className = '',
+  optionsClassName,
   name,
 }: Props) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -84,9 +86,13 @@ export function WaySelect({
           position="popper"
           sideOffset={7}
           collisionPadding={10}
-          className={
-            className === 'av-team' ? 'way-options way-audio' : 'way-options'
-          }
+          className={[
+            'way-options',
+            className === 'av-team' && 'way-audio',
+            optionsClassName,
+          ]
+            .filter(Boolean)
+            .join(' ')}
         >
           <Select.Viewport>
             {options.map((item) => (

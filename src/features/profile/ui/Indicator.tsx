@@ -1,28 +1,19 @@
 'use client';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useMotionEnabled } from '@/components/ui/motionPreference';
-import { LazyMotion } from 'motion/react';
-import * as m from 'motion/react-m';
 import './account.scss';
 
-const features = () =>
-  import('./pill-features').then((module) => module.default);
 const items = ':scope > a, :scope > button, :scope > .av-drop > button';
 const selected =
   '[aria-current="page"],[aria-pressed="true"],[data-current="true"]';
-// Tune the glide here. Size changes use scale, never animated CSS width.
-const glide = { duration: 0.31, ease: [0.22, 1, 0.36, 1] as const };
-
 export function MagneticGroup({
   children,
   className,
   label,
-  activeOnly = false,
 }: {
   children: ReactNode;
   className?: string;
   label?: string;
-  activeOnly?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const reduced = !useMotionEnabled();
@@ -35,22 +26,13 @@ export function MagneticGroup({
     const root = ref.current?.parentElement;
     if (!root) return;
     const group = root;
-    let hover: HTMLElement | undefined;
-    let focus: HTMLElement | undefined;
     const buttons = () =>
       Array.from(group.querySelectorAll<HTMLElement>(items));
-    const find = (e: Event) =>
-      buttons().find((el) => el.contains(e.target as Node));
     function update() {
       const list = buttons();
       const active = list.find((el) => el.matches(selected));
-      const el = activeOnly
-        ? (list.find((el) => el.querySelector(':scope > .way-pending')) ??
-          active)
-        : ((hover && list.includes(hover) ? hover : null) ??
-          (focus && list.includes(focus) ? focus : null) ??
-          list.find((el) => el.matches('[aria-expanded="true"]')) ??
-          active);
+      const el =
+        list.find((el) => el.querySelector(':scope > .way-pending')) ?? active;
       if (!el || !el.offsetWidth) {
         setTarget((old) => (old.visible ? { ...old, visible: false } : old));
         return;
@@ -71,24 +53,6 @@ export function MagneticGroup({
           ? old
           : { visible: true, transform }
       );
-    }
-    function over(e: PointerEvent) {
-      if (e.pointerType === 'touch') return;
-      hover = find(e);
-      update();
-    }
-    function leave() {
-      hover = undefined;
-      update();
-    }
-    function enter(e: FocusEvent) {
-      const el = find(e);
-      focus = el?.matches(':focus-visible') ? el : undefined;
-      update();
-    }
-    function blur() {
-      focus = undefined;
-      update();
     }
     const resize = new ResizeObserver(update);
     function observe() {
@@ -112,57 +76,27 @@ export function MagneticGroup({
         'data-current',
       ],
     });
-    if (!activeOnly) {
-      group.addEventListener('pointerover', over);
-      group.addEventListener('pointerleave', leave);
-      group.addEventListener('focusin', enter);
-      group.addEventListener('focusout', blur);
-    }
     observe();
     return () => {
       resize.disconnect();
       changes.disconnect();
-      group.removeEventListener('pointerover', over);
-      group.removeEventListener('pointerleave', leave);
-      group.removeEventListener('focusin', enter);
-      group.removeEventListener('focusout', blur);
     };
-  }, [activeOnly]);
+  }, []);
   return (
     <Tag className={className} aria-label={label} data-magnetic="">
       {children}
-      {activeOnly ? (
-        <span
-          ref={ref}
-          aria-hidden
-          className="way-indicator"
-          style={{
-            opacity: target.visible ? 1 : 0,
-            transform: target.transform,
-            transition: reduced
-              ? 'none'
-              : 'transform 380ms cubic-bezier(.22,1,.36,1), opacity 180ms ease',
-          }}
-        />
-      ) : (
-        <LazyMotion features={features} strict>
-          <m.span
-            ref={ref}
-            aria-hidden
-            className="way-indicator"
-            initial={false}
-            animate={{
-              opacity: target.visible ? 1 : 0,
-              transform: target.transform,
-            }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { ...glide, opacity: { duration: 0.12 } }
-            }
-          />
-        </LazyMotion>
-      )}
+      <span
+        ref={ref}
+        aria-hidden
+        className="way-indicator"
+        style={{
+          opacity: target.visible ? 1 : 0,
+          transform: target.transform,
+          transition: reduced
+            ? 'none'
+            : 'transform 240ms cubic-bezier(.22,1,.36,1), opacity 180ms ease',
+        }}
+      />
     </Tag>
   );
 }

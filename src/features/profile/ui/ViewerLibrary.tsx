@@ -2,6 +2,7 @@
 import { scopeKey } from '@/features/watch/lib/progress-owner';
 
 import { MagneticGroup } from './Indicator';
+import { ProfileSkeleton } from './ProfileSkeleton';
 import { Shelf } from './Shelf';
 import { WaySelect } from '@/components/ui/WaySelect';
 import Link from 'next/link';
@@ -44,18 +45,27 @@ function readProgress() {
   }
 }
 export function ViewerLibrary({ embedded = false }: { embedded?: boolean }) {
+  return (
+    <LibraryPanel
+      embedded={embedded}
+      path={usePathname()}
+      tab={useSearchParams().get('tab')}
+    />
+  );
+}
+export function LibraryPanel({
+  embedded,
+  path,
+  tab,
+}: {
+  embedded: boolean;
+  path: string;
+  tab: string | null;
+}) {
   const { t } = useTranslation('common');
   const { user, isLoading } = useAuth();
-  const path = usePathname();
-  const params = useSearchParams();
-  const lists =
-    !!user &&
-    ((!embedded && !params.get('tab')) || params.get('tab') === 'lists');
-  const saved =
-    !lists &&
-    (embedded
-      ? params.get('tab') !== 'history'
-      : params.get('tab') === 'favorites');
+  const lists = !!user && ((!embedded && !tab) || tab === 'lists');
+  const saved = !lists && (embedded ? tab !== 'history' : tab === 'favorites');
   const [query, change] = useState('');
   const [alpha, sort] = useState(false);
   const raw = useSyncExternalStore(subscribe, readProgress, () => null);
@@ -68,7 +78,7 @@ export function ViewerLibrary({ embedded = false }: { embedded?: boolean }) {
   const loading = saved
     ? isLoading || Boolean(user && favorites.isLoading)
     : raw === null;
-  const failed = saved && user && favorites.isError;
+  const failed = saved && user && favorites.isError && !favorites.data;
   const login = withNextQuery('/auth/login', path + '?tab=favorites');
   return (
     <section className={'av-library' + (embedded ? ' embedded' : '')}>
@@ -110,7 +120,10 @@ export function ViewerLibrary({ embedded = false }: { embedded?: boolean }) {
         </Link>
       </MagneticGroup>
       {loading ? (
-        <p role="status">…</p>
+        <ProfileSkeleton
+          pane={saved ? 'favorites' : lists ? 'lists' : 'history'}
+          body
+        />
       ) : locked ? (
         <div className="av-empty">
           <Bookmark />

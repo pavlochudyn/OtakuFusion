@@ -11,6 +11,7 @@
   --way-control: 40px;
   --way-icon: 16px;
   --way-hover: 160ms;
+  --way-hover-fill: rgb(207 221 255 / 5.5%);
   --way-menu: 180ms;
   --way-focus: color-mix(in srgb,var(--of-accent) 80%,transparent);
   color-scheme: dark;
@@ -34,7 +35,7 @@
   --of-danger: #ef4444;
   --of-overlay: rgb(0 0 0 / 0.45);
   --of-fill: rgb(255 255 255 / 0.06);
-  --of-fill-hover: rgb(255 255 255 / 0.1);
+  --of-fill-hover: var(--way-hover-fill);
   --of-success: #34d399;
   --of-success-text: #6ee7b7;
 

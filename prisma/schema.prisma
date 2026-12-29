@@ -30,6 +30,8 @@ model User {
   image            String?
   avatar           String?
   bio              String?             @db.VarChar(500)
+  aniSyncOwner     String?
+  aniSyncAt        DateTime?
   anilistId        String?             @unique
   role             Role                @default(USER)
   createdAt        DateTime            @default(now())
@@ -39,6 +41,7 @@ model User {
   continueWatching Json                @default("[]")
   accounts         Account[]
   sessions         Session[]
+  achievements     AchievementLevel[]
   statuses         UserAnimeStatus[]
   alertsEnabled    Boolean             @default(true)
   subscriptions    AnimeSubscription[]
@@ -84,6 +87,11 @@ model VerificationToken {
 }
 
 model UserAnimeStatus {
+  progress Int @default(0)
+  score Int @default(0)
+  dirtyStatus Boolean @default(false)
+  dirtyProgress Boolean @default(false)
+  dirtyScore Boolean @default(false)
   id        String      @id @default(cuid())
   userId    String
   animeId   Int
@@ -132,4 +140,14 @@ model EpisodeProgress {
 
   @@id([userId, animeId, episode])
   @@index([userId, updatedAt])
+}
+
+model AchievementLevel {
+  userId String
+  badge String
+  level Int
+  unlockedAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badge, level])
 }

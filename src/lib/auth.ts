@@ -14,6 +14,7 @@ export async function getUserFromRequest() {
       role: true,
       emailVerified: true,
       anilistId: true,
+      aniSyncOwner: true,
       bio: true,
     },
   });

@@ -1,9 +1,10 @@
 'use client';
+import { useSyncExternalStore } from 'react';
 import { scopeKey } from '@/features/watch/lib/progress-owner';
 
-import { Collection } from './Shelf';
+import { Collection, FavoriteShelf, Recommendations } from './Shelf';
 import { ContinueWatchingSection } from '@/components/ContinueWatchingSection/ContinueWatchingSection';
-import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';
+import { ProfileSkeleton } from './ProfileSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { useProfileDashboard } from '../hooks/useProfileDashboard';
 import { ProfileActivityFeed } from './ProfileActivityFeed';
@@ -12,7 +13,21 @@ import { ProfileHeatmap } from './ProfileHeatmap';
 import { Flame, MonitorPlay, CalendarDays, Clapperboard } from 'lucide-react';
 import { format } from 'date-fns';
 
+function listenTime(update: () => void) {
+  window.addEventListener('continueWatchingUpdated', update);
+  window.addEventListener('watchActivityUpdated', update);
+  return () => {
+    window.removeEventListener('continueWatchingUpdated', update);
+    window.removeEventListener('watchActivityUpdated', update);
+  };
+}
 export function ProfileDashboard() {
+  const minutes = useSyncExternalStore(
+    listenTime,
+    () =>
+      Math.floor(Number(localStorage.getItem(scopeKey('seconds')) ?? 0) / 60),
+    () => 0
+  );
   const { user } = useAuth();
   const { dashboard, hydrated } = useProfileDashboard(Boolean(user));
 
@@ -21,7 +36,7 @@ export function ProfileDashboard() {
   if (!hydrated) {
     return (
       <div className="profile-dashboard profile-dashboard--loading">
-        <InitialLoader />
+        <ProfileSkeleton pane="stats" />
       </div>
     );
   }
@@ -34,13 +49,7 @@ export function ProfileDashboard() {
       <div className="way-board">
         <section className="profile-panel watch-summary">
           <h2>
-            Watching activity{' '}
-            <small>
-              {Math.floor(
-                Number(localStorage.getItem(scopeKey('seconds')) ?? 0) / 60
-              )}{' '}
-              min played
-            </small>
+            Watching activity <small>{minutes} min played</small>
           </h2>
           {(
             [
@@ -80,6 +89,8 @@ export function ProfileDashboard() {
         <Collection />
         <ProfileGenreOverview genres={dashboard.genres} />
         <ProfileActivityFeed activity={dashboard.activity} />
+        <FavoriteShelf />
+        <Recommendations />
       </div>
       <ContinueWatchingSection />
     </>

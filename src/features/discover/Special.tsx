@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
 import { SlideArt } from '@/components/ui/SlideArt';
 import Image from 'next/image';
-import { Play, ChevronRight, ChevronLeft } from 'lucide-react';
+import { CalendarDays, Play, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useScheduleQuery } from '@/hooks/queries';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { Card } from '@/components/Card/Card';
@@ -35,7 +35,7 @@ export function Dates({ today }: { today: string }) {
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  const [offset, set] = useState(0);
+  const [offset, choose] = useState(0);
   const date = (n: number) =>
     new Date(Date.parse(base + 'T12:00:00Z') + n * 86400000);
   const day = date(offset).toISOString().slice(0, 10);
@@ -71,11 +71,6 @@ export function Dates({ today }: { today: string }) {
     return () => observer.disconnect();
   }, [animate]);
   const rail = useRef<HTMLDivElement>(null);
-  const [direction, move] = useState(1);
-  function choose(n: number) {
-    move(n < offset ? -1 : 1);
-    set(n);
-  }
   useLayoutEffect(() => {
     const row = rail.current;
     const active = row?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
@@ -146,76 +141,64 @@ export function Dates({ today }: { today: string }) {
         aria-busy={isPlaceholderData || isPending}
       >
         <div className="schedule-stack">
-          <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-            <motion.div
-              key={isError ? 'error' : (displayed ?? 'pending')}
-              custom={direction}
-              variants={{
-                enter: (dir: number) => ({ opacity: 0, x: dir * 22, y: 7 }),
-                visible: { opacity: 1, x: 0, y: 0 },
-                leave: (dir: number) => ({
-                  opacity: 0,
-                  x: -dir * 18,
-                  y: -5,
-                  pointerEvents: 'none' as const,
-                }),
-              }}
-              initial="enter"
-              animate="visible"
-              exit="leave"
-              transition={{ duration: animate ? 0.24 : 0, ease: 'easeOut' }}
-            >
-              {isPending ? (
-                <div
-                  className="events"
-                  aria-busy="true"
-                  role="status"
-                  aria-label={t('actions.loading')}
-                >
-                  {Array.from({ length: 8 }, (_, i) => (
-                    <i key={i} aria-hidden className="way-placeholder" />
-                  ))}
-                </div>
-              ) : isError ? (
-                <ErrorState
-                  message={t('schedule.loadError')}
-                  onRetry={() => void refetch()}
-                />
-              ) : !data?.length ? (
-                <p role="status">{t('search.noMatches')}</p>
-              ) : (
-                <div
-                  className="events"
-                  aria-busy={isPlaceholderData}
-                  inert={isPlaceholderData}
-                >
-                  {data.map((e) => (
-                    <Link
-                      key={e.releaseDate + e.id + '-' + e.episode_no}
-                      href={'/watch/' + e.id}
-                    >
-                      {e.poster && (
-                        <Image
-                          src={e.poster}
-                          unoptimized
-                          alt=""
-                          width={45}
-                          height={61}
-                        />
-                      )}
-                      <div>
-                        <b>{e.title}</b>
-                        <small>
-                          <span>EP {e.episode_no}</span>
-                          <time>{e.time.slice(0, 5)}</time>
-                        </small>
-                      </div>
-                      <ChevronRight size={14} />
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </motion.div>
+          <AnimatePresence mode="wait">
+            {!isPending && (
+              <motion.div
+                key={isError ? 'error' : displayed}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, pointerEvents: 'none' }}
+                transition={{ duration: animate ? 0.18 : 0, ease: 'easeInOut' }}
+              >
+                {isError ? (
+                  <ErrorState
+                    message={t('schedule.loadError')}
+                    onRetry={() => void refetch()}
+                  />
+                ) : !data?.length ? (
+                  <div className="schedule-empty" role="status">
+                    <CalendarDays size={20} aria-hidden />
+                    <div>
+                      <strong>
+                        {t(displayed === base ? 'schedule.emptyToday' : 'schedule.empty')}
+                      </strong>
+                      <small>{t('schedule.emptyHint')}</small>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className="events"
+                    aria-busy={isPlaceholderData}
+                    inert={isPlaceholderData}
+                  >
+                    {data.map((e) => (
+                      <Link
+                        key={e.releaseDate + e.id + '-' + e.episode_no}
+                        href={'/watch/' + e.id}
+                      >
+                        {e.poster && (
+                          <Image
+                            src={e.poster}
+                            unoptimized
+                            alt=""
+                            width={45}
+                            height={61}
+                          />
+                        )}
+                        <div>
+                          <b>{e.title}</b>
+                          <small>
+                            <span>EP {e.episode_no}</span>
+                            <time>{e.time.slice(0, 5)}</time>
+                          </small>
+                        </div>
+                        <ChevronRight size={14} />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       </div>

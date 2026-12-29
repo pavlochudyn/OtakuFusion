@@ -22,6 +22,8 @@ function send(data: unknown) {
         body: JSON.stringify(data),
       });
       if (!response.ok) throw Error('Progress sync failed');
+      if ((data as { type: string }).type === 'complete')
+        window.dispatchEvent(new Event('way-list-change'));
     })
     .catch(() => {
       dirty.add(owner);

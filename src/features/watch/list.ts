@@ -20,4 +20,9 @@ export const colors = {
   ON_HOLD: '#f59e0b',
   DROPPED: '#ef4444',
 };
-export type Snapshot = { mine: Status | null; counts: Record<Status, number> };
+export type Snapshot = {
+  score?: number;
+  progress?: number;
+  mine: Status | null;
+  counts: Record<Status, number>;
+};

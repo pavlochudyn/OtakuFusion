@@ -6,7 +6,10 @@ import { limited, sameOrigin } from '@/server/auth/limit';
 import { getAniListMediaById } from '@/lib/anilist';
 import { assertAnimeMediaAllowed } from '@/lib/anime-content-policy';
 type Context = { params: Promise<{ id: string }> };
-const body = z.strictObject({ status: z.enum(statuses) });
+const body = z.union([
+  z.strictObject({ status: z.enum(statuses) }),
+  z.strictObject({ score: z.number().int().min(0).max(100) }),
+]);
 const fail = (status: number) => Response.json({ error: status }, { status });
 async function handle(req: Request, { params }: Context) {
   const { id } = await params;
@@ -28,11 +31,19 @@ async function handle(req: Request, { params }: Context) {
       } catch {
         return fail(422);
       }
-      await prisma.userAnimeStatus.upsert({
-        where: { userId_animeId: key },
-        create: { ...key, ...input.data },
-        update: input.data,
-      });
+      const sync = !!user.anilistId && user.aniSyncOwner === user.anilistId;
+      if ('score' in input.data) {
+        const saved = await prisma.userAnimeStatus.updateMany({
+          where: key,
+          data: { score: input.data.score, dirtyScore: sync },
+        });
+        if (!saved.count) return fail(409);
+      } else
+        await prisma.userAnimeStatus.upsert({
+          where: { userId_animeId: key },
+          create: { ...key, ...input.data, dirtyStatus: sync },
+          update: { ...input.data, dirtyStatus: sync },
+        });
     }
   }
   const grouped = prisma.userAnimeStatus.groupBy({
@@ -45,7 +56,7 @@ async function handle(req: Request, { params }: Context) {
       grouped,
       prisma.userAnimeStatus.findUnique({
         where: { userId_animeId: { animeId, userId: user?.id ?? '' } },
-        select: { status: true },
+        select: { status: true, score: true, progress: true },
       }),
     ],
     { isolationLevel: 'RepeatableRead' }
@@ -54,7 +65,12 @@ async function handle(req: Request, { params }: Context) {
     statuses.map((s) => [s, rows.find((r) => r.status === s)?._count._all ?? 0])
   );
   return Response.json(
-    { counts, mine: entry?.status ?? null },
+    {
+      counts,
+      score: entry?.score ?? 0,
+      progress: entry?.progress ?? 0,
+      mine: entry?.status ?? null,
+    },
     { headers: { 'Cache-Control': 'private, no-store' } }
   );
 }

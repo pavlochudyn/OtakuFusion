@@ -10,6 +10,7 @@ import {
   ChevronRight,
   RotateCcw,
   SlidersHorizontal,
+  ArrowDownWideNarrow,
   Search,
   LayoutGrid,
   List,
@@ -145,6 +146,8 @@ export function Catalog({ params: current, results }: CatalogProps) {
               )}
             </span>
             <WaySelect
+              icon={<ArrowDownWideNarrow size={15} />}
+              optionsClassName="catalog-sort-options"
               label={name('sort')}
               value={params.sort ?? choices.sort[0]}
               onChange={(sort) => update({ sort })}
@@ -156,22 +159,24 @@ export function Catalog({ params: current, results }: CatalogProps) {
                 )
                 .map((v) => ({ value: v, label: name(v) }))}
             />
-            {(
-              [
-                ['compact', Rows3],
-                ['list', List],
-                ['grid', LayoutGrid],
-              ] as const
-            ).map(([v, Icon]) => (
-              <button
-                key={v}
-                aria-label={t('audit.' + v)}
-                aria-pressed={(mode ?? 'grid') === v}
-                onClick={() => update({ page, mode: v })}
-              >
-                <Icon size={16} />
-              </button>
-            ))}
+            <div className="catalog-views">
+              {(
+                [
+                  ['compact', Rows3],
+                  ['list', List],
+                  ['grid', LayoutGrid],
+                ] as const
+              ).map(([v, Icon]) => (
+                <button
+                  key={v}
+                  aria-label={t('audit.' + v)}
+                  aria-pressed={(mode ?? 'grid') === v}
+                  onClick={() => update({ page, mode: v })}
+                >
+                  <Icon size={16} />
+                </button>
+              ))}
+            </div>
           </header>
           {pending ? (
             <Placeholders mode={mode} />

@@ -1,3 +1,4 @@
+import { automatic } from './automatic';
 import { getToken } from 'next-auth/jwt';
 import { sessionCookieName } from '@/auth';
 import { getUserFromRequest } from '@/lib/auth';
@@ -33,6 +34,20 @@ export async function POST(req: Request) {
   if (!user?.anilistId) return response('Connect AniList first.', 401);
   if (limited(req, 'sync:' + user.id, 25))
     return response('Please wait a minute.', 429);
+  const body = await req.json().catch(() => null);
+  const op = z
+    .enum(['state', 'tick', 'pull', 'enable', 'disable'])
+    .safeParse(body?.auto);
+  if (
+    op.success &&
+    (op.data === 'state' ||
+      (op.data === 'tick' && user.aniSyncOwner !== user.anilistId))
+  )
+    return Response.json({ enabled: user.aniSyncOwner === user.anilistId });
+  if (op.success && op.data === 'disable')
+    return automatic(user.id, user.anilistId, op.data, async () => {
+      throw Error();
+    });
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET,
@@ -45,7 +60,18 @@ export async function POST(req: Request) {
     typeof token.aniAccess !== 'string'
   )
     return response('Reconnect AniList to sync.', 401);
-  const body = await req.json().catch(() => null);
+  if (op.success) {
+    try {
+      return await automatic(user.id, user.anilistId, op.data, query);
+    } catch (error) {
+      if (error instanceof Reconnect)
+        return response('Reconnect AniList to sync.', 401);
+      return response(
+        'Sync paused. Your local changes are safe.',
+        error instanceof Busy ? 429 : 503
+      );
+    }
+  }
   const input = z
     .union([z.object({ preview: z.literal(true) }).strict(), change])
     .safeParse(body);

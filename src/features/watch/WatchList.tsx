@@ -53,7 +53,7 @@ export function WatchList({ animeId }: { animeId: string }) {
   const key = ['status', animeId, user?.id ?? 'guest'];
   async function request(
     method: string,
-    status?: Status | null,
+    status?: Status | number | null,
     signal?: AbortSignal
   ): Promise<Snapshot> {
     const res = await fetch('/api/list/' + encodeURIComponent(animeId), {
@@ -61,7 +61,12 @@ export function WatchList({ animeId }: { animeId: string }) {
       signal,
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
-      body: status ? JSON.stringify({ status }) : undefined,
+      body:
+        typeof status === 'number'
+          ? JSON.stringify({ score: status })
+          : status
+            ? JSON.stringify({ status })
+            : undefined,
     });
     if (res.status === 401) dialog.current?.showModal();
     if (!res.ok) throw Error('list');
@@ -74,15 +79,16 @@ export function WatchList({ animeId }: { animeId: string }) {
     staleTime: 15000,
   });
   const mutation = useMutation({
-    mutationFn: (s: Status | null) => request(s ? 'PUT' : 'DELETE', s),
+    mutationFn: (s: Status | number | null) =>
+      request(s !== null ? 'PUT' : 'DELETE', s),
     onMutate: async (s) => {
       await client.cancelQueries({ queryKey: key });
       const old = client.getQueryData<Snapshot>(key);
-      if (old) {
+      if (old && typeof s !== 'number') {
         const counts = { ...old.counts };
         if (old.mine) counts[old.mine]--;
         if (s) counts[s]++;
-        client.setQueryData(key, { mine: s, counts });
+        client.setQueryData(key, { ...old, mine: s, counts });
       }
       return { old, key };
     },
@@ -91,6 +97,10 @@ export function WatchList({ animeId }: { animeId: string }) {
     },
     onSuccess: (result, _, ctx) => {
       client.setQueryData(ctx.key, result);
+      void client.invalidateQueries(
+        { queryKey: ['ani-sync'] },
+        { cancelRefetch: false }
+      );
       void client.invalidateQueries({ queryKey: ['shelf'] });
       void client.invalidateQueries({
         queryKey: ['status', animeId],
@@ -135,6 +145,29 @@ export function WatchList({ animeId }: { animeId: string }) {
           ]}
           onChange={(v) => mutation.mutate(v ? (v as Status) : null)}
         />
+      )}
+      {user && q.data?.mine && (
+        <>
+          <WaySelect
+            label="My score"
+            value={String(q.data.score ?? 0)}
+            options={Array.from(
+              new Set([
+                0,
+                ...Array.from({ length: 10 }, (_, i) => (10 - i) * 10),
+                q.data.score ?? 0,
+              ])
+            ).map((score) => ({
+              value: String(score),
+              label: score ? 'My score · ' + score / 10 + '/10' : 'No score',
+              disabled: mutation.isPending,
+            }))}
+            onChange={(v) => mutation.mutate(Number(v))}
+          />
+          {!!q.data.progress && (
+            <small>Watched · {q.data.progress} episodes</small>
+          )}
+        </>
       )}
       {user && q.isError && !q.data && (
         <button onClick={() => q.refetch()}>My list unavailable · Retry</button>

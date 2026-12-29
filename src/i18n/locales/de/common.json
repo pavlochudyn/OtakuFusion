@@ -130,7 +130,9 @@
     "updating": "Plan wird aktualisiert…",
     "loadError": "Der Release-Plan konnte nicht geladen werden.",
     "toastError": "Der Plan für diesen Tag konnte nicht geladen werden.",
-    "empty": "An diesem Tag keine Releases — anderes Datum in der Wochenleiste wählen.",
+    "emptyToday": "Heute gibt es keine neuen Folgen",
+    "empty": "An diesem Tag gibt es keine neuen Folgen",
+    "emptyHint": "Wähle einen anderen Tag im Kalender",
     "timesIn": "Zeiten in {{zone}}",
     "release_one": "{{count}} Release",
     "release_other": "{{count}} Releases"

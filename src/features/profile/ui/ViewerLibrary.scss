@@ -41,15 +41,14 @@
     flex-wrap:wrap;
   }
   nav a {
-    padding: 13px 0;
+    padding: 8px 0;
+    margin-block: 5px;
+    min-height: 38px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
     color: var(--of-text-muted);
-    border-bottom: 2px solid transparent;
-    &[aria-current],
-    &:hover {
-      color: var(--of-accent);
-      border-color: transparent;
+    &[aria-current] {
+      color: var(--of-text);
     }
   }
   .av-library-tools {
@@ -131,7 +130,7 @@
       }
     }
     nav {
-      gap: 12px;
+      gap: 4px;
     }
     nav a,
     header a {

@@ -1,4 +1,5 @@
 'use client';
+import { PanelSkeleton, ProfileSkeleton } from './ProfileSkeleton';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
@@ -9,11 +10,16 @@ import { WaySelect } from '@/components/ui/WaySelect';
 import { colors, labels, statuses, type Status } from '@/features/watch/list';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import type { ContinueWatchingEntry } from '@/shared/types/ContinueWatchingEntry';
-import { MagneticGroup } from './Indicator';
 import { libraryItems } from '../lib/library';
 import { useFavoritesQuery } from '@/hooks/useFavorites';
 import './ViewerLibrary.scss';
-type Row = { animeId: number; status: Status; anime?: AnimeInfo | null };
+type Row = {
+  score: number;
+  progress: number;
+  animeId: number;
+  status: Status;
+  anime?: AnimeInfo | null;
+};
 function useShelf(cards: boolean) {
   const { user } = useAuth();
   return useQuery({
@@ -30,9 +36,76 @@ function useShelf(cards: boolean) {
   });
 }
 export function Collection() {
-  const q = useShelf(false),
-    f = useFavoritesQuery(true);
+  const q = useShelf(false);
   const rows = q.data ?? [];
+  const counts = statuses.map((s) => rows.filter((r) => r.status === s).length);
+
+  const percent = rows.length ? Math.round((counts[1] * 100) / rows.length) : 0;
+  return (
+    <section className="profile-panel list-summary">
+      <h2>
+        List status <small>{rows.length} titles</small>
+      </h2>
+      {q.isError && !q.data ? (
+        <button onClick={() => q.refetch()}>Retry statistics</button>
+      ) : !q.data ? (
+        <PanelSkeleton />
+      ) : (
+        <div>
+          <div
+            className="completion"
+            style={{
+              background:
+                'conic-gradient(#9784ff ' + percent + '%,#ffffff0d 0)',
+            }}
+          >
+            <div>
+              {percent}%<small>Completed</small>
+            </div>
+          </div>
+          <div>
+            {statuses.map((s, i) => (
+              <span key={s}>
+                <i style={{ background: colors[s] }} />
+                {labels[s]}
+                <b>{counts[i]}</b>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+export function FavoriteShelf() {
+  const f = useFavoritesQuery(true);
+  return (
+    <section className="profile-panel board-favorites av-library embedded">
+      <h2>
+        Favorites{' '}
+        <Link href="/profile/favorites?tab=favorites">View all →</Link>
+      </h2>
+      {f.isError && !f.data ? (
+        <button onClick={() => f.refetch()}>Retry favorites</button>
+      ) : f.isLoading ? (
+        <PanelSkeleton />
+      ) : !f.data?.length ? (
+        <Link href="/anime" className="empty-fav">
+          <Bookmark size={20} />
+          Bookmark your favorite anime<small>Explore catalog →</small>
+        </Link>
+      ) : (
+        <div className="av-saved-grid">
+          {f.data.slice(0, 5).map((anime) => (
+            <Card key={anime.id} anime={anime} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+export function Recommendations() {
+  const rows = useShelf(false).data ?? [];
   const { user } = useAuth();
   const picks = useQuery({
     queryKey: ['shelf', user?.id, 'picks'],
@@ -48,81 +121,26 @@ export function Collection() {
     },
   });
 
-  const counts = statuses.map((s) => rows.filter((r) => r.status === s).length);
-
-  const percent = rows.length ? Math.round((counts[1] * 100) / rows.length) : 0;
+  if (!picks.data?.length) return null;
   return (
-    <>
-      <section className="profile-panel list-summary">
-        <h2>
-          List status <small>{rows.length} titles</small>
-        </h2>
-        {q.isError ? (
-          <button onClick={() => q.refetch()}>Retry statistics</button>
-        ) : !q.data ? (
-          <p>Loading…</p>
-        ) : (
-          <div>
-            <div
-              className="completion"
-              style={{
-                background:
-                  'conic-gradient(#9784ff ' + percent + '%,#ffffff0d 0)',
-              }}
-            >
-              <div>
-                {percent}%<small>Completed</small>
-              </div>
-            </div>
-            <div>
-              {statuses.map((s, i) => (
-                <span key={s}>
-                  <i style={{ background: colors[s] }} />
-                  {labels[s]}
-                  <b>{counts[i]}</b>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-      <section className="profile-panel board-favorites av-library embedded">
-        <h2>
-          Favorites{' '}
-          <Link href="/profile/favorites?tab=favorites">View all →</Link>
-        </h2>
-        {f.isError ? (
-          <button onClick={() => f.refetch()}>Retry favorites</button>
-        ) : f.isLoading ? (
-          <p>Loading…</p>
-        ) : !f.data?.length ? (
-          <Link href="/anime" className="empty-fav">
-            <Bookmark size={20} />
-            Bookmark your favorite anime<small>Explore catalog →</small>
-          </Link>
-        ) : (
-          <div className="av-saved-grid">
-            {f.data.slice(0, 5).map((anime) => (
-              <Card key={anime.id} anime={anime} />
-            ))}
-          </div>
-        )}
-      </section>
-      {!!picks.data?.length && (
-        <section className="profile-panel">
-          <h2>
-            For you <small>Based on your watch list</small>
-          </h2>
-          <div className="av-saved-grid">
-            {picks.data.map((anime) => (
-              <Card key={anime.id} anime={anime} />
-            ))}
-          </div>
-        </section>
-      )}
-    </>
+    <section className="profile-panel board-picks">
+      <h2 id="profile-picks-title">
+        For you <small>Based on your watch list</small>
+      </h2>
+      <div
+        className="profile-picks"
+        role="region"
+        aria-labelledby="profile-picks-title"
+        tabIndex={0}
+      >
+        {picks.data.map((anime) => (
+          <Card key={anime.id} anime={anime} />
+        ))}
+      </div>
+    </section>
   );
 }
+
 export function Shelf({
   history,
   query,
@@ -153,6 +171,7 @@ export function Shelf({
       if (!r.ok) throw Error();
     },
     onSuccess: async (_, v) => {
+      window.dispatchEvent(new Event('way-list-change'));
       await Promise.all([
         client.invalidateQueries({ queryKey: ['shelf'] }),
         client.invalidateQueries({ queryKey: ['status', String(v.animeId)] }),
@@ -175,16 +194,16 @@ export function Shelf({
     query,
     alpha
   );
-  if (q.isError)
+  if (q.isError && !q.data)
     return (
       <button onClick={() => q.refetch()}>Unable to load lists · Retry</button>
     );
-  if (!q.data) return <p role="status">Loading library…</p>;
+  if (!q.data) return <ProfileSkeleton pane="lists" body />;
   return (
     <>
       <div className="shelf-grid">
         <aside>
-          <MagneticGroup className="way-switch">
+          <div className="way-switch" role="group" aria-label="List status">
             {(['All', ...statuses] as const).map((s) => (
               <button
                 key={s}
@@ -200,7 +219,7 @@ export function Shelf({
                 </small>
               </button>
             ))}
-          </MagneticGroup>
+          </div>
           {(
             [
               [
@@ -267,7 +286,10 @@ export function Shelf({
                     className="my-2 block"
                     style={{ color: colors[r.status] }}
                   >
-                    ● {labels[r.status]} {ep ? ' · Ep. ' + ep : ''}
+                    ● {labels[r.status]}{' '}
+                    {r.progress ? ' · Watched ' + r.progress : ''}{' '}
+                    {r.score ? ' · ' + r.score / 10 + '/10' : ''}{' '}
+                    {ep ? ' · Ep. ' + ep : ''}
                   </small>
                   <WaySelect
                     label="Change status"

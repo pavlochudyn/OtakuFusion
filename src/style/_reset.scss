@@ -113,3 +113,7 @@ menu {
   flex-direction: column;
   min-width: 0;
 }
+
+:where(button, input, select, textarea) {
+  font-family: var(--of-font-sans);
+}

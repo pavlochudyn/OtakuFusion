@@ -130,7 +130,9 @@
     "updating": "Updating schedule…",
     "loadError": "The release schedule could not be loaded.",
     "toastError": "Could not load the schedule for this day.",
-    "empty": "No releases on this day — pick another date in the week strip above.",
+    "emptyToday": "No releases today",
+    "empty": "No releases on this date",
+    "emptyHint": "Choose another day on the calendar",
     "timesIn": "times in {{zone}}",
     "release_one": "{{count}} release",
     "release_other": "{{count}} releases"

@@ -22,17 +22,25 @@ type UserMenuProps = {
 
 export function UserMenu({ user }: UserMenuProps) {
   const { isOpen, toggle, close, triggerRef, menuRef } = useDropdown<
-    HTMLDivElement,
+    HTMLButtonElement,
     HTMLDivElement
   >();
   const [loading, setLoading] = useState(false);
-  const { logout, profileSavePending, profileNavbarAvatarHold, setProfileNavbarAvatarHold } =
-    useAuth();
+  const {
+    logout,
+    profileSavePending,
+    profileNavbarAvatarHold,
+    setProfileNavbarAvatarHold,
+  } = useAuth();
   const router = useRouter();
 
   const showNavAvatarSkeleton = profileSavePending || profileNavbarAvatarHold;
 
-  useNavAvatarHold(user?.avatar, profileNavbarAvatarHold, setProfileNavbarAvatarHold);
+  useNavAvatarHold(
+    user?.avatar,
+    profileNavbarAvatarHold,
+    setProfileNavbarAvatarHold
+  );
 
   async function handleLogout() {
     try {
@@ -45,31 +53,51 @@ export function UserMenu({ user }: UserMenuProps) {
     }
   }
 
-  function navigate(href: string) {
-    router.push(href);
-    close();
-  }
-
   return (
     <div
-      className={`user-menu${isOpen ? ' user-menu--open' : ''}`}
-      onClick={toggle}
-      ref={triggerRef}
-      role="button"
-      tabIndex={0}
-      aria-haspopup="menu"
-      aria-expanded={isOpen}
-      aria-label={`Account menu, ${user.username}`}
+      className={`user-menu${isOpen ? 'user-menu--open' : ''}`}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) close();
+      }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggle();
+        if (e.key === 'Escape' && isOpen) {
+          close();
+          triggerRef.current?.focus();
+          return;
         }
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        if (!isOpen) toggle();
+        requestAnimationFrame(() => {
+          const items = Array.from(
+            menuRef.current?.querySelectorAll<HTMLElement>(
+              'a,button:enabled'
+            ) ?? []
+          );
+          const current = items.findIndex(
+            (el) => el === document.activeElement
+          );
+          const index =
+            current < 0
+              ? step > 0
+                ? 0
+                : items.length - 1
+              : (current + step + items.length) % items.length;
+          items[index]?.focus();
+        });
       }}
     >
-      <div className="user-menu__avatar-wrap">
+      <button
+        type="button"
+        className="user-menu__avatar-wrap"
+        ref={triggerRef}
+        onClick={toggle}
+        aria-expanded={isOpen}
+        aria-label={`Account menu, ${user.username}`}
+      >
         {showNavAvatarSkeleton ? (
-          <Skeleton className="h-9 w-9 min-h-0 shrink-0 rounded-full" />
+          <Skeleton className="h-9 min-h-0 w-9 shrink-0 rounded-full" />
         ) : (
           <Avatar className="h-9 w-9 items-center justify-center">
             <AvatarImage
@@ -80,14 +108,14 @@ export function UserMenu({ user }: UserMenuProps) {
             <AvatarFallback>{user?.email?.[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
         )}
-      </div>
+      </button>
 
       {isOpen ? (
         <UserMenuPanel
           user={user}
           loading={loading}
           menuRef={menuRef}
-          onNavigate={navigate}
+          close={close}
           onLogout={handleLogout}
         />
       ) : null}

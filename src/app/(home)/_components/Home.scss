@@ -152,7 +152,7 @@
         opacity: 0.35;
       }
       &:enabled:hover {
-        background: #7346c0;
+        background: var(--of-fill-hover);
       }
     }
   }
@@ -439,7 +439,7 @@
     transform: rotate(12deg) translateY(10%);
   }
   a:hover img:nth-child(3) {
-    transform: translateY(-12%) scale(1.05);
+    transform: translateY(-9%);
   }
 }
 

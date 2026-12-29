@@ -1,19 +1,25 @@
 'use client';
-
-import { Bookmark, LogOut, Settings } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Bookmark,
+  ChevronRight,
+  LibraryBig,
+  LogOut,
+  Settings,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { VerifiedSealIcon } from '@/components/icons/verified-seal-icon';
 import { cloudinaryAvatarUrl } from '@/shared/utils/cloudinary-avatar-url';
-
 import type { User } from './user-menu-types';
 
 interface UserMenuPanelProps {
   user: User;
   loading: boolean;
   menuRef: React.RefObject<HTMLDivElement | null>;
-  onNavigate: (href: string) => void;
+  close: () => void;
   onLogout: () => void;
 }
 
@@ -21,86 +27,86 @@ export function UserMenuPanel({
   user,
   loading,
   menuRef,
-  onNavigate,
+  close,
   onLogout,
 }: UserMenuPanelProps) {
   const { t } = useTranslation('common');
-
+  const path = usePathname();
+  const tab = useSearchParams().get('tab');
+  const library = path === '/profile/favorites';
+  const links = [
+    {
+      href: '/profile/favorites?tab=lists',
+      label: t('library.name'),
+      Icon: LibraryBig,
+      active: library && tab !== 'favorites',
+    },
+    {
+      href: '/profile/favorites?tab=favorites',
+      label: t('nav.favorites'),
+      Icon: Bookmark,
+      active: library && tab === 'favorites',
+    },
+    {
+      href: '/profile/preferences',
+      label: t('userMenu.settings'),
+      Icon: Settings,
+      active: path === '/profile/preferences',
+    },
+  ];
   return (
-    <div
-      ref={menuRef}
-      role="menu"
-      className="user-menu__panel"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <button
-        type="button"
-        role="menuitem"
+    <div ref={menuRef} className="user-menu__panel">
+      <Link
+        href="/profile"
+        onClick={close}
         className="user-menu__profile"
-        onClick={() => onNavigate('/profile')}
+        aria-current={path === '/profile' ? 'page' : undefined}
       >
-        <div className="user-menu__profile-avatar">
-          <Avatar className="h-full w-full">
-            <AvatarImage
-              className="h-full w-full rounded-full object-cover"
-              src={cloudinaryAvatarUrl(user?.avatar, 40)}
-              alt=""
-            />
-            <AvatarFallback>{user?.email?.[0]?.toUpperCase()}</AvatarFallback>
-          </Avatar>
-        </div>
-
+        <Avatar className="user-menu__profile-avatar">
+          <AvatarImage
+            className="h-full w-full object-cover"
+            src={cloudinaryAvatarUrl(user.avatar, 88)}
+            alt=""
+          />
+          <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
+        </Avatar>
         <div className="user-menu__profile-meta">
-          <span className="user-menu__profile-name">
-            {user.username}
-            {user.isVerified ? (
+          <strong>
+            <b>{user.username}</b>
+            {user.isVerified && (
               <VerifiedSealIcon
-                className="h-4 w-4 shrink-0 text-zinc-100"
+                className="h-4 w-4 shrink-0"
                 title={t('profile.emailVerified')}
               />
-            ) : null}
-          </span>
-          <span className="user-menu__profile-email">{user.email}</span>
+            )}
+          </strong>
+          <small>{t('footer.profile')}</small>
         </div>
-      </button>
-
-      <div className="user-menu__actions">
-        <button
-          type="button"
-          role="menuitem"
-          className="user-menu__item"
-          onClick={() => onNavigate('/profile/preferences')}
-        >
-          <span className="user-menu__item-icon" aria-hidden>
-            <Settings size={15} strokeWidth={2.25} />
-          </span>
-          {t('userMenu.settings')}
-        </button>
-
-        <button
-          type="button"
-          role="menuitem"
-          className="user-menu__item"
-          onClick={() => onNavigate('/profile/favorites')}
-        >
-          <span className="user-menu__item-icon" aria-hidden>
-            <Bookmark size={15} strokeWidth={2.25} />
-          </span>
-          {t('userMenu.wishList')}
-        </button>
-      </div>
-
+        <ArrowUpRight size={17} aria-hidden />
+      </Link>
+      <nav aria-label={t('footer.account')}>
+        {links.map(({ href, label, Icon, active }) => (
+          <Link
+            className="user-menu__item"
+            href={href}
+            key={href}
+            aria-current={active ? 'page' : undefined}
+            onClick={close}
+          >
+            <Icon size={17} aria-hidden />
+            {label}
+            <ChevronRight size={14} aria-hidden />
+          </Link>
+        ))}
+      </nav>
       <div className="user-menu__footer">
         <button
           type="button"
-          role="menuitem"
-          className="user-menu__item user-menu__item--danger"
+          className="user-menu__item"
           disabled={loading}
-          onClick={!loading ? onLogout : undefined}
+          onClick={onLogout}
         >
-          <span className="user-menu__item-icon" aria-hidden>
-            <LogOut size={15} strokeWidth={2.25} />
-          </span>
+          <LogOut size={17} aria-hidden />
           {loading ? t('userMenu.loggingOut') : t('userMenu.logout')}
         </button>
       </div>

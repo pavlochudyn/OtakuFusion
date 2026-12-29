@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { AutoSync } from './AutoSync';
 import { signIn } from 'next-auth/react';
 import { labels } from '@/features/watch/list';
 import { toWay, type Row } from './sync';
@@ -67,6 +68,8 @@ export function LibrarySync() {
   return (
     <section className="way-sync">
       <h4>Library sync</h4>
+      <AutoSync />
+      <h4>Manual comparison</h4>
       <p>
         Compare statuses before syncing. Each button updates one title. No
         deletions. Imported titles may appear on your public profile.

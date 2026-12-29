@@ -164,11 +164,22 @@ body:has(.av-watch) {
     gap: 8px;
     font-size: 13px;
   }
+  .av-actions {
+    align-items: stretch;
+    > a,
+    > button {
+      box-sizing: border-box;
+      min-height: 42px;
+      height: auto;
+      border-radius: 11px;
+    }
+  }
   .av-actions a {
     flex: 1;
     border-color: #946aff75;
   }
   .av-actions button {
+    flex: 0 0 42px;
     width: 42px;
     padding: 0;
   }

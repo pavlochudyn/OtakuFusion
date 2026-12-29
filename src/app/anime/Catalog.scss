@@ -1,3 +1,9 @@
+@mixin catalog-selected {
+  background: linear-gradient(115deg, #a487ff29, #88a6ff12);
+  box-shadow: inset 0 0 0 1px #cfc0ff26;
+  color: var(--of-text);
+}
+
 .av-catalog {
   width: 100%;
   max-width: 1512px;
@@ -78,10 +84,51 @@
     width: 100%;
     gap: 8px;
   }
-  button[aria-pressed='true']:not(.av-save),
   form button[type='submit'] {
-    background: var(--way-action);
-    color: white;
+    background: linear-gradient(110deg, #926cff52, #607dff36);
+    border-color: #b6a3ff4a;
+    color: var(--of-text);
+    font-weight: 650;
+  }
+  button[aria-pressed='true']:not(.av-save) {
+    @include catalog-selected;
+  }
+  header button.way-select {
+    background: var(--of-surface);
+    box-shadow: none;
+    min-height: 40px;
+    max-width: calc(100% - 126px);
+    border-radius: 12px;
+    &[data-state='open'] {
+      @include catalog-selected;
+    }
+    .way-choice {
+      font-weight: 550;
+    }
+    svg:first-child {
+      color: var(--of-accent);
+    }
+  }
+  .catalog-views {
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    gap: 2px;
+    background: var(--of-surface);
+    border: 1px solid var(--of-border);
+    border-radius: 12px;
+    button:not(.av-save) {
+      width: 34px;
+      min-height: 32px;
+      padding: 0;
+      background: transparent;
+      border-color: transparent;
+      color: var(--of-text-muted);
+      &[aria-pressed='true'] {
+        @include catalog-selected;
+        color: var(--of-accent);
+      }
+    }
   }
 
   header {
@@ -176,7 +223,7 @@
     header > span {
       width: 100%;
     }
-    header select {
+    header button.way-select {
       margin-right: auto;
     }
   }
@@ -211,12 +258,29 @@
   }
   details,
   form {
-    border-color: transparent;
+    border-color: var(--of-border);
     background:
       linear-gradient(135deg, #9caaff08, transparent), var(--of-surface);
   }
+  input {
+    background: color-mix(in srgb, var(--of-bg) 75%, transparent);
+    transition: border-color var(--way-hover);
+  }
+  details div {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  aside > button[aria-pressed] {
+    background: var(--of-surface);
+    min-height: 40px;
+    border-radius: 12px;
+  }
   details button:not(.av-save) {
-    border-radius: 18px;
+    border-radius: 10px;
+    background: #ffffff06;
+    color: var(--of-text-muted);
+    font-weight: 600;
+    padding: 7px 9px;
     border-color: transparent;
     font-size: 12px;
   }
@@ -255,28 +319,29 @@
     opacity: 0.5;
   }
   aside > button[aria-pressed='true']:before {
-    background: var(--way-ice);
+    color: var(--of-accent);
+    background: currentColor;
     opacity: 1;
   }
   button:not(.av-save):hover,
   nav a:hover,
   input:hover,
   select:hover {
-    border-color: var(--of-accent);
+    border-color: var(--of-border-strong);
   }
   summary:hover,
   aside a:hover {
-    color: var(--way-ice);
+    color: var(--of-text);
   }
   button:not(.av-save):not([aria-pressed='true']):not([type='submit']):hover {
-    background-color: var(--of-surface-hover);
+    background-color: var(--way-hover-fill);
     color: var(--of-text);
   }
   button[type='submit']:hover {
-    filter: brightness(1.15);
+    background-color: #ab9aff1a;
   }
   :is(button, input, summary, a, select):focus-visible {
-    outline: 2px solid var(--way-ice);
+    outline: 2px solid var(--of-accent);
     outline-offset: 2px;
   }
 }
@@ -354,4 +419,39 @@
   height: 216px;
   border-radius: 15px;
   background: var(--of-surface);
+}
+
+// Radix renders this list outside the catalog container.
+.way-options.catalog-sort-options {
+  min-width: min(202px, calc(100vw - 24px));
+  padding: 6px;
+  background:
+    linear-gradient(145deg, #aa97ff0d, transparent 55%),
+    color-mix(in srgb, var(--of-surface) 94%, transparent);
+  backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid #d2d7ff21;
+  box-shadow:
+    inset 0 1px #ffffff08,
+    0 16px 44px #03061366;
+  .way-option {
+    min-height: 36px;
+    font-size: 13px;
+    color: var(--of-text-secondary);
+    transition:
+      background-color var(--way-hover),
+      color var(--way-hover);
+    .way-item-copy {
+      font-weight: 550;
+    }
+    &[data-highlighted] {
+      background: var(--way-hover-fill);
+      color: var(--of-text);
+    }
+    &[data-state='checked'] {
+      @include catalog-selected;
+      svg {
+        color: var(--of-accent);
+      }
+    }
+  }
 }

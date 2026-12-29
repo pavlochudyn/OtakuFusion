@@ -1,3 +1,5 @@
+import { advance } from '@/features/profile/episode-sync';
+import { getAniListMediaById } from '@/lib/anilist';
 import { z } from 'zod';
 import { getUserFromRequest } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -82,6 +84,13 @@ export async function POST(req: Request) {
     )
       return new Response(null, { status: 400 });
     const userId = user.id;
+    const id =
+      data.type === 'complete' &&
+      data.activity.episodeNum &&
+      /^[1-9]\d{0,8}$/.test(data.activity.animeId)
+        ? data.activity.animeId
+        : null;
+    const media = id ? await getAniListMediaById(id).catch(() => null) : null;
     await prisma.$transaction(async (tx) => {
       // Serialize per account so simultaneous tabs cannot replace each other's shelf.
       const [doc] = await tx.$queryRaw<
@@ -103,6 +112,28 @@ export async function POST(req: Request) {
           create: { ...key, completion },
           update: { completion },
         });
+        if (id && completion.episodeNum) {
+          const key = { userId, animeId: Number(id) };
+          const where = { userId_animeId: key };
+          const old = await tx.userAnimeStatus.findUnique({ where });
+          // A new title needs a content check. Existing entries can queue progress offline.
+          if (!old && !media) return;
+          const next = advance(old, completion.episodeNum, media?.episodes);
+          if (next) {
+            const sync =
+              !!user.anilistId && user.aniSyncOwner === user.anilistId;
+            const update = {
+              ...next,
+              dirtyProgress: sync,
+              ...(old?.status !== next.status ? { dirtyStatus: sync } : {}),
+            };
+            await tx.userAnimeStatus.upsert({
+              where,
+              create: { ...key, ...update },
+              update,
+            });
+          }
+        }
         return;
       }
       const list = parseContinueWatchingEntries(doc.continueWatching);

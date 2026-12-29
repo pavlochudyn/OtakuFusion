@@ -1,6 +1,11 @@
+import { Visit } from '@/features/profile/ui/ProfileCache';
 import { ProfileDashboard } from '@/features/profile';
 import { requireProfile } from '@/lib/private-profile';
 export default async function Page() {
-  await requireProfile();
-  return <ProfileDashboard />;
+  const { id } = await requireProfile();
+  return (
+    <Visit pane="stats" owner={id}>
+      <ProfileDashboard />
+    </Visit>
+  );
 }

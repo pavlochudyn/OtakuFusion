@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const rows = await prisma.userAnimeStatus.findMany({
     where: { userId: user.id },
     orderBy: { updatedAt: 'desc' },
-    select: { animeId: true, status: true },
+    select: { animeId: true, status: true, score: true, progress: true },
   });
   if (!new URL(req.url).searchParams.has('cards')) return Response.json(rows);
   const result = [];

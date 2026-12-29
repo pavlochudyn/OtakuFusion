@@ -1,5 +1,14 @@
 .way-list {
   margin: 12px 0;
+  > .way-select ~ .way-select,
+  > small {
+    margin-top: 9px;
+  }
+  > small {
+    display: block;
+    font-size: 12px;
+    color: var(--of-text-muted);
+  }
   .way-add,
   button.way-select {
     display: flex;

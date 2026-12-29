@@ -1,0 +1,7 @@
+CREATE TABLE "AchievementLevel" (
+  "userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "badge" TEXT NOT NULL,
+  "level" INTEGER NOT NULL,
+  "unlockedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY ("userId","badge","level")
+);

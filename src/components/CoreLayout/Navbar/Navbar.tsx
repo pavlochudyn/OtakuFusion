@@ -239,7 +239,7 @@ export function Navbar() {
         <WayLogo />
         <Pending />
       </Link>
-      <MagneticGroup activeOnly className="av-links">
+      <MagneticGroup className="av-links">
         {trigger('anime')}
         {main}
         {trigger('more')}

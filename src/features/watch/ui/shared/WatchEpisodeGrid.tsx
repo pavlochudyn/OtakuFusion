@@ -1,5 +1,8 @@
 'use client';
 
+import { useAuth } from '@/context/AuthContext';
+import { useQuery } from '@tanstack/react-query';
+import type { Snapshot } from '@/features/watch/list';
 import { useMemo } from 'react';
 import type { WatchPlaybackLanguages } from '@/features/watch/lib/watch-availability';
 import type { EpisodesTypes } from '@/shared/types/EpisodesListTypes';
@@ -38,12 +41,25 @@ export function WatchEpisodeGrid({
   className,
   showNowPlayingBadge = false,
 }: WatchEpisodeGridProps) {
+  const { user } = useAuth();
+  const { data } = useQuery<Snapshot>({
+    queryKey: ['status', animeId, user?.id ?? 'guest'],
+    enabled: !!user && !!animeId,
+    staleTime: 15000,
+    queryFn: async ({ signal }) => {
+      const response = await fetch('/api/list/' + encodeURIComponent(animeId), {
+        signal,
+      });
+      if (!response.ok) throw Error('list');
+      return response.json();
+    },
+  });
   const episodeKeys = useMemo(
     () =>
       episodes.map((item) =>
-        normalizeEpisodeStorageKey(item.id, item.episode_no),
+        normalizeEpisodeStorageKey(item.id, item.episode_no)
       ),
-    [episodes],
+    [episodes]
   );
 
   const previewMap = useEpisodePreviewMap(animeId, episodeKeys);
@@ -54,9 +70,14 @@ export function WatchEpisodeGrid({
       {episodes.map((item) => {
         const epKey = normalizeEpisodeStorageKey(item.id, item.episode_no);
         const isActive = episodeMatchesSelection(item, currentEpisodeId);
-        const isWatched = Boolean(watchedEpisodes[epKey]);
+        const isWatched =
+          Boolean(watchedEpisodes[epKey]) ||
+          (Number(item.episode_no) > 0 &&
+            Number(item.episode_no) <= (data?.progress ?? 0));
         const progressRatio =
-          continueProgress?.episodeKey === epKey ? continueProgress.progressRatio : 0;
+          continueProgress?.episodeKey === epKey
+            ? continueProgress.progressRatio
+            : 0;
 
         return (
           <WatchEpisodeCard

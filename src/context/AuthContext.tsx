@@ -3,6 +3,7 @@ import { currentOwner } from '@/features/watch/lib/progress-owner';
 import { selectProgressOwner } from '@/features/watch/lib/continue-watching-sync';
 
 import { privateNames } from '@/features/auth/way-schema';
+import {profilePane} from '@/features/profile/ui/profilePane';
 import { usePathname } from 'next/navigation';
 import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';
 import { createContext, useContext, useEffect, useState } from 'react';
@@ -123,5 +124,5 @@ export function AuthContent({ children }: AuthProviderProps) {
     (path.startsWith('/profile/') &&
       !privateNames.includes(path.split('/')[2]));
   const { isLoading } = useAuth();
-  return isLoading && !publicPage ? <InitialLoader /> : children;
+  return isLoading && !publicPage && !profilePane(path) ? <InitialLoader /> : children;
 }

@@ -565,7 +565,7 @@ body:has(.av-quick[open]) {
         color 190ms,
         scale 150ms;
       &:active {
-        scale: 0.95;
+        scale: 0.99;
       }
     }
   }
@@ -608,11 +608,8 @@ body:has(.av-quick[open]) {
   > a:not([aria-current]),
   .av-drop > button[data-current='false'] {
     &:is(:hover, :focus-visible, [aria-expanded='true']) {
-      background-color: #e5eeff14;
-      box-shadow:
-        inset 0 0 0 1px #ffffff20,
-        inset 0 1px 0 #ffffff17;
-      backdrop-filter: blur(10px);
+      background-color: var(--way-hover-fill);
+      box-shadow: none;
     }
   }
 }

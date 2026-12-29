@@ -1,10 +1,12 @@
 import { Header } from '../components/CoreLayout/Header/Header';
 import { Footer } from '../components/CoreLayout/Footer/Footer';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import '../style/main.scss';
 import { Suspense } from 'react';
 import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';
 import { AppToaster } from '@/components/ui/AppToaster';
+import { ProfileCache } from '@/features/profile/ui/ProfileCache';
+import { SyncWorker } from '@/features/profile/AutoSync';
 import { AuthContent, AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/features/theme/theme';
@@ -72,12 +74,6 @@ export const metadata = {
 };
 
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--av-font' });
-const playfair = Playfair_Display({
-  weight: ['600', '700'],
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-hero-display',
-});
-
 export default function RootLayout({
   children,
 }: {
@@ -96,7 +92,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://artworks.thetvdb.com" />
       </head>
       <body
-        className={`${inter.className} ${inter.variable} ${playfair.variable}`}
+        className={`${inter.className} ${inter.variable}`}
         suppressHydrationWarning
       >
         <Suspense fallback={<InitialLoader />}>
@@ -104,11 +100,14 @@ export default function RootLayout({
             <I18nProvider>
               <ThemeProvider>
                 <AuthProvider>
+                  <SyncWorker />
                   <AuthQueryBridge />
                   <div className="layout">
                     <Header />
                     <main className="main">
-                      <AuthContent>{children}</AuthContent>
+                      <ProfileCache>
+                        <AuthContent>{children}</AuthContent>
+                      </ProfileCache>
                     </main>
                     <Suspense fallback={null}>
                       <Footer />

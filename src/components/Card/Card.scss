@@ -108,10 +108,11 @@
     svg {
       width: 17px;
     }
-    &:hover,
-    &--active {
-      background: #7137d4;
+    &:hover:not(.av-save--active) {
+      background: #292b46eb;
+      color: #ddd6ff;
     }
+    &--active { background: #654bbac9; }
   }
   .av-progress {
     position: absolute;
@@ -156,7 +157,7 @@
         opacity: 0;
       }
       img {
-        transform: scale(1.045);
+        transform: scale(1.015);
       }
     }
   }
