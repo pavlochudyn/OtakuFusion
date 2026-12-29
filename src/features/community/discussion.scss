@@ -1,0 +1,109 @@
+.av-watch .av-team-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  a {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    min-height: 26px;
+    color: var(--of-accent);
+    border-radius: 8px;
+    &:hover {
+      background: var(--of-fill-hover);
+    }
+  }
+}
+.av-watch .av-discussion {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  scroll-margin-top: 85px;
+  header,
+  footer,
+  h3,
+  label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  h3 {
+    margin: 0 auto 0 0;
+  }
+  button,
+  select,
+  textarea,
+  > a {
+    border-radius: 10px;
+    background: var(--of-surface-raised);
+    color: var(--of-text-secondary);
+    padding: 8px 11px;
+    font-size: 13px;
+    border: 1px solid var(--of-border);
+  }
+  button[aria-pressed='true'],
+  button:hover:not(:disabled),
+  > a,
+  summary {
+    color: var(--of-accent);
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    resize: vertical;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  form button {
+    background: #7034cb;
+    color: white;
+    margin-left: auto;
+  }
+  article {
+    padding-top: 16px;
+    border-top: 1px solid var(--of-border);
+    min-width: 0;
+  }
+  article i {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    background: #5737a0;
+    color: white;
+    font-style: normal;
+    font-weight: bold;
+  }
+  article strong {
+    color: #ffd27c;
+  }
+  time,
+  footer,
+  > p {
+    font-size: 13px;
+    color: var(--of-text-muted);
+  }
+  summary {
+    cursor: pointer;
+    margin-block: 12px;
+  }
+  article p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    margin: 12px 0;
+    color: var(--of-text-secondary);
+  }
+  article b {
+    overflow-wrap: anywhere;
+  }
+  article footer button {
+    padding: 6px;
+  }
+}

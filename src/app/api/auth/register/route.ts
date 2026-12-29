@@ -1,63 +1,41 @@
-import bcrypt from 'bcryptjs';
-
-import { createSessionResponse } from '@/lib/auth-session-response';
-import { connectDB } from '@/lib/db';
-import {
-  handleRouteError,
-  jsonMessage,
-  parseWithSchema,
-  readJsonBody,
-} from '@/lib/http';
-import User from '@/models/User';
-import { sendVerificationEmail } from '@/lib/mailer';
-import {
-  assignVerificationCode,
-  deliverVerificationEmail,
-} from '@/server/auth/verification';
-import { RegisterBodySchema } from '@/shared/schemas/api';
-
-export const runtime = 'nodejs';
-
+import { register } from '@/features/auth/way-schema';
+import { limited, sameOrigin } from '@/server/auth/limit';
+import { prisma } from '@/lib/prisma';
+import bcrypt from 'bcrypt';
+import { Prisma } from '@prisma/client';
 export async function POST(req: Request) {
+  if (!process.env.AUTH_SECRET)
+    return Response.json({ message: 'Auth unavailable' }, { status: 503 });
+  if (Number(req.headers.get('content-length')) > 8192)
+    return new Response(null, { status: 413 });
+  if (!sameOrigin(req)) return new Response(null, { status: 403 });
+  if (limited(req, 'register', 6))
+    return Response.json(
+      { message: 'Too many attempts. Please wait a minute.' },
+      { status: 429 }
+    );
+  const parsed = register.safeParse(await req.json().catch(() => null));
+  if (!parsed.success)
+    return Response.json(
+      { message: parsed.error.issues[0].message },
+      { status: 400 }
+    );
+  const { username, email, password } = parsed.data;
   try {
-    await connectDB();
-
-    const json = await readJsonBody(req);
-    if (!json.ok) return json.response;
-
-    const parsed = parseWithSchema(RegisterBodySchema, json.data);
-    if (!parsed.ok) return parsed.response;
-
-    const { username, email, password } = parsed.data;
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return jsonMessage('User with this email already exists.', 409);
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({
-      username,
-      email,
-      password: hashedPassword,
-      role: 'user',
-      isVerified: false,
+    await prisma.user.create({
+      data: { username, email, passwordHash: await bcrypt.hash(password, 12) },
+      select: { id: true },
     });
-
-    const verificationCode = await assignVerificationCode(user);
-    const response = await createSessionResponse(user, {
-      message:
-        'Registration successful. Check your email to verify your account.',
-      status: 201,
-    });
-
-    try {
-      await deliverVerificationEmail(user.email, verificationCode);
-    } catch (emailError) {
-      console.error('Initial verification email failed:', emailError);
-    }
-
-    return response;
-  } catch (err) {
-    return handleRouteError(err, 'Error during user registration:');
+    return Response.json({ ok: true }, { status: 201 });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+      return Response.json(
+        { message: 'This email or username is already in use.' },
+        { status: 409 }
+      );
+    return Response.json(
+      { message: 'Registration is temporarily unavailable.' },
+      { status: 503 }
+    );
   }
 }

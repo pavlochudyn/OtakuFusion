@@ -1,6 +1,7 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { CloudOff, RotateCw } from 'lucide-react';
+import { useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -26,23 +27,34 @@ export function ErrorState({
   const router = useRouter();
   const { t } = useTranslation('common');
 
+  const [pending, start] = useTransition();
   function handleRetry() {
-    if (onRetry) onRetry();
-    else router.refresh();
+    start(() => {
+      if (onRetry) onRetry();
+      else router.refresh();
+    });
   }
 
   return (
-    <div className={cn('of-feedback', fullPage && 'of-feedback--full')}>
-      {icon ? <div className="of-feedback__icon">{icon}</div> : null}
+    <div
+      role="alert"
+      aria-busy={pending}
+      className={cn('of-feedback', fullPage && 'of-feedback--full')}
+    >
+      <div className="of-feedback__icon">{icon ?? <CloudOff size={28} />}</div>
       <h2 className="of-feedback__title">{title ?? t('empty.errorTitle')}</h2>
-      <p className="of-feedback__message">{message ?? t('empty.errorMessage')}</p>
+      <p className="of-feedback__message">
+        {message ?? t('empty.errorMessage')}
+      </p>
       {showRetry ? (
         <button
           type="button"
           onClick={handleRetry}
+          disabled={pending}
           className="hero-cta hero-cta--compact of-feedback__action"
         >
-          {t('actions.retry')}
+          <RotateCw size={16} />
+          {t(pending ? 'actions.loading' : 'actions.retry')}
         </button>
       ) : null}
     </div>

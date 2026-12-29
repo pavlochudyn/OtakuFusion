@@ -1,4 +1,4 @@
-import { useCallback, useState, useRef, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import {
   DEFAULT_WATCH_STREAM_PROVIDER,
@@ -9,41 +9,31 @@ import {
 export function useWatchProviderState(
   animeId: string,
   initialProvider?: WatchStreamProvider,
-  initialPlaybackAudio?: WatchPlaybackAudio,
+  initialPlaybackAudio?: WatchPlaybackAudio
 ) {
-  const [watchStreamProvider, setWatchStreamProviderState] = useState<WatchStreamProvider>(
-    () =>
+  const [watchStreamProvider, setWatchStreamProviderState] =
+    useState<WatchStreamProvider>(() =>
       initialProvider
         ? normalizeWatchStreamProvider(initialProvider)
-        : DEFAULT_WATCH_STREAM_PROVIDER,
-  );
+        : DEFAULT_WATCH_STREAM_PROVIDER
+    );
   const [streamLangRevision, setStreamLangRevision] = useState(0);
   const [playbackAudio, setPlaybackAudioState] = useState<WatchPlaybackAudio>(
-    () => initialPlaybackAudio ?? 'ja',
+    () => initialPlaybackAudio ?? 'ja'
   );
-  const hydratedContinueProviderRef = useRef(false);
-
-  useEffect(() => {
-    hydratedContinueProviderRef.current = false;
-    setWatchStreamProviderState(
-      initialProvider
-        ? normalizeWatchStreamProvider(initialProvider)
-        : DEFAULT_WATCH_STREAM_PROVIDER,
-    );
+  const source = JSON.stringify([
+    animeId,
+    initialProvider,
+    initialPlaybackAudio,
+  ]);
+  const [previous, setPrevious] = useState(source);
+  if (previous !== source) {
+    setPrevious(source);
+    setWatchStreamProviderState(normalizeWatchStreamProvider(initialProvider));
     setPlaybackAudioState(initialPlaybackAudio ?? 'ja');
     setStreamLangRevision(0);
-  }, [animeId, initialProvider, initialPlaybackAudio]);
-
-  useEffect(() => {
-    if (!initialProvider) return;
-    if (hydratedContinueProviderRef.current) return;
-
-    hydratedContinueProviderRef.current = true;
-    setWatchStreamProviderState(normalizeWatchStreamProvider(initialProvider));
-  }, [animeId, initialProvider]);
-
+  }
   const setWatchStreamProvider = useCallback((next: WatchStreamProvider) => {
-    hydratedContinueProviderRef.current = true;
     const coerced = normalizeWatchStreamProvider(next);
     setWatchStreamProviderState((prev) => {
       if (prev === coerced) return prev;
@@ -64,6 +54,7 @@ export function useWatchProviderState(
     watchStreamProvider,
     setWatchStreamProvider,
     playbackAudio,
+    setEmbeddedAudio: setPlaybackAudioState,
     setPlaybackAudio,
     streamLangRevision,
     setStreamLangRevision,

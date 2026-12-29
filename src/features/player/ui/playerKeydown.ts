@@ -53,11 +53,25 @@ const KEY_HANDLERS: Record<string, KeyHandler> = {
   }),
 };
 
-
 export function handlePlayerKeydown(
   event: KeyboardEvent,
   art: Artplayer
 ): void {
+  if (
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.altKey ||
+    event.metaKey ||
+    event.ctrlKey
+  )
+    return;
+  if (
+    event.target instanceof Element &&
+    event.target.closest(
+      'button,a,select,[role="button"],[role="listbox"],[role="dialog"],[contenteditable="true"]'
+    )
+  )
+    return;
   const tagName = (event.target as HTMLElement)?.tagName?.toLowerCase() ?? '';
   if (tagName === 'input' || tagName === 'textarea') return;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 
 import { RegisterFormFields } from './RegisterFormFields';
@@ -75,12 +76,12 @@ export function RegisterForm() {
       </button>
 
       <p className="mt-5 text-center text-sm text-zinc-500">
-        <a
+        <Link
           href={loginHref}
           className="rounded-md px-2 py-1 font-medium text-zinc-300 underline-offset-4 transition-colors hover:text-[var(--color-brand-orange-light)] hover:underline focus-visible:text-[var(--color-brand-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-orange)]/45"
         >
           {t('auth.alreadyHaveAccount')}
-        </a>
+        </Link>
       </p>
     </form>
   );

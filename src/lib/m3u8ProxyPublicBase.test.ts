@@ -22,4 +22,23 @@ describe('resolveStreamPlaybackUrl', () => {
     const url = 'https://direct.example/stream.m3u8';
     expect(resolveStreamPlaybackUrl(url, headers, (candidate) => candidate === url)).toBe(url);
   });
+
+  it('keeps Ashdi on the app proxy when the edge relay is configured', () => {
+    const previous = process.env.NEXT_PUBLIC_M3U8_PROXY_BASE;
+    process.env.NEXT_PUBLIC_M3U8_PROXY_BASE = 'https://relay.example.workers.dev';
+    try {
+      const url = 'https://cdn.ashdi.vip/hls/master.m3u8';
+      const resolved = resolveStreamPlaybackUrl(
+        url,
+        headers,
+        () => false,
+        'https://otaku-fusion.vercel.app',
+      );
+      expect(resolved.startsWith('https://otaku-fusion.vercel.app/api/m3u8-proxy')).toBe(true);
+      expect(resolved.includes('relay.example.workers.dev')).toBe(false);
+    } finally {
+      if (previous === undefined) delete process.env.NEXT_PUBLIC_M3U8_PROXY_BASE;
+      else process.env.NEXT_PUBLIC_M3U8_PROXY_BASE = previous;
+    }
+  });
 });

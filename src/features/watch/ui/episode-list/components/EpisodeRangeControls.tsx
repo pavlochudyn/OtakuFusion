@@ -1,9 +1,4 @@
-import {
-  faAngleDown,
-  faCheck,
-  faList,
-} from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Check, ChevronDown, List } from 'lucide-react';
 import { EpisodeFindInput } from './EpisodeFindInput';
 import { EpisodeListToolbar } from './EpisodeListToolbar';
 import { generateRangeOptions } from '../utils/episodeRangeUtils';
@@ -45,21 +40,17 @@ export function EpisodeRangeControls({
         <button
           type="button"
           onClick={() => setShowDropDown((prev) => !prev)}
-          className="flex min-h-[2.75rem] min-w-[12rem] w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/12 bg-[#25262b] px-4 py-2.5 text-white shadow-sm transition-colors hover:border-[#f47521]/35 hover:bg-[#2a2c32]"
+          className="flex min-h-[2.75rem] w-full min-w-[12rem] cursor-pointer items-center justify-between gap-3 rounded-lg border border-white/12 bg-[#25262b] px-4 py-2.5 text-white shadow-sm transition-colors hover:border-[#f47521]/35 hover:bg-[#2a2c32]"
           aria-expanded={showDropDown}
           aria-haspopup="listbox"
         >
           <span className="flex items-center gap-2.5">
-            <FontAwesomeIcon
-              icon={faList}
-              className="h-3.5 w-3.5 shrink-0 text-[#f47521]"
-            />
+            <List className="h-3.5 w-3.5 shrink-0 text-[#f47521]" />
             <span className="text-[13px] font-semibold">
               EPS:&nbsp;{selectedRange[0]}-{selectedRange[1]}
             </span>
           </span>
-          <FontAwesomeIcon
-            icon={faAngleDown}
+          <ChevronDown
             className={`h-3 w-3 shrink-0 text-white/45 transition-transform ${
               showDropDown ? 'rotate-180' : ''
             }`}
@@ -96,12 +87,7 @@ export function EpisodeRangeControls({
                       className="flex min-h-[1.875rem] w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-left text-[12px] font-semibold transition-colors sm:min-h-[3rem] sm:px-4 sm:py-3 sm:text-[13px]"
                     >
                       <span>EPS:&nbsp;{item}</span>
-                      {isActive ? (
-                        <FontAwesomeIcon
-                          icon={faCheck}
-                          className="h-3 w-3 shrink-0"
-                        />
-                      ) : null}
+                      {isActive ? <Check className="h-3 w-3 shrink-0" /> : null}
                     </button>
                   </li>
                 );

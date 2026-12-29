@@ -3,5 +3,4 @@ export const queryKeys = {
   favorites: ['favorites'] as const,
   animeSearch: (keyword: string) => ['anime-search', keyword] as const,
   schedule: (date: string) => ['schedule', date] as const,
-  homePage: ['home-page'] as const,
 } as const;

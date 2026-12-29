@@ -17,6 +17,21 @@ export interface AniListDate {
 }
 
 export interface AniListMedia {
+  trailer?: {
+    id?: string | null;
+    site?: string | null;
+    thumbnail?: string | null;
+  } | null;
+  characters?: {
+    nodes?: Array<{
+      name?: { full?: string | null } | null;
+      image?: { large?: string | null } | null;
+    }> | null;
+  } | null;
+  type?: string | null;
+  aniveyId?: number;
+  titleUk?: string | null;
+  teams?: string[];
   id: number;
   idMal?: number | null;
   title?: AniListTitle | null;
@@ -43,18 +58,26 @@ export interface AniListMedia {
     episode?: number | null;
   } | null;
   /** Latest streaming episodes from AniList metadata (often Crunchyroll format "Episode N - …"). */
-  streamingEpisodes?: Array<{ title?: string | null } | null> | null;
+  streamingEpisodes?: Array<{
+    thumbnail?: string | null;
+    title?: string | null;
+  } | null> | null;
   recommendations?: {
     nodes?: Array<{
       mediaRecommendation?: AniListMedia | null;
     }> | null;
   } | null;
   relations?: {
+    edges?: Array<{
+      relationType: string;
+      node: { id: number; type: string };
+    }> | null;
     nodes?: AniListMedia[] | null;
   } | null;
 }
 
 export interface AniListPageResponse {
+  degraded?: boolean;
   pageInfo?: {
     currentPage?: number | null;
     lastPage?: number | null;

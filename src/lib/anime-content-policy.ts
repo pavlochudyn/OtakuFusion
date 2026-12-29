@@ -49,7 +49,7 @@ export function filterAniListMediaArray<T extends AnimeMediaPolicyFields>(
 
 export function assertAnimeMediaAllowed(
   media: AnimeMediaPolicyFields,
-  message = 'This title is not available on OtakuFusion.'
+  message = 'This title is not available on AniVey.'
 ): void {
   if (isBlockedAnimeMedia(media)) {
     throw new ApiError(message, 404, 'CONTENT_BLOCKED');

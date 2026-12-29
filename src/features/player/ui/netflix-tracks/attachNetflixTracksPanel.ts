@@ -1,44 +1,60 @@
+import { attachCaptionStyle } from '../playback-preferences/captionStyle';
+import { bindAutoplay } from '../playback-preferences/autoplay';
 import type Artplayer from 'artplayer';
 
 import { TRACKS_PANEL_CLASS } from '../player-layers/tracksPanelLayer';
 import {
+  syncPlaybackRate,
   getPanelElement,
   getTracksPanelModel,
   setTracksPanelOpen,
-  toggleTracksPanel,
 } from './tracksPanelModel';
 
 export function attachNetflixTracksPanel(art: Artplayer): () => void {
   const layer = art.layers.tracksPanel as HTMLElement | undefined;
   if (!layer) return () => undefined;
 
+  const clearCaptions = attachCaptionStyle(art, layer);
+  const range = layer.querySelector<HTMLInputElement>('[data-rate-slider]');
+  const changeRate = () => {
+    if (range) art.playbackRate = range.valueAsNumber;
+  };
+  const sync = () => syncPlaybackRate(art);
+  const stop = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') event.stopPropagation();
+  };
+  range?.addEventListener('input', changeRate);
+  range?.addEventListener('keydown', stop);
+  art.on('video:ratechange', sync);
+  const autoplay = layer.querySelector<HTMLButtonElement>('[data-autoplay]');
+  const unbind = autoplay ? bindAutoplay(art, autoplay) : undefined;
   const onLayerClick = (event: Event) => {
     const target = event.target as HTMLElement | null;
-    const button = target?.closest<HTMLButtonElement>(`.${TRACKS_PANEL_CLASS}__item`);
+    const button = target?.closest<HTMLButtonElement>(
+      `.${TRACKS_PANEL_CLASS}__item`
+    );
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
     const kind = button.dataset.trackKind;
     const id = button.dataset.trackId;
     if (!kind || !id) return;
-    if (button.disabled || button.getAttribute('aria-disabled') === 'true') return;
-    const model = getTracksPanelModel(art);
-    if (!model) return;
-    if (kind === 'audio') {
-      if (model.audio.some((item) => item.id === id && item.active)) return;
-      model.onSelectAudio(id);
+    if (button.disabled || button.getAttribute('aria-disabled') === 'true')
+      return;
+    setTracksPanelOpen(art, false);
+    if (kind === 'speed') {
+      art.playbackRate = Number(id);
       return;
     }
+    const model = getTracksPanelModel(art);
+    if (!model) return;
+
     if (kind === 'quality') {
       if (model.quality.some((item) => item.id === id && item.active)) return;
       model.onSelectQuality(id);
       return;
     }
-    if (kind === 'enhance') {
-      if (model.enhance.some((item) => item.id === id && item.active)) return;
-      model.onSelectEnhance(id);
-      return;
-    }
+
     if (model.subtitles.some((item) => item.id === id && item.active)) return;
     model.onSelectSubtitle(id);
   };
@@ -49,7 +65,7 @@ export function attachNetflixTracksPanel(art: Artplayer): () => void {
     const target = event.target as Node | null;
     if (!target) return;
     if (panel.contains(target)) return;
-    if ((target as HTMLElement).closest?.('.art-control-audioSubtitles')) return;
+    if ((target as HTMLElement).closest?.('[data-way-menu]')) return;
     setTracksPanelOpen(art, false);
   };
 
@@ -64,14 +80,13 @@ export function attachNetflixTracksPanel(art: Artplayer): () => void {
   document.addEventListener('keydown', onKeydown);
 
   return () => {
+    range?.removeEventListener('input', changeRate);
+    range?.removeEventListener('keydown', stop);
+    art.off('video:ratechange', sync);
+    clearCaptions();
+    unbind?.();
     document.removeEventListener('pointerdown', onDocumentPointer, true);
     document.removeEventListener('keydown', onKeydown);
     setTracksPanelOpen(art, false);
   };
-}
-
-export function clickAudioSubtitlesControl(art: Artplayer, event?: Event): void {
-  event?.preventDefault();
-  event?.stopPropagation();
-  toggleTracksPanel(art);
 }

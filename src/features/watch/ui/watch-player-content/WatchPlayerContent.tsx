@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Player } from '@/features/player';
-import { LoaderSpinner } from '@/components/ui/InitialLoader/InitialLoader';
 import type { SubtitleItem } from '@/shared/types/PlayerTypes';
 import type { StreamingData } from '@/shared/types/StreamingTypes';
 import type { AnimeData } from '@/shared/types/animeDetailsTypes';
@@ -8,15 +7,22 @@ import type { EpisodesTypes } from '@/shared/types/EpisodesListTypes';
 import type { ServerInfo } from '@/shared/types/GlobalAnimeTypes';
 import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
-import { nextEligibleWatchPlaybackProvider } from '@/features/watch/lib/watch-provider-fallback';
-import { WatchPlayerErrorControls } from './WatchPlayerErrorControls';
+import { useTranslation } from 'react-i18next';
+import { AudioLines, CircleAlert, RotateCw } from 'lucide-react';
+import { isMissingAudio } from '../../hooks/watchResolveRetry';
 import { resolveWatchPlayerPhase } from './resolveWatchPlayerPhase';
 import './WatchPlayerContent.scss';
 
 type WatchPlayerContentProps = {
+  selectionKey: string;
+  waiting: boolean;
+  errorCode: string | null;
+  onBeforeRecovery?: () => void;
+  onSourceFailure?: () => void;
+  retryStream?: () => void;
+  retryDub?: () => boolean;
   animeId: string;
   buffering: boolean;
-  streamLoadingMessage: string | null;
   streamUrl: string | null;
   subtitles: SubtitleItem[] | null;
   thumbnail: string | null;
@@ -43,9 +49,15 @@ type WatchPlayerContentProps = {
 };
 
 export const WatchPlayerContent = ({
+  selectionKey,
+  waiting,
+  errorCode,
+  onBeforeRecovery,
+  onSourceFailure,
+  retryStream,
+  retryDub,
   animeId,
   buffering,
-  streamLoadingMessage,
   streamUrl,
   subtitles,
   thumbnail,
@@ -72,49 +84,42 @@ export const WatchPlayerContent = ({
 }: WatchPlayerContentProps) => {
   const streamKey = useMemo(
     () =>
-      `${animeId}:${episodeId ?? ''}:${watchStreamProvider}:${playbackAudio}:${activeServerId ?? ''}:${streamUrl ?? ''}`,
-    [animeId, episodeId, watchStreamProvider, playbackAudio, activeServerId, streamUrl]
+      `${selectionKey}:${animeId}:${episodeId ?? ''}:${watchStreamProvider}:${playbackAudio}:${activeServerId ?? ''}:${streamUrl ?? ''}`,
+    [
+      selectionKey,
+      animeId,
+      episodeId,
+      watchStreamProvider,
+      playbackAudio,
+      activeServerId,
+      streamUrl,
+    ]
   );
 
-  const overlayCopy =
-    streamOverlayMessage ?? {
-      title: 'Playback could not continue.',
-      subtitle:
-        'The Ukrainian stream hit a temporary rate limit. Wait a moment and try again, or switch source if another is listed.',
-    };
-
-  const [builtinErrorStreamKey, setBuiltinErrorStreamKey] = useState<string | null>(null);
-  const playbackFallbackTokenRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    playbackFallbackTokenRef.current = null;
-  }, [animeId, episodeId]);
-
+  const { t } = useTranslation('common');
+  const missing = !streamUrl && isMissingAudio(errorCode ?? '');
+  const language = t(
+    playbackAudio === 'ja'
+      ? 'watch.audioJapanese'
+      : playbackAudio === 'en'
+        ? 'watch.audioEnglish'
+        : 'watch.audioUkrainian'
+  );
+  const [builtinErrorStreamKey, setBuiltinErrorStreamKey] = useState<
+    string | null
+  >(null);
   const hasBuiltinError = builtinErrorStreamKey === streamKey;
 
   const handleBuiltinError = useCallback(() => {
-    const token = `${animeId}:${episodeId ?? ''}:${watchStreamProvider}`;
-    if (playbackFallbackTokenRef.current !== token) {
-      const next = nextEligibleWatchPlaybackProvider({
-        current: watchStreamProvider,
-        hikkaLanguageMenuEligible,
-      });
-      if (next) {
-        playbackFallbackTokenRef.current = token;
-        setWatchStreamProvider(next);
-        return;
-      }
-    }
-    setBuiltinErrorStreamKey(streamKey);
-  }, [
-    animeId,
-    episodeId,
-    watchStreamProvider,
-    hikkaLanguageMenuEligible,
-    setWatchStreamProvider,
-    streamKey,
-  ]);
+    onBeforeRecovery?.();
+    onSourceFailure?.();
+    if (!retryDub?.()) setBuiltinErrorStreamKey(streamKey);
+  }, [streamKey, retryDub, onBeforeRecovery, onSourceFailure]);
 
+  const retry = useCallback(() => {
+    setBuiltinErrorStreamKey(null);
+    retryStream?.();
+  }, [retryStream]);
   const phase = resolveWatchPlayerPhase({
     playerShellPending,
     buffering,
@@ -124,18 +129,17 @@ export const WatchPlayerContent = ({
     streamOverlayMessage,
   });
 
+  useEffect(() => {
+    if (!waiting || phase === 'error') return;
+    const timeout = window.setTimeout(() => {
+      onSourceFailure?.();
+      setBuiltinErrorStreamKey(streamKey);
+    }, 35000);
+    return () => window.clearTimeout(timeout);
+  }, [waiting, phase, streamKey, onSourceFailure]);
   return (
     <div className="watch-player-content">
       <div className="watch-player-content__frame">
-        {phase === 'loading' && (
-          <div className="watch-player-content__loader">
-            <LoaderSpinner />
-            {streamLoadingMessage ? (
-              <p className="watch-player-content__loader-msg">{streamLoadingMessage}</p>
-            ) : null}
-          </div>
-        )}
-
         {phase === 'playing' && (
           <div className="watch-player-content__player">
             <Player
@@ -166,18 +170,21 @@ export const WatchPlayerContent = ({
         )}
 
         {phase === 'error' && (
-          <div className="watch-player-content__error">
-            <span className="watch-player-content__error-title">{overlayCopy.title}</span>
-            <span className="watch-player-content__error-sub">{overlayCopy.subtitle}</span>
-            <WatchPlayerErrorControls
-              setWatchStreamProvider={setWatchStreamProvider}
-              setActiveServerId={setActiveServerId}
-              setPlaybackAudio={setPlaybackAudio}
-              playbackAudio={playbackAudio}
-              anikotoJapaneseEligible={anikotoJapaneseEligible}
-              anikotoEnglishEligible={anikotoEnglishEligible}
-              hikkaLanguageMenuEligible={hikkaLanguageMenuEligible}
-            />
+          <div role="alert" className="watch-player-content__error">
+            {missing ? <AudioLines aria-hidden /> : <CircleAlert aria-hidden />}
+            <strong className="watch-player-content__error-title">
+              {missing
+                ? t('player.missingAudio', { language })
+                : t('player.loadFailure')}
+            </strong>
+            <span className="watch-player-content__error-sub">
+              {t('player.switchHint')}
+            </span>
+            {retryStream && (
+              <button type="button" className="way-retry" onClick={retry}>
+                <RotateCw size={15} aria-hidden /> {t('actions.retry')}
+              </button>
+            )}
           </div>
         )}
       </div>

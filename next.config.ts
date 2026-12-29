@@ -3,12 +3,20 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 });
 
 const nextConfig = {
-  transpilePackages: ['artplayer-plugin-anime4k', 'anime4k-webgpu-async'],
-  experimental: {
-    inlineCss: true,
+  async redirects() {
+    // Keep local OAuth state cookies on the same host as the callback.
+    const url = process.env.AUTH_URL && new URL(process.env.AUTH_URL);
+    if (!url || url.hostname !== 'localhost') return [];
+    return [{
+      source: '/:path*',
+      has: [{ type: 'host', value: '127[.]0[.]0[.]1' }],
+      destination: url.origin + '/:path*',
+      permanent: false,
+    }];
   },
   images: {
     remotePatterns: [
+      { protocol:'https',hostname:'cdn.anihub.in.ua',pathname:'/file/media-bucket-anihub/media/anime/**' },
       {
         protocol: 'https',
         hostname: 'cdn.noitatnemucod.net',

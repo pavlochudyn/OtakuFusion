@@ -10,7 +10,8 @@ export interface WatchSpotlightArtwork {
 }
 
 async function fetchWatchSpotlightArtwork(
-  anime: AnimeData
+  anime: AnimeData,
+  signal: AbortSignal
 ): Promise<WatchSpotlightArtwork> {
   const params = new URLSearchParams({ title: anime.title });
   if (anime.mal_id != null && anime.mal_id > 0) {
@@ -21,7 +22,9 @@ async function fetchWatchSpotlightArtwork(
     params.set('description', overview.slice(0, 280));
   }
 
-  const res = await fetch(`/api/tvdb/spotlight-art?${params.toString()}`);
+  const res = await fetch(`/api/tvdb/spotlight-art?${params.toString()}`, {
+    signal,
+  });
   if (!res.ok) {
     return { clearLogoUrl: null, heroImageUrl: null, seasonLabel: null };
   }
@@ -37,9 +40,9 @@ export function useWatchSpotlightArtwork(animeInfo: AnimeData | null) {
       animeInfo?.title,
       animeInfo?.mal_id,
     ],
-    queryFn: () => fetchWatchSpotlightArtwork(animeInfo!),
+    queryFn: ({ signal }) => fetchWatchSpotlightArtwork(animeInfo!, signal),
     enabled: Boolean(animeInfo?.title?.trim()),
     staleTime: 7 * 24 * 60 * 60 * 1000,
-    gcTime: 7 * 24 * 60 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
   });
 }

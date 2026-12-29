@@ -7,14 +7,14 @@ const HLS_QUALITY_KEY = 'otakufusion:player:hls-quality';
 
 export const DEFAULT_HLS_QUALITY_HEIGHT = 1080;
 
-/** Stored HLS quality: `auto`, `best-display`, explicit height, or empty → highest rung. */
+/** Stored HLS quality: `auto`, `best-display`, explicit height, or empty → adaptive streaming. */
 export type HlsQualityPreference = 'auto' | 'best-display' | { height: number };
 
 export function readHlsQualityPreference(): HlsQualityPreference | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(HLS_QUALITY_KEY)?.trim();
-    if (!raw) return null;
+    if (!raw) return 'auto';
     if (raw === 'highest') return null;
     if (raw === 'moderate') return { height: 720 };
     if (raw === 'data-saver') return { height: 480 };

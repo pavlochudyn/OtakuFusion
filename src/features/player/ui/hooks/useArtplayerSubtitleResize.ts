@@ -1,3 +1,4 @@
+import {applyCaptionStyle} from '../playback-preferences/captionStyle';
 import type Artplayer from 'artplayer';
 
 type ArtplayerWithSubtitleRaf = Artplayer & { __subtitleResizeRaf?: number };
@@ -10,9 +11,7 @@ export function attachArtplayerSubtitleResize(art: Artplayer) {
       cancelAnimationFrame(typed.__subtitleResizeRaf);
     }
     typed.__subtitleResizeRaf = requestAnimationFrame(() => {
-      art.subtitle.style({
-        fontSize: (art.width > 500 ? art.width * 0.02 : art.width * 0.03) + 'px',
-      });
+      applyCaptionStyle(art);
     });
   });
 }

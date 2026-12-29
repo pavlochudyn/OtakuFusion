@@ -13,7 +13,7 @@
 /* Thin dark scrollbars for profile panels */
 .profile-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgb(244 117 33 /  0.5) rgba(255, 255, 255, 0.05);
+  scrollbar-color: rgb(159 122 255 /  0.5) rgba(255, 255, 255, 0.05);
 }
 
 .profile-scroll::-webkit-scrollbar {
@@ -29,11 +29,11 @@
 
 .profile-scroll::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgb(244 117 33 /  0.42);
+  background: rgb(159 122 255 /  0.42);
 }
 
 .profile-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgb(244 117 33 /  0.68);
+  background: rgb(159 122 255 /  0.68);
 }
 
 .profile-heatmap__body {

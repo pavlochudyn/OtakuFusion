@@ -13,7 +13,7 @@ export interface ThemeSwatch {
 }
 
 export const THEME_SWATCHES: Record<AppTheme, ThemeSwatch> = {
-  dark: { bg: '#0c0c0e', surface: '#141519', accent: '#f47521' },
+  dark: { bg: '#111725', surface: '#182130', accent: '#b198ff' },
   midnight: { bg: '#000000', surface: '#0a0a0c', accent: '#f47521' },
   ember: { bg: '#140e0c', surface: '#1c1412', accent: '#ff7a2e' },
   neon: { bg: '#0c0710', surface: '#160e1a', accent: '#ff2d95' },

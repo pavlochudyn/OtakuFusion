@@ -1,0 +1,138 @@
+import { z } from 'zod';
+import { getUserFromRequest } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { handleRouteError, unauthorizedResponse } from '@/lib/http';
+import { ContinueWatchingEntrySchema } from '@/shared/schemas/api';
+import {
+  parseContinueWatchingEntries,
+  MAX_CONTINUE_WATCHING_ENTRIES,
+} from '@/features/watch/lib/continue-watching-list';
+import { continueWatchingEpisodeParam } from '@/features/watch/lib/continue-watching-display';
+import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
+
+const id = z.string().min(1).max(64);
+const action = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('remove'), animeId: id }),
+  z.object({
+    type: z.literal('progress'),
+    entry: ContinueWatchingEntrySchema,
+    seconds: z.number().int().min(0).max(120),
+  }),
+  z.object({
+    type: z.literal('complete'),
+    activity: z.object({
+      animeId: id,
+      episodeId: z.string().min(1).max(128),
+      episodeNum: z.number().int().nonnegative().optional(),
+      data_id: z.number().int().positive().optional(),
+      title: z.string().max(500).optional(),
+      poster: z.string().max(2000).optional(),
+      genres: z.array(z.string().max(80)).max(20).optional(),
+      watchedAt: z.number().int().positive(),
+    }),
+  }),
+]);
+
+export async function GET() {
+  try {
+    const user = await getUserFromRequest();
+    if (!user) return unauthorizedResponse();
+    const where = { userId: user.id };
+    const [doc, rows, sum] = await prisma.$transaction([
+      prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: { continueWatching: true },
+      }),
+      prisma.episodeProgress.findMany({
+        where,
+        orderBy: { updatedAt: 'desc' },
+        take: 600,
+        select: { entry: true, completion: true },
+      }),
+      prisma.episodeProgress.aggregate({ where, _sum: { seconds: true } }),
+    ]);
+    return Response.json(
+      {
+        owner: user.id,
+        entries: parseContinueWatchingEntries(doc.continueWatching),
+        rows,
+        seconds: sum._sum.seconds ?? 0,
+      },
+      { headers: { 'Cache-Control': 'private, no-store' } }
+    );
+  } catch (e) {
+    return handleRouteError(e, 'GET /api/progress');
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const user = await getUserFromRequest();
+    if (!user || req.headers.get('x-way-owner') !== user.id)
+      return unauthorizedResponse();
+    const result = action.safeParse(await req.json().catch(() => null));
+    if (!result.success) return new Response(null, { status: 400 });
+    const data = result.data;
+    if (
+      data.type !== 'remove' &&
+      isBlockedAnimeInfo({
+        genres:
+          data.type === 'progress' ? data.entry.genres : data.activity.genres,
+      })
+    )
+      return new Response(null, { status: 400 });
+    const userId = user.id;
+    await prisma.$transaction(async (tx) => {
+      // Serialize per account so simultaneous tabs cannot replace each other's shelf.
+      const [doc] = await tx.$queryRaw<
+        { continueWatching: unknown }[]
+      >`SELECT "continueWatching" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+      if (data.type === 'complete') {
+        const completion = { ...data.activity, watchedAt: Date.now() };
+        const key = {
+          userId,
+          animeId: completion.animeId,
+          episode: continueWatchingEpisodeParam({
+            ...completion,
+            id: completion.animeId,
+            data_id: completion.data_id ?? 0,
+          }),
+        };
+        await tx.episodeProgress.upsert({
+          where: { userId_animeId_episode: key },
+          create: { ...key, completion },
+          update: { completion },
+        });
+        return;
+      }
+      const list = parseContinueWatchingEntries(doc.continueWatching);
+      const animeId = data.type === 'remove' ? data.animeId : data.entry.id;
+      const next = list.filter((item) => item.id !== animeId);
+      if (data.type === 'progress') {
+        const entry = { ...data.entry, updatedAt: Date.now() };
+        const key = {
+          userId,
+          animeId,
+          episode: continueWatchingEpisodeParam(entry),
+        };
+        await tx.episodeProgress.upsert({
+          where: { userId_animeId_episode: key },
+          create: { ...key, entry, seconds: data.seconds },
+          update: { entry, seconds: { increment: data.seconds } },
+        });
+        next.unshift(entry);
+      }
+      await tx.user.update({
+        where: { id: userId },
+        data: {
+          continueWatching: JSON.parse(
+            JSON.stringify(next.slice(0, MAX_CONTINUE_WATCHING_ENTRIES))
+          ),
+        },
+      });
+    });
+    return new Response(null, { status: 204 });
+  } catch (e) {
+    return handleRouteError(e, 'POST /api/progress');
+  }
+}

@@ -1,32 +1,16 @@
 'use client';
-
-import {
-  StreamOriginPreconnect,
-  WatchPlayProvider,
-  WatchPlayShell,
-  useWatchPlay,
-} from '@/features/watch';
-import { useTheaterMode } from '@/features/watch/hooks/useTheaterMode';
-import './watch-play-page.scss';
-
-function WatchPlayPageContent() {
-  const { watch } = useWatchPlay();
-
+import { WatchPlayProvider } from '@/features/watch';
+import { UnifiedWatch } from '@/features/watch/ui/watch-play/UnifiedWatch';
+export default function WatchPlayPageClient({
+  animeId,
+  autoStart = true,
+}: {
+  animeId: string;
+  autoStart?: boolean;
+}) {
   return (
-    <>
-      <StreamOriginPreconnect streamUrl={watch.streamUrl} streamInfo={watch.streamInfo} />
-      <WatchPlayShell />
-    </>
-  );
-}
-
-export default function WatchPlayPageClient({animeId}: {animeId: string}) {
-  useTheaterMode();
-  return (
-    <div className="watch-play-page">
-      <WatchPlayProvider animeId={animeId}>
-        <WatchPlayPageContent />
-      </WatchPlayProvider>
-    </div>
+    <WatchPlayProvider key={animeId} animeId={animeId}>
+      <UnifiedWatch autoStart={autoStart} />
+    </WatchPlayProvider>
   );
 }

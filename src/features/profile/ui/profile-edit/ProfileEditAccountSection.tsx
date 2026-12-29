@@ -17,17 +17,21 @@ export function ProfileEditAccountSection({
   role,
 }: ProfileEditAccountSectionProps) {
   const { t } = useTranslation('common');
-  const isAdmin = role === 'admin';
+  const isAdmin = role === 'ADMIN';
 
   return (
     <section className="profile-edit__card profile-panel">
       <h3 className="profile-edit__card-title">{t('profile.account')}</h3>
 
       <div className="profile-edit__account-row">
-        <span className="profile-edit__label">{t('auth.email')}</span>
+        <span className="profile-edit__label">
+          {email ? t('auth.email') : 'Sign-in provider'}
+        </span>
         <div className="profile-edit__email-value">
           <span>{email}</span>
-          {isVerified ? (
+          {!email ? (
+            'AniList'
+          ) : isVerified ? (
             <VerifiedSealIcon
               className="h-4 w-4 shrink-0 text-zinc-100"
               title={t('profile.emailVerified')}
@@ -43,13 +47,18 @@ export function ProfileEditAccountSection({
       <div className="profile-edit__account-row">
         <span className="profile-edit__label">{t('profile.accountType')}</span>
         <span
-          className={cn('profile-edit__badge', isAdmin && 'profile-edit__badge--admin')}
+          className={cn(
+            'profile-edit__badge',
+            isAdmin && 'profile-edit__badge--admin'
+          )}
         >
           {isAdmin ? (
             <>
               <ShieldCheck aria-hidden size={14} />
               {t('profile.admin')}
             </>
+          ) : role === 'MODERATOR' ? (
+            role
           ) : (
             t('profile.member')
           )}
@@ -69,7 +78,7 @@ export function ProfileEditAccountSection({
           </Link>
           <Link href="/profile/preferences" className="profile-edit__shortcut">
             <KeyRound aria-hidden size={18} />
-            <span>{t('profile.password')}</span>
+            <span>{t('settings.title')}</span>
           </Link>
         </div>
       </div>

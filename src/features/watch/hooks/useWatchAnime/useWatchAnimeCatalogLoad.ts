@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { WatchMetadata } from './WatchMetadata';
+import { useContext, useEffect } from 'react';
 
 import { runInitialWatchCatalogLoad } from './initialWatchCatalogLoad';
 import { runProviderOnlyCatalogLoad } from './providerOnlyCatalogLoad';
@@ -37,6 +38,7 @@ export function useWatchAnimeCatalogLoad(params: WatchAnimeCatalogLoadParams): v
     setEpisodeRemapPass,
   } = params;
 
+  const metadata=useContext(WatchMetadata);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -70,6 +72,7 @@ export function useWatchAnimeCatalogLoad(params: WatchAnimeCatalogLoadParams): v
     }
 
     return runInitialWatchCatalogLoad({
+      metadata,
       deps,
       episodeRemapPass,
       setAnimeInfo,
@@ -89,6 +92,7 @@ export function useWatchAnimeCatalogLoad(params: WatchAnimeCatalogLoadParams): v
   // params object identity is unstable; primitive/ref deps are listed explicitly.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    metadata,
     animeId,
     episodeRemapPass,
     watchStreamProvider,

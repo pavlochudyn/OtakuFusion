@@ -1,22 +1,25 @@
 'use client';
+import { savedEpisode } from '@/features/watch/lib/continue-watching-sync';
 
-import { useCallback, useEffect, useMemo, useLayoutEffect, useRef } from 'react';
+import { useEffect, useMemo, useLayoutEffect, useRef } from 'react';
 import Artplayer from 'artplayer';
 
 import { useArtplayerContinueWatching } from './useArtplayerContinueWatching';
 import { useArtplayerPlaybackProgress } from './useArtplayerPlaybackProgress';
 import { useArtplayerEpisodeLifecycle } from './useArtplayerEpisodeLifecycle';
-import { useArtplayerLanguageMenu } from './useArtplayerLanguageMenu';
+
 import { findContinueWatchingEntry } from '@/features/watch/lib/resolve-continue-watching-cta';
 import { readContinueWatchingList } from '@/features/watch/lib/continue-watching-list';
 import { continueWatchingEpisodeParam } from '@/features/watch/lib/continue-watching-display';
 import { peekPendingPlaybackResume } from '@/features/watch/lib/playback-resume-pending';
 import { normalizeEpisodeStorageKey } from '@/shared/utils/episodeUtils';
-import { destroyArtplayerInstance, readPlayerDeferStrictInit } from './useArtplayerHls';
+import {
+  destroyArtplayerInstance,
+  readPlayerDeferStrictInit,
+} from './useArtplayerHls';
 import { buildArtplayerStreamBootKey } from './artplayer-instance/buildArtplayerStreamBootKey';
 import { mountArtplayerInstance } from './artplayer-instance/mountArtplayerInstance';
 import type { UseArtplayerInstanceParams } from './useArtplayerInstanceTypes';
-import type { ContinueWatchingProgress } from '../updateContinueWatching';
 
 export type { UseArtplayerInstanceParams } from './useArtplayerInstanceTypes';
 
@@ -43,18 +46,10 @@ export function useArtplayerInstance({
   animeInfo,
   episodeNum,
   streamInfo,
-  servers,
-  activeServerId,
-  setActiveServerId,
   watchStreamProvider,
-  setWatchStreamProvider,
   playbackAudio,
-  setPlaybackAudio,
-  anikotoJapaneseEligible,
-  anikotoEnglishEligible,
   onPlaybackError,
   onPlaybackSurfaceReady,
-  hikkaLanguageMenuEligible,
 }: UseArtplayerInstanceParams) {
   const artRef = useRef<HTMLDivElement>(null);
   const artInstanceRef = useRef<Artplayer | null>(null);
@@ -63,11 +58,6 @@ export function useArtplayerInstance({
   useEffect(() => {
     onPlaybackErrorRef.current = onPlaybackError;
   });
-
-  const resolvedStreamLang = useMemo((): 'sub' | 'dub' | null => {
-    const raw = streamInfo?.streamingLink?.[0]?.type;
-    return raw === 'dub' || raw === 'sub' ? raw : null;
-  }, [streamInfo]);
 
   const { scheduleContinueWatchingUpdate } = useArtplayerContinueWatching({
     animeInfo,
@@ -85,23 +75,18 @@ export function useArtplayerInstance({
     const pending = peekPendingPlaybackResume(catalogId, epKey);
     if (pending != null) return pending;
 
-    const entry = findContinueWatchingEntry(
-      readContinueWatchingList(),
-      catalogId,
-      animeInfo?.data_id,
-    );
+    const entry =
+      savedEpisode(catalogId, epKey) ??
+      findContinueWatchingEntry(
+        readContinueWatchingList(),
+        catalogId,
+        animeInfo?.data_id
+      );
     if (entry?.positionSeconds == null) return undefined;
     const savedEp = continueWatchingEpisodeParam(entry);
     if (savedEp !== epKey) return undefined;
     return entry.positionSeconds;
   }, [localAnimeId, animeInfo?.data_id, episodeId, episodeNum]);
-
-  const onLanguageSwitchResume = useCallback(
-    (progress: ContinueWatchingProgress) => {
-      scheduleContinueWatchingUpdate(progress);
-    },
-    [scheduleContinueWatchingUpdate],
-  );
 
   const { attachPlaybackProgressHandlers } = useArtplayerPlaybackProgress({
     localAnimeId,
@@ -122,27 +107,15 @@ export function useArtplayerInstance({
         subtitles,
         streamInfo,
       }),
-    [watchStreamProvider, episodeId, streamUrl, thumbnail, subtitles, streamInfo],
+    [
+      watchStreamProvider,
+      episodeId,
+      streamUrl,
+      thumbnail,
+      subtitles,
+      streamInfo,
+    ]
   );
-
-  const { syncLanguageMenuIfReady } = useArtplayerLanguageMenu({
-    artInstanceRef,
-    servers,
-    activeServerId,
-    setActiveServerId,
-    watchStreamProvider,
-    setWatchStreamProvider,
-    playbackAudio,
-    setPlaybackAudio,
-    hikkaLanguageMenuEligible,
-    anikotoJapaneseEligible,
-    anikotoEnglishEligible,
-    resolvedStreamLang,
-    animeId: localAnimeId,
-    episodeId,
-    episodeNum,
-    onLanguageSwitchResume,
-  });
 
   const {
     userPausedRef,
@@ -188,7 +161,6 @@ export function useArtplayerInstance({
         userPausedRef,
         artRef,
         onPlaybackErrorRef,
-        syncLanguageMenuIfReady,
         attachEpisodeEndedHandler,
         attachPlaybackSurfaceOnReady,
         artInstanceRef,
@@ -219,7 +191,6 @@ export function useArtplayerInstance({
 
     return () => {
       effectActive = false;
-      onPlaybackErrorRef.current = undefined;
       if (initTimer != null) {
         window.clearTimeout(initTimer);
         initTimer = null;
@@ -236,6 +207,9 @@ export function useArtplayerInstance({
       }
     };
   }, [
+    animeInfo?.title,
+    animeInfo?.anilistEpisodeTitles,
+    episodeNum,
     streamBootKey,
     streamUrl,
     streamInfo,
@@ -243,7 +217,6 @@ export function useArtplayerInstance({
     thumbnail,
     resumePositionSeconds,
     userPausedRef,
-    syncLanguageMenuIfReady,
     attachEpisodeEndedHandler,
     attachPlaybackSurfaceOnReady,
     scheduleContinueWatchingUpdate,

@@ -1,26 +1,14 @@
-import { getHomePage } from '@/lib/api/home';
-import { ErrorState } from '@/components/ui/states/ErrorState';
-import { Preview } from '@/components/Preview/PreviewHero';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
+import { defaultCatalog, isRefresh } from '@/server/public-media';
+import { startHomeFeeds } from '@/server/home';
 import { HomeBelowFold } from './HomeBelowFold';
 
 export async function HomeContent() {
-  const homeCatalog = await getHomePage();
-
-  if (!homeCatalog)
-    return <ErrorState fullPage />;
-
-  return (
-    <div className="flex flex-col">
-      <Preview
-        spotlights={homeCatalog.spotlights || []}
-        trending={homeCatalog.trending || []}
-      />
-      <HomeBelowFold
-        topAiring={homeCatalog.topAiring || []}
-        mostFavorite={homeCatalog.mostFavorite || []}
-        latestEpisode={homeCatalog.latestEpisode || []}
-        latestCompleted={homeCatalog.latestCompleted || []}
-      />
-    </div>
-  );
+  const feeds = startHomeFeeds();
+  // Prime the default SSR query once during static generation, never on a user visit.
+  if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
+    await defaultCatalog().catch(() => undefined);
+  }
+  if (isRefresh()) await Promise.all(Object.values(feeds));
+  return <HomeBelowFold feeds={feeds} />;
 }

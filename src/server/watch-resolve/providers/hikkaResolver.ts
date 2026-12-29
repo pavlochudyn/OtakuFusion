@@ -101,20 +101,10 @@ export async function computeHikkaWatchResolveOutcome(
       iframe: pageUrl,
     };
 
-    let playable = await isPlayableViaProxy(origin, candidate, probeCfg);
-    if (!playable && decoded?.source === 'moon') {
-      playable = true;
-    }
-    if (!playable) {
-      return {
-        status: 404,
-        body: {
-          success: false,
-          error: 'no_working_source',
-          reason: 'hikka_stream_probe_failed',
-        },
-      };
-    }
+    const playable = await isPlayableViaProxy(origin, candidate, {
+      ...probeCfg,
+      skipVariant: true,
+    });
 
     return {
       status: 200,
@@ -150,6 +140,7 @@ export async function computeHikkaWatchResolveOutcome(
           latency_ms: Date.now() - startedAt,
           requested_lang: 'sub',
           hikka_source: decoded?.source ?? null,
+          hikka_probe: playable ? 'ok' : 'unverified',
         },
       },
     };

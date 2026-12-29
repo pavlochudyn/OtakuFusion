@@ -3,7 +3,9 @@ import type Artplayer from 'artplayer';
 /** Artplayer puts `aria-label` on `<i>` / `<div>` without roles — fix for Lighthouse ARIA audits. */
 function patchArtplayerA11y(root: HTMLElement): void {
   for (const control of root.querySelectorAll<HTMLElement>('.art-control')) {
-    const iconWithLabel = control.querySelector<HTMLElement>('.art-icon[aria-label]');
+    const iconWithLabel = control.querySelector<HTMLElement>(
+      '.art-icon[aria-label]'
+    );
     if (iconWithLabel) {
       const label = iconWithLabel.getAttribute('aria-label');
       if (label && !control.hasAttribute('aria-label')) {
@@ -21,7 +23,9 @@ function patchArtplayerA11y(root: HTMLElement): void {
     }
   }
 
-  for (const icon of root.querySelectorAll<HTMLElement>('.art-icon[aria-label]')) {
+  for (const icon of root.querySelectorAll<HTMLElement>(
+    '.art-icon[aria-label]'
+  )) {
     if (icon.closest('.art-control')) continue;
     if (!icon.hasAttribute('role')) {
       icon.setAttribute('role', 'button');
@@ -38,6 +42,21 @@ export function attachPlayerA11y(art: Artplayer): () => void {
 
   patchArtplayerA11y(root);
 
+  // Artplayer swaps icons without updating the accessible control name.
+  const video = art.template.$video;
+  const syncPlayback = () => {
+    const control = root.querySelector(
+      '.art-control-playAndPause, .art-control-play-and-pause, .art-control[aria-label="Play"], .art-control[aria-label="Pause"]'
+    );
+    const label = video.paused || video.ended ? 'Play' : 'Pause';
+    if (control && control.getAttribute('aria-label') !== label) {
+      control.setAttribute('aria-label', label);
+    }
+  };
+  syncPlayback();
+  const events = ['play', 'pause', 'ended', 'emptied'];
+  for (const event of events) video.addEventListener(event, syncPlayback);
+
   const observer = new MutationObserver(() => {
     patchArtplayerA11y(root);
   });
@@ -49,5 +68,8 @@ export function attachPlayerA11y(art: Artplayer): () => void {
     attributeFilter: ['aria-label', 'class'],
   });
 
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    for (const event of events) video.removeEventListener(event, syncPlayback);
+  };
 }

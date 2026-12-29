@@ -1,4 +1,6 @@
 'use client';
+import {scopeKey} from '@/features/watch/lib/progress-owner';
+
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -73,7 +75,7 @@ export default function WatchSeriesPageClient({ animeId }: { animeId: string }) 
   );
 
   const [watchedEpisodes] = useLocalStorage<Record<string, boolean>>(
-    `watched-${animeId}`,
+    scopeKey(`watched-${animeId}`),
     {}
   );
 

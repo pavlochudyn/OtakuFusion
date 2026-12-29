@@ -1,19 +1,28 @@
-import { cookies } from 'next/headers';
-import User from '@/models/User';
-import { connectDB } from './db';
-import { env } from '@/lib/env';
-import { verifyAccessTokenId } from '@/lib/jwt';
-
+import { auth } from '@/auth';
+import { prisma } from './prisma';
 export async function getUserFromRequest() {
-  await connectDB();
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get('accessToken')?.value;
-
-  if (!token) return null;
-
-  const id = await verifyAccessTokenId(token, env.NEXT_JWT_ACCESS_SECRET);
+  if (!process.env.AUTH_SECRET) return null;
+  const id = (await auth())?.user?.id;
   if (!id) return null;
-
-  return User.findById(id).lean();
+  const u = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      username: true,
+      avatar: true,
+      email: true,
+      role: true,
+      emailVerified: true,
+      anilistId: true,
+      bio: true,
+    },
+  });
+  if (!u) return null;
+  return {
+    ...u,
+    _id: id,
+    email: u.email ?? '',
+    avatar: u.avatar ?? '',
+    isVerified: !!u.emailVerified,
+  };
 }

@@ -5,6 +5,7 @@ import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
 
 export interface UseWatchStreamReturn {
+  retryStream: () => void;
   streamInfo: StreamingData | null;
   streamUrl: string | null;
   buffering: boolean;
@@ -28,10 +29,14 @@ export interface WatchStreamAnimeMeta {
 }
 
 export interface WatchResolveOptions {
+  resolveAudio?: ReturnType<
+    typeof import('./audioPreparation').createAudioPreparation
+  >['resolve'];
   animeId: string;
   episodeId: string | null;
   streamAnime: WatchStreamAnimeMeta | null;
   providerAnimeId?: string | null;
+  retryDub?: () => boolean;
   episodeEpToken?: string | null;
   episodeHasDub?: boolean;
   preferredLang: 'sub' | 'dub';
@@ -44,7 +49,6 @@ export interface WatchResolveOptions {
   episodeDubStateKey: string;
   providerCatalogPending?: boolean;
   episodesSourceProvider?: WatchStreamProvider | null;
-  onAutoRetryExhausted?: () => void;
 }
 
 export interface WatchStreamResolveRefs {

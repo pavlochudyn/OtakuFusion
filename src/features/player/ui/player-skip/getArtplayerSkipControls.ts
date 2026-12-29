@@ -1,19 +1,12 @@
+import { tStatic } from '@/i18n/t';
 import type Artplayer from 'artplayer';
 
-import { runArtplayerPlayNext } from '@/features/player/lib/artplayer-near-end-state';
-import { clickAudioSubtitlesControl } from '../netflix-tracks/attachNetflixTracksPanel';
-import { PLAYER_SKIP_SECONDS } from '../playerConstants';
-import {
-  audioSubtitlesIcon,
-  backward10Icon,
-  forward10Icon,
-  nextEpisodeIcon,
-} from '../PlayerIcons';
+import { toggleTracksPanel } from '../netflix-tracks/tracksPanelModel';
+import { captionsIcon, gearIcon } from '../PlayerIcons';
 import {
   bindNetflixVolumeControl,
   NETFLIX_VOLUME_CONTROL_HTML,
 } from '../player-volume/netflixVolumeControl';
-import { skipPlaybackBy } from './skipPlaybackBy';
 
 type ArtplayerControlOption = NonNullable<
   ConstructorParameters<typeof Artplayer>[0]['controls']
@@ -21,26 +14,6 @@ type ArtplayerControlOption = NonNullable<
 
 export function getArtplayerSkipControls(): ArtplayerControlOption[] {
   return [
-    {
-      name: 'skipBack',
-      position: 'left',
-      index: 11,
-      html: backward10Icon,
-      tooltip: `−${PLAYER_SKIP_SECONDS}s`,
-      click() {
-        skipPlaybackBy(this, -PLAYER_SKIP_SECONDS);
-      },
-    },
-    {
-      name: 'skipForward',
-      position: 'left',
-      index: 12,
-      html: forward10Icon,
-      tooltip: `+${PLAYER_SKIP_SECONDS}s`,
-      click() {
-        skipPlaybackBy(this, PLAYER_SKIP_SECONDS);
-      },
-    },
     {
       name: 'ofVolume',
       position: 'left',
@@ -50,27 +23,63 @@ export function getArtplayerSkipControls(): ArtplayerControlOption[] {
         bindNetflixVolumeControl(this, el);
       },
     },
-    {
-      name: 'nextEpisode',
-      position: 'right',
-      index: 50,
-      html: nextEpisodeIcon,
-      mounted(el) {
-        el.classList.add('is-hidden');
-      },
-      click() {
-        runArtplayerPlayNext(this);
-      },
-    },
-    {
-      name: 'audioSubtitles',
-      position: 'right',
-      index: 65,
-      html: audioSubtitlesIcon,
-      tooltip: 'Audio & Subtitles',
-      click(_component, event) {
-        clickAudioSubtitlesControl(this, event);
-      },
-    },
+    ...(['speed', 'captions', 'quality'] as const).map(
+      (name, index): ArtplayerControlOption => ({
+        name:
+          name === 'speed'
+            ? 'waySpeed'
+            : name === 'captions'
+              ? 'wayCaptions'
+              : 'waySettings',
+        position: 'right',
+        index: 65 + index,
+        html:
+          name === 'speed'
+            ? '<span data-rate-label>1×</span>'
+            : name === 'captions'
+              ? captionsIcon
+              : gearIcon,
+        tooltip:
+          name === 'speed'
+            ? tStatic('player.speed')
+            : name === 'captions'
+              ? tStatic('player.subtitles')
+              : 'Playback settings',
+        mounted(el) {
+          el.dataset.wayMenu = name;
+          if (name === 'speed') {
+            const label = el.querySelector('[data-rate-label]');
+            const sync = () => {
+              if (label) label.textContent = this.playbackRate + '×';
+            };
+            this.on('video:ratechange', sync);
+            sync();
+          }
+          el.setAttribute(
+            'aria-label',
+            name === 'speed'
+              ? tStatic('player.speed')
+              : name === 'captions'
+                ? tStatic('player.subtitles')
+                : 'Playback settings'
+          );
+          el.setAttribute('aria-expanded', 'false');
+          el.setAttribute('role', 'button');
+          el.tabIndex = 0;
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              el.click();
+            }
+          });
+        },
+        click(_component, event) {
+          event.preventDefault();
+          event.stopPropagation();
+          toggleTracksPanel(this, name);
+        },
+      })
+    ),
   ];
 }

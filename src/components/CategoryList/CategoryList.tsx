@@ -53,7 +53,7 @@ export const CategoryList = () => {
             <div className="category__mega-sidebar">
               <NavLink
                 className="category__mega-primary-link"
-                href="/schedule"
+                href="/discover/new"
                 onClick={close}
               >
                 {t("nav.schedule")}

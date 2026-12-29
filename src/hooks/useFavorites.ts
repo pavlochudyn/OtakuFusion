@@ -18,6 +18,12 @@ export function useFavoritesQuery(enabled: boolean) {
 /** Same key as `FavoriteBookmark` — one request shared by all subscribers. */
 export function useIsFavoriteAnime(animeId: string) {
   const { user } = useAuth();
-  const { data: favorites = [] } = useFavoritesQuery(Boolean(user));
-  return favorites.some((item) => item.id === animeId);
+  const { data } = useQuery({
+    queryKey: queryKeys.favorites,
+    queryFn: fetchFavorites,
+    enabled: !!user,
+    staleTime: STALE_TIME.favorites,
+    select: (items) => items.some((item) => item.id === animeId),
+  });
+  return !!user && !!data;
 }

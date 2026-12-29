@@ -1,5 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { Pencil, Settings, Share2, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -18,6 +23,9 @@ export function ProfileHero({
   isVerified,
 }: ProfileHeroProps) {
   const { t } = useTranslation('common');
+  const { user } = useAuth();
+  const [message, set] = useState('Share');
+  const path = usePathname();
   const initial = username.trim().charAt(0).toUpperCase() || '?';
 
   return (
@@ -40,6 +48,47 @@ export function ProfileHero({
             />
           ) : null}
         </h1>
+        {user?.bio ? (
+          <p>{user.bio}</p>
+        ) : (
+          <Link className="add-bio" href="/profile/manage">
+            <Plus size={14} />
+            Add a bio
+          </Link>
+        )}
+      </div>
+      <div className="identity-actions">
+        <Link
+          className="av-edit"
+          aria-current={path === '/profile/manage' ? 'page' : undefined}
+          href="/profile/manage"
+        >
+          <Pencil size={15} />
+          {t('profile.edit')}
+        </Link>
+        <Link
+          aria-current={path === '/profile/preferences' ? 'page' : undefined}
+          aria-label="Settings"
+          href="/profile/preferences"
+        >
+          <Settings size={15} />
+        </Link>
+        <button
+          className="text-violet-300"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(
+                location.origin + '/profile/' + encodeURIComponent(username)
+              );
+              set('Link copied');
+            } catch {
+              set('Copy failed');
+            }
+          }}
+        >
+          <Share2 size={15} />
+          {message}
+        </button>
       </div>
     </header>
   );

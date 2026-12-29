@@ -1,6 +1,6 @@
 'use client';
 
-import { Palette } from 'lucide-react';
+import { Palette, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -28,7 +28,10 @@ export function ProfileSettingsAppearanceCard() {
   const { locale, setLocale } = useAppLocale();
 
   return (
-    <section className="profile-settings__card profile-panel" aria-labelledby="appearance-heading">
+    <section
+      className="profile-settings__card profile-panel"
+      aria-labelledby="appearance-heading"
+    >
       <div className="profile-settings__card-head">
         <span className="profile-settings__card-icon" aria-hidden>
           <Palette size={18} />
@@ -37,13 +40,19 @@ export function ProfileSettingsAppearanceCard() {
           <h3 id="appearance-heading" className="profile-settings__card-title">
             {t('settings.appearance')}
           </h3>
-          <p className="profile-settings__card-desc">{t('settings.appearanceHint')}</p>
+          <p className="profile-settings__card-desc">
+            Theme and language changes apply immediately.
+          </p>
         </div>
       </div>
 
       <div className="profile-settings__field">
         <span className="profile-settings__label">{t('settings.theme')}</span>
-        <div className="profile-settings__swatch-row" role="listbox" aria-label={t('settings.theme')}>
+        <div
+          className="profile-settings__swatch-row"
+          role="listbox"
+          aria-label={t('settings.theme')}
+        >
           {APP_THEMES.map((id) => {
             const swatch = THEME_SWATCHES[id];
             const selected = theme === id;
@@ -56,7 +65,7 @@ export function ProfileSettingsAppearanceCard() {
                 aria-selected={selected}
                 className={cn(
                   'profile-settings__swatch',
-                  selected && 'profile-settings__swatch--active',
+                  selected && 'profile-settings__swatch--active'
                 )}
                 onClick={() => setTheme(id)}
               >
@@ -64,11 +73,15 @@ export function ProfileSettingsAppearanceCard() {
                   className="profile-settings__swatch-preview"
                   style={{
                     background: `linear-gradient(135deg, ${swatch.bg} 42%, ${swatch.surface} 42%)`,
-                    boxShadow: `inset -10px -8px 0 0 ${swatch.accent}`,
+                    color: swatch.accent,
                   }}
                   aria-hidden
-                />
-                <span className="profile-settings__swatch-name">{t(THEME_LABEL_KEYS[id])}</span>
+                >
+                  {selected && <Check size={15} />}
+                </span>
+                <span className="profile-settings__swatch-name">
+                  {t(THEME_LABEL_KEYS[id])}
+                </span>
               </button>
             );
           })}
@@ -76,8 +89,14 @@ export function ProfileSettingsAppearanceCard() {
       </div>
 
       <div className="profile-settings__field">
-        <span className="profile-settings__label">{t('settings.language')}</span>
-        <div className="profile-settings__chip-row" role="listbox" aria-label={t('settings.language')}>
+        <span className="profile-settings__label">
+          {t('settings.language')}
+        </span>
+        <div
+          className="profile-settings__chip-row"
+          role="listbox"
+          aria-label={t('settings.language')}
+        >
           {APP_LOCALES.map((id: AppLocale) => (
             <button
               key={id}
@@ -86,7 +105,7 @@ export function ProfileSettingsAppearanceCard() {
               aria-selected={locale === id}
               className={cn(
                 'profile-settings__chip',
-                locale === id && 'profile-settings__chip--active',
+                locale === id && 'profile-settings__chip--active'
               )}
               onClick={() => {
                 void setLocale(id);

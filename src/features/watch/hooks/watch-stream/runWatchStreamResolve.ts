@@ -1,11 +1,11 @@
 import { resolveWatchStream } from '@/features/watch/lib/resolve-watch-stream';
-import { STORAGE_SERVER_NAME } from '@/shared/data/servers';
 import { applyResolveSuccess } from '@/features/watch/hooks/mapResolveToPlayerState';
 import { getWatchResolveErrorMessage } from '@/features/watch/hooks/watchResolveErrorMessages';
 import {
   clearStoredServerHint,
   runWatchResolveAutoRetry,
   shouldAutoRetryWatchResolve,
+  isMissingAudio,
 } from '@/features/watch/hooks/watchResolveRetry';
 
 import { buildWatchResolveParams } from './buildWatchResolveParams';
@@ -26,17 +26,6 @@ interface RunWatchStreamResolveParams {
   resolveLangRevision: number;
   refs: WatchStreamResolveRefs;
   setters: WatchStreamResolveSetters;
-}
-
-function isExpectedNoSourceResolveError(err: unknown): boolean {
-  if (!(err instanceof Error)) return false;
-  const key = err.message.trim().toLowerCase();
-  return (
-    key.includes('no_working_source') ||
-    key.includes('sources_empty') ||
-    key.includes('episode_not_found') ||
-    key.includes('watch_resolve_failed_404')
-  );
 }
 
 export async function runWatchStreamResolve({
@@ -74,31 +63,26 @@ export async function runWatchStreamResolve({
       activeOpts,
       streamAnime,
       preferredLang,
-      refs,
+      refs
     );
 
-    const hadServerHint =
-      typeof window !== 'undefined' &&
-      (activeOpts.watchStreamProvider === 'hikka'
-        ? Boolean(localStorage.getItem(STORAGE_SERVER_NAME)?.trim())
-        : false);
-
-    let result: Awaited<ReturnType<typeof resolveWatchStream>>;
-    try {
-      result = await resolveWatchStream(resolveParams, signal);
-    } catch (firstErr) {
-      if (signal.aborted) return;
-      if (!hadServerHint) throw firstErr;
-      clearStoredServerHint();
-      result = await resolveWatchStream(resolveParams, signal);
+    const result = await (activeOpts.resolveAudio ?? resolveWatchStream)(
+      resolveParams,
+      signal
+    );
+    if (
+      !result.stream?.url?.trim() ||
+      (activeOpts.playbackAudio !== 'uk' &&
+        (result.fallback?.applied || result.stream.lang !== preferredLang))
+    ) {
+      throw new Error('no_working_source|audio_not_available');
     }
-
     if (signal.aborted) return;
     applyResolveSuccess(result, generationKey, resolveParams, applySuccessCtx);
   };
 
   const reportResolveError = (err: unknown) => {
-    if (isExpectedNoSourceResolveError(err)) {
+    if (err instanceof Error && isMissingAudio(err.message)) {
       console.info('Watch stream not available for selection:', err);
     } else {
       console.error('Error resolving watch stream:', err);
@@ -115,13 +99,8 @@ export async function runWatchStreamResolve({
     await runResolveAttempt();
   } catch (firstErr) {
     if (signal.aborted) return;
-    if (firstErr instanceof Error && firstErr.name === 'AbortError') return;
-
     if (!shouldAutoRetryWatchResolve(firstErr)) {
-      if (isExpectedNoSourceResolveError(firstErr)) {
-        activeOpts.onAutoRetryExhausted?.();
-        return;
-      }
+      if (activeOpts.retryDub?.()) return;
       reportResolveError(firstErr);
       return;
     }
@@ -137,8 +116,7 @@ export async function runWatchStreamResolve({
       });
     } catch (retryErr) {
       if (signal.aborted) return;
-      if (retryErr instanceof Error && retryErr.name === 'AbortError') return;
-      refs.resolveOptsRef.current?.onAutoRetryExhausted?.();
+      if (activeOpts.retryDub?.()) return;
       reportResolveError(retryErr);
     }
   } finally {
@@ -153,7 +131,7 @@ export async function runWatchStreamResolve({
 export function trackProviderChange(
   sp: WatchResolveOptions['watchStreamProvider'],
   _animeId: string,
-  refs: WatchStreamResolveRefs,
+  refs: WatchStreamResolveRefs
 ): boolean {
   const providerJustChanged =
     refs.lastResolveProviderRef.current != null &&

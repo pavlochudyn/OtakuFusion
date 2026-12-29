@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type SetStateAction,
+} from 'react';
 
 import { computeHasAnyDub } from '@/features/watch/lib/computeHasAnyDub';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
@@ -13,7 +20,10 @@ import {
 import { episodeMatchesSelection } from '@/shared/utils/episodeUtils';
 
 import { clampActiveServerId } from './watch-stream-lang/clampActiveServerId';
-import type { LangState, UseWatchStreamLangResult } from './watch-stream-lang/watchStreamLangTypes';
+import type {
+  LangState,
+  UseWatchStreamLangResult,
+} from './watch-stream-lang/watchStreamLangTypes';
 
 export type { UseWatchStreamLangResult } from './watch-stream-lang/watchStreamLangTypes';
 
@@ -38,56 +48,39 @@ export function useWatchStreamLang({
 }: UseWatchStreamLangInput): UseWatchStreamLangResult {
   const [langState, setLangState] = useState<LangState>(() => ({
     animeId,
-    activeServerId: watchServerIdFromLang(initialStreamLang === 'dub' ? 'dub' : 'sub'),
+    activeServerId: watchServerIdFromLang(
+      initialStreamLang === 'dub' ? 'dub' : 'sub'
+    ),
     userChoseDub: initialStreamLang === 'dub',
   }));
   const userChoseDubRef = useRef(false);
-  const hydratedContinueLangRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    hydratedContinueLangRef.current = false;
+  const [previous, setPrevious] = useState({
+    animeId,
+    initialStreamLang,
+    watchStreamProvider,
+  });
+  const resetting =
+    previous.animeId !== animeId ||
+    previous.initialStreamLang !== initialStreamLang ||
+    previous.watchStreamProvider !== watchStreamProvider;
+  if (resetting) {
+    const dub =
+      previous.watchStreamProvider === watchStreamProvider &&
+      initialStreamLang === 'dub';
+    setPrevious({ animeId, initialStreamLang, watchStreamProvider });
     setLangState({
       animeId,
-      activeServerId: watchServerIdFromLang(initialStreamLang === 'dub' ? 'dub' : 'sub'),
-      userChoseDub: initialStreamLang === 'dub',
+      activeServerId: dub ? watchServerIdFromLang('dub') : WATCH_SERVER_SUB_ID,
+      userChoseDub: dub,
     });
-  }, [animeId, initialStreamLang]);
-
-  useEffect(() => {
-    if (!initialStreamLang) return;
-    if (hydratedContinueLangRef.current) return;
-    if (langState.animeId !== animeId) return;
-    const targetId = watchServerIdFromLang(initialStreamLang);
-    hydratedContinueLangRef.current = true;
-
-    setLangState((prev) => {
-      if (prev.activeServerId === targetId) return prev;
-      return {
-        ...prev,
-        activeServerId: targetId,
-        userChoseDub: initialStreamLang === 'dub',
-      };
-    });
-  }, [animeId, initialStreamLang, langState.animeId]);
-
+  }
   useEffect(() => {
     userChoseDubRef.current = langState.userChoseDub;
   }, [langState.userChoseDub]);
 
-  useEffect(() => {
-    setLangState((prev) => {
-      if (!isWatchDubServerId(prev.activeServerId)) return prev;
-      return {
-        ...prev,
-        activeServerId: WATCH_SERVER_SUB_ID,
-        userChoseDub: false,
-      };
-    });
-  }, [watchStreamProvider]);
-
   const catalogHasDub = useMemo(
     () => computeHasAnyDub({ dubFromTv, episodes }),
-    [dubFromTv, episodes],
+    [dubFromTv, episodes]
   );
 
   const selectedEpisode = useMemo(() => {
@@ -107,20 +100,19 @@ export function useWatchStreamLang({
     langState.userChoseDub,
     watchStreamProvider,
     catalogHasDub,
-    episodeHasDubForResolve,
+    episodeHasDubForResolve
   );
 
   const activeServerId = clampedServerId;
   const prevClampedRef = useRef(clampedServerId);
 
-  useEffect(() => {
-    if (clampedServerId === langState.activeServerId) return;
-    setLangState((prev) => ({
-      ...prev,
+  if (!resetting && clampedServerId !== langState.activeServerId) {
+    setLangState({
+      ...langState,
       activeServerId: clampedServerId,
       userChoseDub: false,
-    }));
-  }, [clampedServerId, langState.activeServerId]);
+    });
+  }
 
   useEffect(() => {
     if (prevClampedRef.current === clampedServerId) return;
@@ -146,7 +138,7 @@ export function useWatchStreamLang({
       { type: 'sub', data_id: 1, server_id: 1, serverName: 'Japanese' },
       { type: 'dub', data_id: 2, server_id: 2, serverName: 'English' },
     ],
-    [],
+    []
   );
 
   const setActiveServerIdRaw = useCallback((id: string | null) => {
@@ -160,25 +152,30 @@ export function useWatchStreamLang({
   const setActiveServerId = useCallback(
     (value: SetStateAction<string | null>) => {
       setLangState((prev) => {
-        const next = typeof value === 'function' ? value(prev.activeServerId) : value;
-        return { ...prev, activeServerId: next, userChoseDub: isWatchDubServerId(next) };
+        const next =
+          typeof value === 'function' ? value(prev.activeServerId) : value;
+        return {
+          ...prev,
+          activeServerId: next,
+          userChoseDub: isWatchDubServerId(next),
+        };
       });
       setStreamLangRevision((n) => n + 1);
     },
-    [setStreamLangRevision],
+    [setStreamLangRevision]
   );
 
   const onPlaybackLangResolved = useCallback(
     (lang: 'sub' | 'dub') => {
       setActiveServerIdRaw(watchServerIdFromLang(lang));
     },
-    [setActiveServerIdRaw],
+    [setActiveServerIdRaw]
   );
 
   const episodeDubStateKey = useMemo(
     () =>
       `${episodeId ?? ''}:${selectedEpisode?.hasDub === true ? '1' : '0'}:${catalogHasDub ? '1' : '0'}`,
-    [episodeId, selectedEpisode?.hasDub, catalogHasDub],
+    [episodeId, selectedEpisode?.hasDub, catalogHasDub]
   );
 
   return {
@@ -193,4 +190,4 @@ export function useWatchStreamLang({
     userChoseDub: langState.userChoseDub,
     userChoseDubRef,
   };
-};
+}

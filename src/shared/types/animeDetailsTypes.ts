@@ -11,6 +11,14 @@ export interface AnimeResults {
 }
 
 export interface AnimeData {
+  backdrop?:string|null;
+  trailerId?:string;
+  characters?:{name:string;image:string}[];
+  frames?:string[];
+  seasonIds?:number[];
+  aniveyId?: number;
+  titleUk?: string | null;
+  teams?: string[];
   adultContent: boolean;
   id: string;
   data_id: number;

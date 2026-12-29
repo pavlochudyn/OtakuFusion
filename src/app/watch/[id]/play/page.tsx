@@ -1,4 +1,5 @@
-import { getWatchAnimeCatalogMeta } from '@/lib/api/anime-info';
+import { watchMetadata } from '@/server/watch-metadata';
+import { WatchMetadata } from '@/features/watch/hooks/useWatchAnime/WatchMetadata';
 import { WEBSITE_NAME } from '@/config/website';
 import { buildWatchPageMetadata } from '@/features/watch/lib/build-watch-page-metadata';
 import WatchPlayPageClient from './WatchPlayPageClient';
@@ -15,8 +16,9 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
   const animeId = id?.trim() ?? '';
   const episode = ep?.trim();
   try {
-    const { results } = await getWatchAnimeCatalogMeta(animeId);
-    const data = results.data;
+    const meta = await watchMetadata(animeId);
+    if (!meta) return { title: `Watch — ${WEBSITE_NAME}` };
+    const data = meta.results.data;
     const epLabel = episode ? ` E${episode}` : '';
     return buildWatchPageMetadata({
       title: data?.title ?? 'Anime',
@@ -34,8 +36,18 @@ export default async function WatchPlayPage({ params }: PageProps) {
   const animeId = id?.trim() ?? '';
 
   return (
-    <Suspense fallback={<div className="watch-play-page" aria-busy aria-label="Loading player" />}>
-      <WatchPlayPageClient animeId={animeId} />
-    </Suspense>
+    <WatchMetadata value={watchMetadata(animeId)}>
+      <Suspense
+        fallback={
+          <div
+            className="watch-play-page"
+            aria-busy
+            aria-label="Loading player"
+          />
+        }
+      >
+        <WatchPlayPageClient animeId={animeId} />
+      </Suspense>
+    </WatchMetadata>
   );
 }

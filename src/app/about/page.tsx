@@ -1,69 +1,61 @@
 'use client';
-
 import { useTranslation } from 'react-i18next';
-
-import { Section } from '@/components/Section/Section';
-
+import {
+  Compass,
+  BookOpen,
+  Search,
+  CirclePlay,
+  Bookmark,
+  Palette,
+  Server,
+  Smartphone,
+  Code2,
+} from 'lucide-react';
+import { InfoHero, Contacts } from '@/components/WayInfo';
 export default function AboutPage() {
   const { t } = useTranslation('common');
-
+  const heading = (n: number) =>
+    t('about.s' + n + 'Title').replace(/^\d+\.\s*/, '');
   return (
-    <div className="min-h-screen w-full bg-[var(--color-brand-gray-dark)] pt-[120px] px-4 flex justify-center">
-      <div className="w-full max-w-3xl flex flex-col gap-10 pb-20">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-center text-[var(--color-brand-text-primary)] tracking-tight">
-          {t('about.title')}
-        </h1>
-
-        <div className="bg-[var(--color-brand-gray-light)] border border-zinc-800 rounded-2xl shadow-xl p-6 md:p-10 flex flex-col gap-10">
-          <p className="text-[var(--color-brand-text-primary)] text-lg leading-relaxed">
-            {t('about.intro')}
-          </p>
-
-          <div className="flex flex-col gap-10">
-            <Section title={t('about.s1Title')} text={t('about.s1Text')} />
-            <Section title={t('about.s2Title')} text={t('about.s2Text')} />
-            <Section
-              title={t('about.s3Title')}
-              items={[
-                t('about.s3i1'),
-                t('about.s3i2'),
-                t('about.s3i3'),
-                t('about.s3i4'),
-                t('about.s3i5'),
-                t('about.s3i6'),
-                t('about.s3i7'),
-              ]}
-            />
-          </div>
-
-          <p className="text-[var(--color-brand-text-primary)] text-lg leading-relaxed">
-            {t('about.outro')}
-          </p>
-
-          <p className="text-lg text-center mt-4 font-medium text-[var(--color-brand-orange)]">
-            {t('about.cta')}
-          </p>
-          <p className="text-center text-lg">
-            <a
-              className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
-              href="https://github.com/pavlochudyn"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-            {' · '}
-            <a
-              className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
-              href="https://www.linkedin.com/in/pavlo-chudyn-978547246"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-          </p>
-        </div>
+    <article className="wi-page">
+      <InfoHero />
+      <div className="wi-story">
+        {[Compass, BookOpen].map((Icon, i) => (
+          <section key={i}>
+            <h2>
+              <Icon size={21} />
+              {heading(i + 1)}
+            </h2>
+            <p>{t('about.s' + (i + 1) + 'Text')}</p>
+          </section>
+        ))}
       </div>
-    </div>
+      <section className="wi-features" id="features">
+        <h2>{heading(3)}</h2>
+        <ul>
+          {[
+            Search,
+            CirclePlay,
+            Bookmark,
+            Palette,
+            Server,
+            Smartphone,
+            Code2,
+          ].map((Icon, i) => (
+            <li key={i}>
+              <Icon size={19} />
+              {t('about.s3i' + (i + 1))}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="wi-contact">
+        <div>
+          <h2>{t('about.cta')}</h2>
+          <p>{t('about.outro')}</p>
+        </div>
+        <Contacts />
+      </section>
+    </article>
   );
 }

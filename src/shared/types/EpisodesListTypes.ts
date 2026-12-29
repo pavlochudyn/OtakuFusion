@@ -8,6 +8,7 @@ export interface EpisodesTypes {
   filler?: boolean;
   /** Internal episode id at provider (hash / slug). */
   ep_token?: string;
+  dubOptions?: { team: string; source: string; token: string }[];
   variant?: string;
   hasSub?: boolean;
   hasDub?: boolean;

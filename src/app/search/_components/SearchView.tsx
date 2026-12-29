@@ -1,7 +1,8 @@
 'use client';
 
+import { matchesKind } from '@/shared/search/filter-kind';
 import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { ANIME_SEARCH_MIN_QUERY_LENGTH } from '@/lib/api/anime-search';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAnimeSearchQuery } from '@/hooks/queries';
@@ -18,15 +19,23 @@ export function SearchView({ initialKeyword }: SearchViewProps) {
   const { t } = useTranslation('common');
   const [query, setQuery] = useState(initialKeyword);
   const debouncedQuery = useDebounce(query, 250);
-  const router = useRouter();
+
   const searchParams = useSearchParams();
 
+  const kind = searchParams.get('kind') ?? '';
   const trimmed = query.trim();
   const debouncedTrimmed = debouncedQuery.trim();
   const isTyping = trimmed !== debouncedTrimmed;
-  const meetsMinLength = debouncedTrimmed.length >= ANIME_SEARCH_MIN_QUERY_LENGTH;
+  const meetsMinLength =
+    debouncedTrimmed.length >= ANIME_SEARCH_MIN_QUERY_LENGTH;
 
-  const { data: results, isPending, isError, isFetching } = useAnimeSearchQuery(debouncedQuery, {
+  const {
+    data: results,
+    isPending,
+    isError,
+    refetch,
+    isFetching,
+  } = useAnimeSearchQuery(debouncedQuery, {
     enabled: meetsMinLength,
   });
 
@@ -40,8 +49,8 @@ export function SearchView({ initialKeyword }: SearchViewProps) {
       params.delete('keyword');
     }
 
-    router.replace(`/search?${params.toString()}`, { scroll: false });
-  }, [debouncedTrimmed, router, searchParams]);
+    window.history.replaceState(null, '', '/search?' + params);
+  }, [debouncedTrimmed, searchParams]);
 
   return (
     <div className="search-page">
@@ -49,6 +58,7 @@ export function SearchView({ initialKeyword }: SearchViewProps) {
         <div className="search-page__input-wrap">
           <input
             type="search"
+            maxLength={100}
             placeholder={t('search.placeholder')}
             autoFocus
             autoComplete="off"
@@ -60,11 +70,28 @@ export function SearchView({ initialKeyword }: SearchViewProps) {
         </div>
       </div>
 
+      <div className="av-page-filters">
+        {['', 'TV', 'MOVIE', 'ua'].map((k, i) => (
+          <button
+            key={k}
+            aria-pressed={kind === k}
+            onClick={() => {
+              const params = new URLSearchParams(searchParams.toString());
+              if (k) params.set('kind', k);
+              else params.delete('kind');
+              window.history.replaceState(null, '', '/search?' + params);
+            }}
+          >
+            {t('nav.' + ['all', 'tv', 'movies', 'ua'][i])}
+          </button>
+        ))}
+      </div>
       <SearchData
         keyword={debouncedTrimmed}
-        results={results}
+        results={results?.filter((x) => matchesKind(x, kind))}
         isPending={isPending}
         isError={isError}
+        onRetry={() => void refetch()}
         isFetching={isFetching}
         isTyping={isTyping && meetsMinLength}
       />

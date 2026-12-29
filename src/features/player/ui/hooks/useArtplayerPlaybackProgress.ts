@@ -26,7 +26,7 @@ export interface UseArtplayerPlaybackProgressParams {
   episodeNum?: number | null;
   scheduleContinueWatchingUpdate: (
     progress?: ContinueWatchingProgress,
-    playback?: ContinueWatchingPlaybackContext,
+    playback?: ContinueWatchingPlaybackContext
   ) => void;
   savedPositionSeconds?: number;
   consumePendingOnResume?: boolean;
@@ -49,7 +49,9 @@ export function useArtplayerPlaybackProgress({
   const resumeTargetRef = useRef<number | null>(null);
   const savedPositionRef = useRef(savedPositionSeconds);
   const localAnimeIdRef = useRef(localAnimeId);
-  const episodeKeyRef = useRef(normalizeEpisodeStorageKey(episodeId, episodeNum));
+  const episodeKeyRef = useRef(
+    normalizeEpisodeStorageKey(episodeId, episodeNum)
+  );
   const earlyPreviewDoneRef = useRef(false);
   const earlyPreviewBusyRef = useRef(false);
 
@@ -73,9 +75,12 @@ export function useArtplayerPlaybackProgress({
 
         const id = localAnimeIdRef.current?.trim();
         const ep = episodeKeyRef.current;
-        const hasPending =
-          Boolean(id && ep && peekPendingPlaybackResume(id, ep) != null);
-        const minResume = hasPending ? MIN_PENDING_RESUME_SECONDS : MIN_RESUME_SECONDS;
+        const hasPending = Boolean(
+          id && ep && peekPendingPlaybackResume(id, ep) != null
+        );
+        const minResume = hasPending
+          ? MIN_PENDING_RESUME_SECONDS
+          : MIN_RESUME_SECONDS;
 
         if (saved < minResume) return null;
 
@@ -143,7 +148,47 @@ export function useArtplayerPlaybackProgress({
         confirmOrRetryResume();
       });
 
+      let previous = performance.now(),
+        elapsed = 0;
+      const save = () => {
+        const current = art.currentTime,
+          duration = art.duration;
+        if (
+          !Number.isFinite(current) ||
+          !Number.isFinite(duration) ||
+          current < MIN_RESUME_SECONDS ||
+          current >= duration - RESUME_END_BUFFER_SECONDS
+        )
+          return;
+        lastSaveAtRef.current = Date.now();
+        const seconds = Math.min(120, Math.floor(elapsed));
+        elapsed -= seconds;
+        scheduleContinueWatchingUpdate({
+          positionSeconds: Math.floor(current),
+          durationSeconds: Math.floor(duration),
+          elapsed: seconds,
+        });
+      };
+      const flush = () => {
+        if (elapsed > 0) save();
+      };
+      window.addEventListener('pagehide', flush);
+      art.on('destroy', () => window.removeEventListener('pagehide', flush));
+      art.on('video:pause', () => {
+        if (elapsed > 0) save();
+      });
+      art.on('video:playing', () => {
+        previous = performance.now();
+      });
       art.on('video:timeupdate', () => {
+        const tick = performance.now();
+        if (
+          !art.video.paused &&
+          !art.video.seeking &&
+          art.video.readyState >= 2
+        )
+          elapsed += Math.min(1, (tick - previous) / 1000);
+        previous = tick;
         confirmOrRetryResume();
 
         const id = localAnimeIdRef.current?.trim();
@@ -177,18 +222,19 @@ export function useArtplayerPlaybackProgress({
 
         const now = Date.now();
         if (now - lastSaveAtRef.current < PROGRESS_SAVE_INTERVAL_MS) return;
-        if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(current)) return;
+        if (
+          !Number.isFinite(duration) ||
+          duration <= 0 ||
+          !Number.isFinite(current)
+        )
+          return;
         if (current < MIN_RESUME_SECONDS) return;
         if (current >= duration - RESUME_END_BUFFER_SECONDS) return;
 
-        lastSaveAtRef.current = now;
-        scheduleContinueWatchingUpdate({
-          positionSeconds: Math.floor(current),
-          durationSeconds: Math.floor(duration),
-        });
+        save();
       });
     },
-    [scheduleContinueWatchingUpdate, consumePendingOnResume],
+    [scheduleContinueWatchingUpdate, consumePendingOnResume]
   );
 
   return { attachPlaybackProgressHandlers };

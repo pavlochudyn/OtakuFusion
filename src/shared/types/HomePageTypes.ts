@@ -3,7 +3,7 @@ import type {
   SpotlightAnime,
   TrendingAnime,
   ScheduleAnime,
-} from "./GlobalAnimeTypes";
+} from './GlobalAnimeTypes';
 
 export interface HomePageResponse {
   success: boolean;
@@ -13,8 +13,9 @@ export interface HomePageResponse {
     today: {
       schedule: ScheduleAnime[];
     };
+    movies?: AnimeInfo[];
+    ranked?: AnimeInfo[];
     topAiring: AnimeInfo[];
-    mostPopular: AnimeInfo[];
     mostFavorite: AnimeInfo[];
     latestCompleted: AnimeInfo[];
     latestEpisode: AnimeInfo[];

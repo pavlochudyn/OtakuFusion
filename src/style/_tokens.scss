@@ -1,25 +1,33 @@
 // =============================================================================
-// OtakuFusion design tokens
+// Way design tokens
 //
 // Change look here. Components should use var(--of-*) or the aliases below.
 // =============================================================================
 
 :root {
+  --way-action: linear-gradient(115deg, #6144cc, #5543c1 65%, #3656ac);
+  --way-ice: #67d5e8;
+  --way-primary: #9274ff;
+  --way-control: 40px;
+  --way-icon: 16px;
+  --way-hover: 160ms;
+  --way-menu: 180ms;
+  --way-focus: color-mix(in srgb,var(--of-accent) 80%,transparent);
   color-scheme: dark;
 
-  --of-accent: #f47521;
-  --of-accent-hover: #ff8a3d;
-  --of-accent-pressed: #d45f16;
+  --of-accent: #b9acff;
+  --of-accent-hover: #cabaff;
+  --of-accent-pressed: var(--way-primary);
 
-  --of-bg: #0c0c0e;
-  --of-surface: #141519;
-  --of-surface-raised: #1a1a1a;
-  --of-surface-hover: #2a2a2a;
-  --of-surface-muted: #3a3a3a;
+  --of-bg: #0b0e18;
+  --of-surface: #151b2b;
+  --of-surface-raised: #1c2436;
+  --of-surface-hover: #252e44;
+  --of-surface-muted: #364358;
 
-  --of-text: #ffffff;
-  --of-text-secondary: #dadada;
-  --of-text-muted: #9a9a9a;
+  --of-text: #f2f4ff;
+  --of-text-secondary: #c8d0e3;
+  --of-text-muted: #a1abc2;
 
   --of-border: rgb(255 255 255 / 0.08);
   --of-border-strong: rgb(255 255 255 / 0.14);
@@ -30,9 +38,9 @@
   --of-success: #34d399;
   --of-success-text: #6ee7b7;
 
-  --of-header-bg: rgb(16 16 18 / 0.78);
-  --of-header-bg-scrolled: rgb(16 16 18 / 0.92);
-  --of-header-bg-hero: rgb(8 8 10 / 0.28);
+  --of-header-bg: rgb(11 14 24 / 0.78);
+  --of-header-bg-scrolled: rgb(11 14 24 / 0.92);
+  --of-header-bg-hero: linear-gradient(#0b1021b8, transparent);
   --of-header-border: rgb(255 255 255 / 0.06);
   --of-header-fg: #dadada;
   --of-header-fg-hover: #ffffff;
@@ -50,7 +58,11 @@
 
   --of-cta-primary-bg: color-mix(in srgb, var(--of-accent) 14%, transparent);
   --of-cta-primary-fg: #ffffff;
-  --of-cta-primary-bg-hover: color-mix(in srgb, var(--of-accent) 28%, transparent);
+  --of-cta-primary-bg-hover: color-mix(
+    in srgb,
+    var(--of-accent) 28%,
+    transparent
+  );
   --of-cta-primary-glow: color-mix(in srgb, var(--of-accent) 22%, transparent);
 
   --of-cta-secondary-bg: rgb(0 0 0 / 0.35);
@@ -66,8 +78,9 @@
   --of-radius-xl: 16px;
   --of-radius-pill: 999px;
 
-  --of-font-sans: 'Rubik', system-ui, -apple-system, sans-serif;
-  --of-font-display: 'Montserrat', sans-serif;
+  --of-font-sans:
+    var(--av-font, system-ui), system-ui, -apple-system, sans-serif;
+  --of-font-display: var(--av-font, system-ui), sans-serif;
 
   --color-brand-orange: var(--of-accent);
   --color-brand-orange-light: var(--of-accent-hover);
@@ -148,13 +161,13 @@
 }
 
 [data-theme='newyear'] {
-  --of-accent: #e4c15a;
-  --of-accent-hover: #f0d48a;
-  --of-accent-pressed: #c9a227;
+  --of-accent: #b4acff;
+  --of-accent-hover: #90e5f6;
+  --of-accent-pressed: #7761ee;
 
-  --of-bg: #07111a;
-  --of-surface: #10202c;
-  --of-surface-raised: #162a38;
+  --of-bg: #0b1120;
+  --of-surface: #151e33;
+  --of-surface-raised: #202c45;
   --of-surface-hover: #1e3848;
   --of-surface-muted: #2c4a5c;
 
@@ -162,8 +175,8 @@
   --of-text-secondary: #d5e4ef;
   --of-text-muted: #8eafc4;
 
-  --of-border: rgb(228 193 90 / 0.16);
-  --of-border-strong: rgb(228 193 90 / 0.3);
+  --of-border: rgb(155 175 239 / 0.16);
+  --of-border-strong: rgb(155 175 239 / 0.3);
   --of-overlay: rgb(7 17 26 / 0.58);
 
   --of-header-bg: rgb(7 17 26 / 0.82);

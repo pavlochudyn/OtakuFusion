@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { shouldProxyOnAppOrigin } from '@/lib/hlsAppProxyHost';
 import { readM3u8ProxyRelayBase } from '@/lib/m3u8ProxyPublicBase';
 import { decodeStreamUrlForInspection, unwrapCrysolinePlaybackUrl } from '@/lib/streamMediaType';
 
@@ -42,7 +43,7 @@ function buildProxyTargetUrl(
   headersJson: string,
 ): string {
   const selfPath = req.nextUrl.pathname;
-  const relayBase = readM3u8ProxyRelayBase();
+  const relayBase = shouldProxyOnAppOrigin(upstreamHref) ? null : readM3u8ProxyRelayBase();
   const u = new URL(selfPath, `${relayBase ?? req.nextUrl.origin}/`);
   u.search = '';
   u.searchParams.set('url', unwrapCrysolinePlaybackUrl(upstreamHref) || upstreamHref);

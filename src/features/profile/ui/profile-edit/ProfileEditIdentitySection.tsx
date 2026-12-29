@@ -12,6 +12,8 @@ import { cloudinaryAvatarUrl } from '@/shared/utils/cloudinary-avatar-url';
 import { ProfileEditPresetAvatars } from './ProfileEditPresetAvatars';
 
 interface ProfileEditIdentitySectionProps {
+  bio: string;
+  onBioChange: (next: string) => void;
   fileInputId: string;
   username: string;
   usernameError: string | null;
@@ -26,6 +28,8 @@ interface ProfileEditIdentitySectionProps {
 }
 
 export function ProfileEditIdentitySection({
+  bio,
+  onBioChange,
   fileInputId,
   username,
   usernameError,
@@ -41,7 +45,7 @@ export function ProfileEditIdentitySection({
   const { t } = useTranslation('common');
   const displayAvatarSrc =
     preview || cloudinaryAvatarUrl(avatarUrl, 160) || avatarUrl;
-  const activeSrc = selectedPresetSrc ?? avatarUrl;
+  const activeSrc = selectedPresetSrc ?? (preview ? '' : avatarUrl);
   const presetLabel = isPresetAvatarSrc(activeSrc)
     ? presetLabelFromSrc(activeSrc)
     : null;
@@ -53,7 +57,9 @@ export function ProfileEditIdentitySection({
 
   return (
     <section className="profile-edit__card profile-panel">
-      <h3 className="profile-edit__card-title">{t('profile.publicIdentity')}</h3>
+      <h3 className="profile-edit__card-title">
+        {t('profile.publicIdentity')}
+      </h3>
 
       <div className="profile-edit__avatar-block">
         <div className="profile-edit__avatar-preview">
@@ -61,7 +67,7 @@ export function ProfileEditIdentitySection({
             className={cn(
               'profile-edit__avatar',
               (selectedPresetSrc || isPresetAvatarSrc(avatarUrl)) &&
-                'profile-edit__avatar--preset',
+                'profile-edit__avatar--preset'
             )}
           >
             <AvatarImage
@@ -74,19 +80,13 @@ export function ProfileEditIdentitySection({
           {presetLabel ? (
             <p className="profile-edit__avatar-name">{presetLabel}</p>
           ) : isCustomPhoto ? (
-            <p className="profile-edit__avatar-name">{t('profile.customPhoto')}</p>
+            <p className="profile-edit__avatar-name">
+              {t('profile.customPhoto')}
+            </p>
           ) : null}
         </div>
 
-        <ProfileEditPresetAvatars
-          selectedSrc={selectedPresetSrc}
-          currentAvatarSrc={avatarUrl}
-          disabled={isLoading}
-          onSelect={onPresetSelect}
-        />
-
         <div className="profile-edit__upload-row">
-          <p className="profile-edit__upload-label">Or upload your own</p>
           {!isLoading ? (
             <>
               <label htmlFor={fileInputId} className="profile-edit__avatar-btn">
@@ -105,30 +105,53 @@ export function ProfileEditIdentitySection({
               />
             </>
           ) : null}
-          <p className="profile-edit__avatar-hint">JPG, PNG, WebP or GIF · up to 10 MB</p>
+          <p className="profile-edit__avatar-hint">
+            JPG, PNG, WebP or GIF · up to 10 MB
+          </p>
         </div>
       </div>
 
-      <label className="profile-edit__field">
-        <span className="profile-edit__label">{t('profile.displayName')}</span>
-        <input
-          className={cn(
-            'profile-edit__input',
-            usernameError && 'profile-edit__input--error',
-          )}
-          value={username}
-          onChange={(e) => onUsernameChange(e.target.value)}
-          autoComplete="username"
-          maxLength={24}
-          disabled={isLoading}
-        />
-        <span className="profile-edit__field-hint">
-          {t('profile.displayNameHint')}
-        </span>
-        {usernameError ? (
-          <span className="profile-edit__field-error">{usernameError}</span>
-        ) : null}
-      </label>
+      <div className="edit-fields">
+        <label className="profile-edit__field">
+          <span className="profile-edit__label">Username</span>
+          <input
+            className={cn(
+              'profile-edit__input',
+              usernameError && 'profile-edit__input--error'
+            )}
+            value={username}
+            onChange={(e) => onUsernameChange(e.target.value)}
+            autoComplete="username"
+            maxLength={30}
+            disabled={isLoading}
+          />
+          <span className="profile-edit__field-hint">
+            Your public profile link uses this name.
+          </span>
+          {usernameError ? (
+            <span className="profile-edit__field-error">{usernameError}</span>
+          ) : null}
+        </label>
+        <label className="profile-edit__field">
+          <span className="profile-edit__label">
+            Bio <small>{bio.length} / 500</small>
+          </span>
+          <textarea
+            className="profile-edit__input"
+            value={bio}
+            disabled={isLoading}
+            maxLength={500}
+            placeholder="What are you watching lately?"
+            onChange={(event) => onBioChange(event.target.value)}
+          />
+        </label>
+      </div>
+      <ProfileEditPresetAvatars
+        selectedSrc={selectedPresetSrc}
+        currentAvatarSrc={activeSrc}
+        disabled={isLoading}
+        onSelect={onPresetSelect}
+      />
     </section>
   );
 }

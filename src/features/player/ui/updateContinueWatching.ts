@@ -1,3 +1,5 @@
+import { readSubtitlePreference } from './playback-preferences/subtitlePreferences';
+import { savedEpisode } from '@/features/watch/lib/continue-watching-sync';
 import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
 import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
@@ -16,6 +18,7 @@ import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 export { CONTINUE_WATCHING_STORAGE_KEY } from '@/features/watch/lib/continue-watching-list';
 
 export interface ContinueWatchingProgress {
+  elapsed?: number;
   positionSeconds: number;
   durationSeconds: number;
 }
@@ -35,7 +38,7 @@ export function updateContinueWatching(
   episodeId: string | null,
   episodeNum: number | null,
   progress?: ContinueWatchingProgress,
-  playback?: ContinueWatchingPlaybackContext,
+  playback?: ContinueWatchingPlaybackContext
 ): void {
   if (typeof window === 'undefined') return;
   if (!animeInfo || !animeInfo.id || !animeInfo.data_id) return;
@@ -44,15 +47,21 @@ export function updateContinueWatching(
 
   try {
     const continueWatching = readContinueWatchingList();
-    const existing = continueWatching.find(
-      (item) => item.data_id === animeInfo.data_id || item.id === animeInfo.id,
+    const latest = continueWatching.find(
+      (item) => item.data_id === animeInfo.data_id || item.id === animeInfo.id
     );
 
+    const existing =
+      savedEpisode(animeInfo.id, String(episodeNum ?? episodeId)) ??
+      (latest?.episodeId === episodeId ? latest : undefined);
     const filtered = continueWatching.filter(
-      (item) => item.data_id !== animeInfo.data_id && item.id !== animeInfo.id,
+      (item) => item.data_id !== animeInfo.data_id && item.id !== animeInfo.id
     );
 
+    const subtitle = readSubtitlePreference();
     const newEntry: ContinueWatchingEntry = {
+      subtitle:
+        subtitle?.mode === 'off' ? '__off__' : subtitle?.label.slice(0, 200),
       id: animeInfo.id,
       data_id: animeInfo.data_id,
       episodeId,
@@ -87,22 +96,27 @@ export function updateContinueWatching(
     }
 
     writeContinueWatchingList(
-      [newEntry, ...filtered].slice(0, MAX_CONTINUE_WATCHING_ENTRIES),
+      [newEntry, ...filtered].slice(0, MAX_CONTINUE_WATCHING_ENTRIES)
     );
-    scheduleContinueWatchingServerUpsert(newEntry);
+    scheduleContinueWatchingServerUpsert(newEntry, progress?.elapsed);
   } catch {
     return;
   }
 }
 
 /** Remove title after watching last episode (or manually). */
-export function removeFromContinueWatching(animeId: string, data_id: number): void {
+export function removeFromContinueWatching(
+  animeId: string,
+  data_id: number
+): void {
   if (typeof window === 'undefined') return;
   if (!animeId || !Number.isFinite(data_id)) return;
 
   try {
     const list = readContinueWatchingList();
-    const next = list.filter((item) => item.id !== animeId && item.data_id !== data_id);
+    const next = list.filter(
+      (item) => item.id !== animeId && item.data_id !== data_id
+    );
     if (next.length === list.length) return;
     writeContinueWatchingList(next);
     scheduleContinueWatchingServerDelete(animeId);

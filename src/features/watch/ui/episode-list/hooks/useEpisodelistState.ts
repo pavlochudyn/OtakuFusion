@@ -1,13 +1,6 @@
 import { episodeMatchesSelection } from '@/shared/utils/episodeUtils';
 import type { EpisodesTypes } from '@/shared/types/EpisodesListTypes';
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from 'react';
+import { useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 
 interface UseEpisodelistStateResult {
   activeEpisodeId: string | null;
@@ -19,18 +12,14 @@ export function useEpisodelistState(
   currentEpisode: string | null,
   episodes: EpisodesTypes[]
 ): UseEpisodelistStateResult {
-  const [activeEpisodeId, setActiveEpisodeId] = useState<string | null>(currentEpisode);
-  const trackedCurrentEpisode = useRef(currentEpisode);
-  useEffect(() => {
-    if (currentEpisode !== trackedCurrentEpisode.current) {
-      trackedCurrentEpisode.current = currentEpisode;
-      if (currentEpisode != null) {
-        setActiveEpisodeId(currentEpisode);
-      }
-    }
-  }, [currentEpisode])
-
-
+  const [activeEpisodeId, setActiveEpisodeId] = useState<string | null>(
+    currentEpisode
+  );
+  const [previous, setPrevious] = useState(currentEpisode);
+  if (previous !== currentEpisode) {
+    setPrevious(currentEpisode);
+    if (currentEpisode != null) setActiveEpisodeId(currentEpisode);
+  }
   const episodeNum = useMemo(() => {
     if (!episodes.length || !activeEpisodeId) return activeEpisodeId;
     const activeEpisode = episodes.find((item) =>

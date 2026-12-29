@@ -11,7 +11,7 @@ export interface WatchAnimeCatalogMeta {
   nextEpisodeSchedule: NextEpisodeScheduleResult;
 }
 
-/** Single AniList Media query for watch catalog (metadata + next-airing). */
+/** AniVey title lookup for watch catalog (metadata + next-airing). */
 export async function getWatchAnimeCatalogMeta(
   id: string
 ): Promise<WatchAnimeCatalogMeta> {

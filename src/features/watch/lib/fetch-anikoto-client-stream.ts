@@ -1,4 +1,7 @@
-import { ANIKOTO_STREAM_SERVERS, readAnikotoBrowserApiBase } from '@/lib/catalog/providers/anikoto/anikotoApiBase';
+import {
+  ANIKOTO_STREAM_SERVERS,
+  readAnikotoBrowserApiBase,
+} from '@/lib/catalog/providers/anikoto/anikotoApiBase';
 import { mapAnikotoStreamPayload } from '@/lib/catalog/providers/anikoto/mapAnikotoStream';
 import { pickAnikotoPlaybackAttempt } from '@/lib/catalog/providers/anikoto/pickAnikotoPlayback';
 import type { AnikotoMappedStream } from '@/lib/catalog/providers/anikoto/anikotoTypes';
@@ -17,7 +20,12 @@ export interface AnikotoClientPlayback {
     lang: 'sub' | 'dub';
     server: string;
     request_headers: { Referer: string };
-    tracks: Array<{ file: string; kind?: string; label?: string; default?: boolean }>;
+    tracks: Array<{
+      file: string;
+      kind?: string;
+      label?: string;
+      default?: boolean;
+    }>;
   };
   segments: {
     intro: { start: number; end: number } | null;
@@ -26,7 +34,9 @@ export interface AnikotoClientPlayback {
 }
 
 function unavailableReason(type: 'sub' | 'dub'): string {
-  return type === 'dub' ? 'anikoto_dub_not_available' : 'anikoto_sub_not_available';
+  return type === 'dub'
+    ? 'anikoto_dub_not_available'
+    : 'anikoto_sub_not_available';
 }
 
 async function fetchMappedStream(
@@ -34,7 +44,7 @@ async function fetchMappedStream(
   episode: number,
   server: string,
   type: 'sub' | 'dub',
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<AnikotoMappedStream | null> {
   const params = new URLSearchParams({
     id,
@@ -42,19 +52,22 @@ async function fetchMappedStream(
     server,
     type,
   });
-  const response = await fetch(`${readAnikotoBrowserApiBase()}/api/stream?${params.toString()}`, {
-    method: 'GET',
-    cache: 'no-store',
-    signal,
-    headers: { accept: 'application/json' },
-  });
+  const response = await fetch(
+    `${readAnikotoBrowserApiBase()}/api/stream?${params.toString()}`,
+    {
+      method: 'GET',
+      cache: 'no-store',
+      signal,
+      headers: { accept: 'application/json' },
+    }
+  );
   if (!response.ok) return null;
   return mapAnikotoStreamPayload(await response.json());
 }
 
 export async function anikotoEnglishPlaylistIsDistinct(
   id: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<boolean | null> {
   const server = ANIKOTO_STREAM_SERVERS[0];
   if (!server) return null;
@@ -68,26 +81,31 @@ export async function anikotoEnglishPlaylistIsDistinct(
 
 export async function completeAnikotoClientStream(
   request: AnikotoClientStreamRequest,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<AnikotoClientPlayback> {
   const id = request.id.trim();
   const episode = Math.floor(request.episode);
   const type = request.type === 'dub' ? 'dub' : 'sub';
-  const servers = (request.servers?.length ? request.servers : [...ANIKOTO_STREAM_SERVERS]).filter(
-    (server) => server.trim().length > 0,
-  );
+  const servers = (
+    request.servers?.length ? request.servers : [...ANIKOTO_STREAM_SERVERS]
+  ).filter((server) => server.trim().length > 0);
 
   if (!id || episode <= 0) {
     throw new Error(`no_working_source|${unavailableReason(type)}`);
   }
 
   for (const server of servers) {
-    const sub = await fetchMappedStream(id, episode, server, 'sub', signal);
+    const [sub, dub] = await Promise.all([
+      fetchMappedStream(id, episode, server, 'sub', signal),
+      type === 'dub'
+        ? fetchMappedStream(id, episode, server, 'dub', signal)
+        : null,
+    ]);
     if (type === 'sub') {
       if (!sub) continue;
       return toPlayback(sub, server, type);
     }
-    const dub = await fetchMappedStream(id, episode, server, 'dub', signal);
+
     const picked = pickAnikotoPlaybackAttempt([{ server, sub, dub }], 'dub');
     if (!picked) continue;
     return toPlayback(picked.mapped, server, type);
@@ -99,7 +117,7 @@ export async function completeAnikotoClientStream(
 function toPlayback(
   mapped: AnikotoMappedStream,
   server: string,
-  type: 'sub' | 'dub',
+  type: 'sub' | 'dub'
 ): AnikotoClientPlayback {
   return {
     stream: {

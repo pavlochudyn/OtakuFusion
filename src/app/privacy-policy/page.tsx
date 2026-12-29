@@ -1,77 +1,91 @@
 'use client';
-
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import { Section } from '@/components/Section/Section';
-
+import { ArrowUp, List } from 'lucide-react';
+import { InfoHero, Contacts } from '@/components/WayInfo';
+const sections = Array.from({ length: 10 }, (_, i) => i + 1);
 export default function PrivacyPolicyPage() {
   const { t } = useTranslation('common');
-
+  const [active, setActive] = useState(1);
+  const title = (n: number) =>
+    t('privacy.s' + n + 'Title').replace(/^\d+\.\s*/, '');
+  useEffect(() => {
+    const nodes = sections.map((n) => document.getElementById('policy-' + n));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const bottom =
+        window.scrollY + innerHeight >=
+        document.documentElement.scrollHeight - 4;
+      setActive(
+        bottom
+          ? 10
+          : nodes.reduce(
+              (current, node, i) =>
+                node && node.getBoundingClientRect().top <= 125
+                  ? i + 1
+                  : current,
+              1
+            )
+      );
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
   return (
-    <div className="min-h-screen w-full bg-[var(--color-brand-gray-dark)] pt-[120px] px-4 flex justify-center">
-      <div className="w-full max-w-3xl flex flex-col gap-10 pb-20">
-        <h1 className="text-4xl md:text-5xl font-extrabold text-center text-[var(--color-brand-text-primary)] tracking-tight">
-          {t('privacy.title')}
-        </h1>
-
-        <div className="bg-[var(--color-brand-gray-light)] border border-zinc-800 rounded-2xl shadow-xl p-6 md:p-10 flex flex-col gap-10">
-          <p className="text-[var(--color-brand-text-secondary)] text-lg">
-            <span className="font-semibold text-[var(--color-brand-orange)]">
-              {t('privacy.effective')}
-            </span>{' '}
-            {t('privacy.effectiveDate')}
-          </p>
-          <p className="text-[var(--color-brand-text-primary)] text-lg leading-relaxed">
-            {t('privacy.intro')}
-          </p>
-
-          <div className="flex flex-col gap-10">
-            <Section
-              title={t('privacy.s1Title')}
-              items={[t('privacy.s1i1'), t('privacy.s1i2'), t('privacy.s1i3')]}
-            />
-            <Section
-              title={t('privacy.s2Title')}
-              items={[t('privacy.s2i1'), t('privacy.s2i2'), t('privacy.s2i3')]}
-            />
-            <Section
-              title={t('privacy.s3Title')}
-              items={[t('privacy.s3i1'), t('privacy.s3i2'), t('privacy.s3i3')]}
-            />
-            <Section title={t('privacy.s4Title')} text={t('privacy.s4Text')} />
-            <Section title={t('privacy.s5Title')} text={t('privacy.s5Text')} />
-            <Section title={t('privacy.s6Title')} text={t('privacy.s6Text')} />
-            <Section title={t('privacy.s7Title')} text={t('privacy.s7Text')} />
-            <Section title={t('privacy.s8Title')} text={t('privacy.s8Text')} />
-            <Section title={t('privacy.s9Title')} text={t('privacy.s9Text')} />
-            <Section
-              title={t('privacy.s10Title')}
-              text={
-                <>
-                  {t('privacy.s10Text')}{' '}
-                  <a
-                    className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
-                    href="https://github.com/pavlochudyn"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    GitHub
-                  </a>
-                  {' · '}
-                  <a
-                    className="font-semibold text-[var(--color-brand-orange)] underline underline-offset-4"
-                    href="https://www.linkedin.com/in/pavlo-chudyn-978547246"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    LinkedIn
-                  </a>
-                </>
-              }
-            />
-          </div>
+    <article className="wi-page">
+      <InfoHero policy />
+      <div className="wi-policy">
+        <nav aria-label={t('privacy.title')}>
+          <strong>
+            <List size={16} />
+            {t('privacy.title')}
+          </strong>
+          {sections.map((n) => (
+            <a
+              key={n}
+              href={'#policy-' + n}
+              aria-current={active === n ? 'location' : undefined}
+            >
+              <b>{String(n).padStart(2, '0')}</b>
+              {title(n)}
+            </a>
+          ))}
+        </nav>
+        <div>
+          {sections.map((n) => (
+            <section key={n} id={'policy-' + n}>
+              <h2>
+                <b>{String(n).padStart(2, '0')}</b>
+                {title(n)}
+              </h2>
+              {n <= 3 ? (
+                <ul>
+                  {[1, 2, 3].map((i) => (
+                    <li key={i}>{t('privacy.s' + n + 'i' + i)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{t('privacy.s' + n + 'Text')}</p>
+              )}
+              {n === 10 && <Contacts />}
+            </section>
+          ))}
+          <a className="wi-top" href="#overview">
+            <ArrowUp size={16} />
+            {t('privacy.title')}
+          </a>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

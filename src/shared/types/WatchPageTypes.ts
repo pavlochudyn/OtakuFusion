@@ -1,9 +1,9 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import type { LucideIcon } from 'lucide-react';
 
 export type TagItem = {
   condition?: unknown;
   bgColor: string;
   text?: string;
-  icon?: IconDefinition;
+  icon?: LucideIcon;
 };
   

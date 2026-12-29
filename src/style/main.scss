@@ -86,3 +86,286 @@
 .animate-float {
   animation: float 4s ease-in-out infinite;
 }
+
+@keyframes way-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes way-busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.way-pending {
+  display: none;
+}
+body:has(
+    .way-pending,
+    .av-catalog section[aria-busy='true'],
+    .av-dates [aria-busy='true']
+  )
+  .header:before {
+  content: '';
+  position: absolute;
+  inset: auto auto 0 0;
+  width: 34%;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #a489ff,
+    var(--way-ice),
+    transparent
+  );
+  animation: way-busy 1.15s 0.15s ease-in-out infinite backwards;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .av-panel {
+    animation: way-enter var(--way-menu) ease-out;
+  }
+  .av-tile .av-cover img {
+    transition: transform 0.32s ease;
+  }
+  .av-tile h3,
+  .av-tile button,
+  .av-links button,
+  .av-links a {
+    transition:
+      color var(--way-hover),
+      background-color var(--way-hover),
+      box-shadow var(--way-hover);
+  }
+  .av-catalog section,
+  .av-dates .events {
+    transition: opacity var(--way-hover) ease;
+  }
+  .av-catalog section[aria-busy='true'],
+  .av-dates .events[aria-busy='true'] {
+    transition-delay: var(--way-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(
+      .way-pending,
+      .av-catalog section[aria-busy='true'],
+      .av-dates [aria-busy='true']
+    )
+    .header:before {
+    animation: none;
+    width: 100%;
+  }
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+.main {
+  overflow-x: clip;
+}
+
+.way-route {
+  display: contents;
+}
+
+html,
+body {
+  background-color: var(--of-bg);
+}
+.main:has(
+  .loader-wrapper:not(.loader-wrapper--container),
+  .watch-play-page[aria-busy='true']
+) {
+  min-height: 100svh;
+}
+:where(.av-panel, .profile-panel, .of-feedback, .av-library-tools, .av-empty)
+  :is(button, a):not([class*='avatar'])
+  > svg.lucide {
+  width: var(--way-icon);
+  height: var(--way-icon);
+  flex-shrink: 0;
+}
+:is(.av-panel, .profile-panel, .of-feedback, .av-library-tools, .av-empty)
+  :where(button, a, input, textarea, select):focus-visible,
+.way-resume button:focus-visible {
+  outline: 2px solid var(--way-focus);
+  outline-offset: 3px;
+}
+:where(.av-panel, .of-feedback, .av-library-tools, .av-empty)
+  :where(button, a) {
+  min-height: var(--way-control);
+  border-radius: var(--of-radius-md);
+}
+.way-resume {
+  position: relative;
+  min-width: 0;
+}
+.way-resume > button {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--of-text);
+  background: color-mix(in srgb, var(--of-bg) 80%, transparent);
+  border: 1px solid var(--of-border-strong);
+  &:hover {
+    background: var(--of-surface-hover);
+  }
+}
+@media (hover: hover) {
+  .way-resume:not(:hover, :focus-within) > button {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .way-resume > button,
+  .profile-panel :where(button, a),
+  .av-library-tools button,
+  .of-feedback button {
+    transition:
+      background-color var(--way-hover),
+      color var(--way-hover),
+      border-color var(--way-hover),
+      opacity var(--way-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --way-hover: 0s;
+    --way-menu: 0s;
+  }
+}
+
+/* The stable root gutter already reserves the scrollbar when Radix locks scrolling. */
+@supports (scrollbar-gutter: stable) {
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    --removed-body-scroll-bar-size: 0px !important;
+  }
+}
+
+@keyframes way-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--way-rise, -6px)) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes way-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--way-rise, -6px)) scale(0.985);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, input, textarea, [role='button'], [role='option']) {
+    transition:
+      opacity var(--way-hover),
+      transform var(--way-hover) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(.av-bar-row, .way-list, .way-account, .of-tracks-panel, .av-actions)
+    button,
+  .art-video-player .art-controls .art-control,
+  .way-options .way-option {
+    transition:
+      background-color var(--way-hover),
+      border-color var(--way-hover),
+      color var(--way-hover),
+      opacity var(--way-hover),
+      box-shadow var(--way-hover),
+      transform var(--way-hover);
+  }
+  .av-bar-row button:active:not(:disabled),
+  .of-tracks-panel button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .way-options,
+  .way-inbox,
+  .user-menu__panel,
+  .av-bar,
+  .av-bar-collapsed,
+  .of-tracks-panel [data-pane]:not([hidden]) {
+    animation: way-pop-in var(--way-menu) cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .way-options[data-state='closed'] {
+    animation: way-pop-out 120ms ease-in;
+  }
+  .of-tracks-panel {
+    --way-rise: 6px;
+    transform-origin: bottom right;
+    transition:
+      opacity var(--way-menu),
+      transform var(--way-menu),
+      display var(--way-menu) allow-discrete;
+    &[hidden] {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+    }
+    @starting-style {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+/* Keep positioned controls anchored to their existing containing block. */
+:where(button[data-way-tip]) {
+  position: relative;
+}
+button[data-way-tip] {
+  --tip-offset: -50%;
+  &::after {
+    content: attr(aria-label);
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 50%;
+    z-index: 20;
+    pointer-events: none;
+    width: max-content;
+    max-width: min(210px, 60vw);
+    padding: 6px 9px;
+    background: var(--of-surface);
+    color: var(--of-text);
+    border: 1px solid var(--of-border);
+    border-radius: 8px;
+    font: 500 12px/1.4 var(--of-font-sans);
+    white-space: normal;
+    opacity: 0;
+    transform: translate(var(--tip-offset), -4px);
+    transition:
+      opacity var(--way-menu),
+      transform var(--way-menu);
+  }
+  &[data-way-tip='end']::after {
+    --tip-offset: 0%;
+    left: auto;
+    right: 0;
+  }
+  @media (hover: hover) {
+    &:enabled:is(:hover, :focus-visible):not([aria-expanded='true'])::after {
+      opacity: 1;
+      transform: translate(var(--tip-offset), 0);
+      transition-delay: 400ms;
+    }
+  }
+}

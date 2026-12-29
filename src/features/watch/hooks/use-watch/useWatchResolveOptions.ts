@@ -1,15 +1,10 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import {
   playbackAudioToStreamLang,
   type WatchPlaybackAudio,
 } from '@/features/watch/lib/playback-audio';
-import {
-  DEFAULT_WATCH_STREAM_PROVIDER,
-  type WatchStreamProvider,
-} from '@/features/watch/lib/watch-provider';
-import { nextWatchStreamProvider } from '@/features/watch/lib/watch-provider-fallback';
-import { WATCH_SERVER_SUB_ID } from '@/shared/data/servers';
+import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
 import type { WatchResolveOptions } from '../useWatchStream';
 
 import {
@@ -29,8 +24,6 @@ interface UseWatchResolveOptionsInput {
   episodeHasDubForResolve: boolean | undefined;
   episodeDubStateKey: string;
   onPlaybackLangResolved: (lang: 'sub' | 'dub') => void;
-  setWatchStreamProvider: (next: WatchStreamProvider) => void;
-  setActiveServerIdRaw: (id: string | null) => void;
 }
 
 export function useWatchResolveOptions({
@@ -44,8 +37,6 @@ export function useWatchResolveOptions({
   episodeHasDubForResolve,
   episodeDubStateKey,
   onPlaybackLangResolved,
-  setWatchStreamProvider,
-  setActiveServerIdRaw,
 }: UseWatchResolveOptionsInput): WatchResolveOptions {
   const streamAnimeMeta = useMemo(() => {
     const a = anime.animeInfo;
@@ -60,25 +51,16 @@ export function useWatchResolveOptions({
       synonyms: a.animeInfo?.Synonyms,
       showType: a.showType,
       episodeCount:
-        Number.isFinite(episodeTotal) && episodeTotal > 0 ? Math.floor(episodeTotal) : null,
+        Number.isFinite(episodeTotal) && episodeTotal > 0
+          ? Math.floor(episodeTotal)
+          : null,
     };
   }, [anime.animeInfo]);
 
   const episodeEpToken = useMemo(
     () => selectEpisodeEpToken(anime, watchStreamProvider),
-    [anime, watchStreamProvider],
+    [anime, watchStreamProvider]
   );
-
-  const onAutoRetryExhausted = useCallback(() => {
-    setActiveServerIdRaw(WATCH_SERVER_SUB_ID);
-
-    const next = nextWatchStreamProvider(watchStreamProvider);
-    if (next) {
-      setWatchStreamProvider(next);
-      return;
-    }
-    setWatchStreamProvider(DEFAULT_WATCH_STREAM_PROVIDER);
-  }, [watchStreamProvider, setWatchStreamProvider, setActiveServerIdRaw]);
 
   return useMemo(
     () => ({
@@ -89,7 +71,9 @@ export function useWatchResolveOptions({
       episodeEpToken,
       episodeHasDub: episodeHasDubForResolve,
       preferredLang:
-        playbackAudio === 'uk' ? resolverLang : playbackAudioToStreamLang(playbackAudio),
+        playbackAudio === 'uk'
+          ? resolverLang
+          : playbackAudioToStreamLang(playbackAudio),
       playbackAudio,
       anikotoMatchPending,
       onPlaybackLangResolved,
@@ -98,7 +82,6 @@ export function useWatchResolveOptions({
       episodeDubStateKey,
       providerCatalogPending: anime.providerCatalogPending,
       episodesSourceProvider: anime.episodesSourceProvider,
-      onAutoRetryExhausted,
     }),
     [
       animeId,
@@ -113,7 +96,6 @@ export function useWatchResolveOptions({
       onPlaybackLangResolved,
       streamLangRevision,
       episodeDubStateKey,
-      onAutoRetryExhausted,
-    ],
+    ]
   );
 }

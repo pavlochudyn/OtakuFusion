@@ -1,26 +1,37 @@
 'use client';
 
+import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bookmark } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { resolveReturnPath, withNextQuery } from '@/features/auth/lib/safe-next-path';
+import {
+  resolveReturnPath,
+  withNextQuery,
+} from '@/features/auth/lib/safe-next-path';
 import { addFavoriteAnime, removeFavoriteAnime } from '@/lib/api/favorites';
-import { useFavoritesQuery } from '@/hooks/useFavorites';
+import { useIsFavoriteAnime } from '@/hooks/useFavorites';
 import { queryKeys } from '@/lib/query/keys';
 import { toast } from '@/lib/toast';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { cn } from '@/lib/utils';
 
-function toastSignInToSaveFavorites(nextPath: string | null, t: (key: string) => string) {
+function toastSignInToSaveFavorites(t: (key: string) => string) {
+  const nextPath = resolveReturnPath(
+    window.location.pathname,
+    window.location.search
+  );
   toast(
     <span className="of-auth-toast">
       {t('toast.signInFavorites')}{' '}
-      <a href={withNextQuery('/auth/login', nextPath)}>{t('auth.logIn')}</a>
+      <Link href={withNextQuery('/auth/login', nextPath)}>
+        {t('auth.logIn')}
+      </Link>
       <span aria-hidden> · </span>
-      <a href={withNextQuery('/auth/register', nextPath)}>{t('auth.register')}</a>
-    </span>,
+      <Link href={withNextQuery('/auth/register', nextPath)}>
+        {t('auth.register')}
+      </Link>
+    </span>
   );
 }
 
@@ -38,18 +49,9 @@ export function FavoriteBookmark({
   variant = 'default',
 }: FavoriteBookmarkProps) {
   const { t } = useTranslation('common');
-  const { user } = useAuth();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { user, isLoading } = useAuth();
   const queryClient = useQueryClient();
-  const returnPath = resolveReturnPath(
-    pathname,
-    searchParams.toString() ? `?${searchParams.toString()}` : '',
-  );
-
-  const { data: favorites = [] } = useFavoritesQuery(Boolean(user));
-
-  const isFavorite = favorites.some((item) => item.id === anime.id);
+  const isFavorite = useIsFavoriteAnime(anime.id);
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -58,7 +60,8 @@ export function FavoriteBookmark({
     },
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: queryKeys.favorites });
-      const previousFavorites = queryClient.getQueryData<AnimeInfo[]>(queryKeys.favorites) ?? [];
+      const previousFavorites =
+        queryClient.getQueryData<AnimeInfo[]>(queryKeys.favorites) ?? [];
       const nextFavorites = isFavorite
         ? previousFavorites.filter((item) => item.id !== anime.id)
         : [anime, ...previousFavorites.filter((item) => item.id !== anime.id)];
@@ -69,14 +72,14 @@ export function FavoriteBookmark({
       if (context) {
         queryClient.setQueryData<AnimeInfo[]>(
           queryKeys.favorites,
-          context.previousFavorites,
+          context.previousFavorites
         );
       }
       if (err.message === 'Unauthorized') {
-        toastSignInToSaveFavorites(returnPath, t);
+        toastSignInToSaveFavorites(t);
         return;
       }
-      toast.error(err.message || t('toast.favoritesUpdate'));
+      toast.error(t('toast.favoritesUpdate'));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.favorites });
@@ -92,19 +95,19 @@ export function FavoriteBookmark({
         'pointer-events-auto focus-visible:ring-2 focus-visible:ring-[var(--color-brand-orange)] focus-visible:outline-none disabled:opacity-50',
         isSquare
           ? cn(buttonClassName, isFavorite && `${buttonClassName}--active`)
-          : cn(
-              'rounded-md p-0.5',
-              iconClassName,
-            ),
+          : cn('rounded-md p-0.5', iconClassName)
       )}
+      data-way-tip="end"
       aria-pressed={isFavorite}
-      aria-label={isFavorite ? t('watch.removeFromWatchlist') : t('watch.saveToWatchlist')}
-      disabled={mutation.isPending}
+      aria-label={
+        isFavorite ? t('watch.removeFromWatchlist') : t('watch.saveToWatchlist')
+      }
+      disabled={isLoading || mutation.isPending}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         if (!user) {
-          toastSignInToSaveFavorites(returnPath, t);
+          toastSignInToSaveFavorites(t);
           return;
         }
         mutation.mutate();
@@ -112,8 +115,8 @@ export function FavoriteBookmark({
     >
       <Bookmark
         className={cn(
-          isSquare ? iconClassName : iconClassName,
-          !isSquare && isFavorite && 'fill-[var(--color-brand-orange)]',
+          iconClassName,
+          !isSquare && isFavorite && 'fill-[var(--color-brand-orange)]'
         )}
         strokeWidth={isSquare ? 1.75 : 2}
         fill={isFavorite ? 'currentColor' : 'none'}

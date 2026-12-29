@@ -1,98 +1,133 @@
-import {
-  fetchContinueWatching,
-  deleteContinueWatchingEntry,
-  replaceContinueWatchingList,
-  upsertContinueWatchingEntry,
-} from '@/lib/api/continue-watching';
-import type { ContinueWatchingEntry } from '@/shared/types/ContinueWatchingEntry';
-import {
-  mergeContinueWatchingLists,
-  readContinueWatchingList,
-  writeContinueWatchingList,
-} from './continue-watching-list';
+import type { ContinueWatchingEntry as Entry } from '@/shared/types/ContinueWatchingEntry';
+import type { WatchActivityEntry } from '@/features/profile/lib/watch-activity-log';
+import { continueWatchingEpisodeParam as episode } from './continue-watching-display';
+import { writeContinueWatchingList } from './continue-watching-list';
+import { scopeKey, currentOwner, switchOwner } from './progress-owner';
 
-const SERVER_UPSERT_DEBOUNCE_MS = 2500;
-
-let pendingUpsert: ContinueWatchingEntry | null = null;
-let upsertTimer: ReturnType<typeof setTimeout> | null = null;
-let hydrateInFlight: Promise<void> | null = null;
-
-function clearUpsertTimer(): void {
-  if (!upsertTimer) return;
-  clearTimeout(upsertTimer);
-  upsertTimer = null;
+let revision = 0;
+const dirty = new Set<string>();
+let lastWarning = 0;
+let writes = Promise.resolve();
+function send(data: unknown) {
+  const owner = currentOwner();
+  if (!owner) return;
+  revision++;
+  writes = writes
+    .then(async () => {
+      if (owner !== currentOwner()) return;
+      const response = await fetch('/api/progress', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', 'x-way-owner': owner },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw Error('Progress sync failed');
+    })
+    .catch(() => {
+      dirty.add(owner);
+      if (owner === currentOwner() && Date.now() - lastWarning > 60000) {
+        lastWarning = Date.now();
+        window.dispatchEvent(new Event('waySyncFailed'));
+      }
+    });
 }
-
-async function flushPendingUpsert(): Promise<void> {
-  const entry = pendingUpsert;
-  pendingUpsert = null;
-  clearUpsertTimer();
-  if (!entry) return;
+function episodes(): Entry[] {
   try {
-    await upsertContinueWatchingEntry(entry);
+    return JSON.parse(localStorage.getItem(scopeKey('episodes')) || '[]');
   } catch {
-    /* guest or offline — local cache already has the progress */
+    return [];
   }
 }
-
+export function savedEpisode(id: string, key: string) {
+  return episodes().find((row) => row.id === id && episode(row) === key);
+}
 export function scheduleContinueWatchingServerUpsert(
-  entry: ContinueWatchingEntry,
-): void {
-  if (typeof window === 'undefined') return;
-  pendingUpsert = entry;
-  clearUpsertTimer();
-  upsertTimer = setTimeout(() => {
-    void flushPendingUpsert();
-  }, SERVER_UPSERT_DEBOUNCE_MS);
+  entry: Entry,
+  seconds = 0
+) {
+  send({ type: 'progress', entry, seconds });
+  if (seconds)
+    localStorage.setItem(
+      scopeKey('seconds'),
+      String(Number(localStorage.getItem(scopeKey('seconds')) ?? 0) + seconds)
+    );
+  const other = episodes().filter(
+    (row) => row.id !== entry.id || episode(row) !== episode(entry)
+  );
+  localStorage.setItem(
+    scopeKey('episodes'),
+    JSON.stringify([entry, ...other].slice(0, 600))
+  );
 }
-
-export function scheduleContinueWatchingServerDelete(animeId: string): void {
-  if (typeof window === 'undefined') return;
-  if (pendingUpsert && pendingUpsert.id === animeId) {
-    pendingUpsert = null;
-    clearUpsertTimer();
-  }
-  void deleteContinueWatchingEntry(animeId);
+export function scheduleContinueWatchingServerDelete(animeId: string) {
+  send({ type: 'remove', animeId });
 }
-
-export async function hydrateContinueWatchingFromServer(): Promise<void> {
-  if (typeof window === 'undefined') return;
-  if (hydrateInFlight) return hydrateInFlight;
-
-  hydrateInFlight = (async () => {
-    const remote = await fetchContinueWatching();
-    if (remote === null) return;
-
-    const local = readContinueWatchingList();
-    const merged = mergeContinueWatchingLists(local, remote);
-    writeContinueWatchingList(merged);
-
-    const remoteKeys = remote
-      .map((entry) => `${entry.id}:${entry.updatedAt ?? 0}:${entry.episodeId}`)
-      .sort()
-      .join('|');
-    const mergedKeys = merged
-      .map((entry) => `${entry.id}:${entry.updatedAt ?? 0}:${entry.episodeId}`)
-      .sort()
-      .join('|');
-
-    if (mergedKeys !== remoteKeys) {
-      await replaceContinueWatchingList(merged);
+export function syncCompletion(activity: WatchActivityEntry) {
+  send({ type: 'complete', activity });
+}
+export async function hydrateContinueWatchingFromServer() {
+  const owner = currentOwner();
+  if (!owner) return;
+  const start = revision;
+  try {
+    await writes;
+    if (dirty.has(owner)) return;
+    const res = await fetch('/api/progress', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!res.ok) return;
+    const data: {
+      owner: string;
+      entries: Entry[];
+      seconds: number;
+      rows: { entry: Entry | null; completion: WatchActivityEntry | null }[];
+    } = await res.json();
+    if (start !== revision || owner !== currentOwner() || data.owner !== owner)
+      return;
+    const activity = data.rows.flatMap((row) =>
+      row.completion ? [row.completion] : []
+    );
+    const watched = new Map<string, Record<string, boolean>>();
+    for (const item of activity) {
+      const group = watched.get(item.animeId) ?? Object.create(null);
+      group[item.episodeId] = true;
+      watched.set(item.animeId, group);
     }
-  })().finally(() => {
-    hydrateInFlight = null;
-  });
-
-  return hydrateInFlight;
+    for (const [id, group] of watched)
+      localStorage.setItem(scopeKey('watched-' + id), JSON.stringify(group));
+    localStorage.setItem(
+      scopeKey('episodes'),
+      JSON.stringify(data.rows.flatMap((row) => (row.entry ? [row.entry] : [])))
+    );
+    localStorage.setItem(
+      scopeKey('watchActivityLog'),
+      JSON.stringify(activity)
+    );
+    localStorage.setItem(scopeKey('seconds'), String(data.seconds));
+    const subtitle = data.entries.find((item) => item.subtitle)?.subtitle;
+    if (subtitle)
+      localStorage.setItem(scopeKey('otakufusion:player:subtitle'), subtitle);
+    writeContinueWatchingList(data.entries);
+    window.dispatchEvent(new Event('watchActivityUpdated'));
+  } catch {
+    /* Keep the current account cache when offline. */
+  }
 }
-
-export function bindContinueWatchingSyncLifecycle(): void {
-  if (typeof window === 'undefined') return;
-  const flush = () => {
-    void flushPendingUpsert();
+export async function selectProgressOwner(id: string | null) {
+  revision++;
+  switchOwner(id);
+  await hydrateContinueWatchingFromServer();
+}
+export function bindContinueWatchingSyncLifecycle() {
+  const refresh = () => {
+    if (document.visibilityState === 'visible')
+      void hydrateContinueWatchingFromServer();
   };
-  window.addEventListener('pagehide', flush);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flush();
-  });
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('online', refresh);
+  return () => {
+    document.removeEventListener('visibilitychange', refresh);
+    window.removeEventListener('online', refresh);
+  };
 }

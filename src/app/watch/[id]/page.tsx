@@ -1,9 +1,10 @@
-import { redirect } from 'next/navigation';
-import { getWatchAnimeCatalogMeta } from '@/lib/api/anime-info';
+import { Suspense } from 'react';
+import { watchMetadata } from '@/server/watch-metadata';
+import { WatchMetadata } from '@/features/watch/hooks/useWatchAnime/WatchMetadata';
 import { WEBSITE_NAME } from '@/config/website';
 import { buildWatchPageMetadata } from '@/features/watch/lib/build-watch-page-metadata';
-import { watchPlayPath } from '@/shared/utils/watch-routes';
-import WatchSeriesPageClient from './WatchSeriesPageClient';
+
+import WatchSeriesPageClient from './play/WatchPlayPageClient';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -14,8 +15,9 @@ export async function generateMetadata({ params }: PageProps) {
   const { id } = await params;
   const animeId = id?.trim() ?? '';
   try {
-    const { results } = await getWatchAnimeCatalogMeta(animeId);
-    const data = results.data;
+    const meta = await watchMetadata(animeId);
+    if (!meta) return { title: `Watch — ${WEBSITE_NAME}` };
+    const data = meta.results.data;
     return buildWatchPageMetadata({
       title: data?.title ?? 'Anime',
       description: data?.animeInfo?.Overview,
@@ -26,15 +28,18 @@ export async function generateMetadata({ params }: PageProps) {
   }
 }
 
-export default async function WatchSeriesPage({ params, searchParams }: PageProps) {
+export default async function WatchSeriesPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { id } = await params;
   const { ep } = await searchParams;
   const animeId = id?.trim() ?? '';
-  const urlEp = ep?.trim();
-
-  if (animeId && urlEp) {
-    redirect(watchPlayPath(animeId, urlEp));
-  }
-
-  return <WatchSeriesPageClient animeId={animeId} />;
+  return (
+    <WatchMetadata value={watchMetadata(animeId)}>
+      <Suspense fallback={null}>
+        <WatchSeriesPageClient animeId={animeId} autoStart={Boolean(ep)} />
+      </Suspense>
+    </WatchMetadata>
+  );
 }

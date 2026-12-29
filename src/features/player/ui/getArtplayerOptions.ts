@@ -20,7 +20,6 @@ import { ARTPLAYER_NETFLIX_CSS_VAR } from './player-chrome/artplayerCssVar';
 import { getArtplayerSkipControls } from './player-skip/getArtplayerSkipControls';
 import { getPlayerLayers } from './getPlayerLayers';
 import { tStatic } from '@/i18n/t';
-import { createArtplayerAnime4kPlugin } from './anime4k/createArtplayerAnime4kPlugin';
 
 export function getArtplayerOptions(
   userPausedRef: React.RefObject<boolean>,
@@ -45,7 +44,6 @@ export function getArtplayerOptions(
       artplayerPluginChapter({
         chapters: [],
       }),
-      createArtplayerAnime4kPlugin(),
     ],
     subtitle: {
       style: SUBTITLE_DEFAULT_STYLE,

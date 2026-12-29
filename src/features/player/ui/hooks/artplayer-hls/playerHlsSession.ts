@@ -23,7 +23,7 @@ function teardownSession(session: PlayerHlsSession): void {
 /** Ensures at most one HLS playback session survives across player remounts / provider switches. */
 export function replacePlayerHlsSession(
   hls: InstanceType<typeof Hls>,
-  video: HTMLVideoElement,
+  video: HTMLVideoElement
 ): void {
   if (activeSession && activeSession.hls !== hls) {
     teardownSession(activeSession);
@@ -31,7 +31,9 @@ export function replacePlayerHlsSession(
   activeSession = { hls, video };
 }
 
-export function clearPlayerHlsSession(hls?: InstanceType<typeof Hls> | null): void {
+export function clearPlayerHlsSession(
+  hls?: InstanceType<typeof Hls> | null
+): void {
   if (!activeSession) return;
   if (hls != null && activeSession.hls !== hls) return;
   teardownSession(activeSession);
@@ -40,4 +42,8 @@ export function clearPlayerHlsSession(hls?: InstanceType<typeof Hls> | null): vo
 
 export function teardownActivePlayerHlsSession(): void {
   clearPlayerHlsSession();
+}
+
+export function hlsForVideo(video: HTMLVideoElement | null | undefined) {
+  return video && activeSession?.video === video ? activeSession.hls : null;
 }

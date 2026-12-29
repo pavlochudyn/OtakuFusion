@@ -1,54 +1,59 @@
-"use client";
+'use client';
 
-import { useTranslation } from "react-i18next";
-import { localizeGenreName } from "@/i18n/localize-genre";
+import { useTranslation } from 'react-i18next';
+import { localizeGenreName } from '@/i18n/localize-genre';
 
-import { genres } from "@/shared/data/genres";
-import { DISCOVER_NAV_SECTIONS } from "@/shared/data/discover-nav";
-import { NavLink } from "@/components/NavLink/NavLink";
-import "./SidebarMenu.scss";
-import { useEffect, useState, type RefObject } from "react";
-import { createPortal } from "react-dom";
+import { genres } from '@/shared/data/genres';
+import { DISCOVER_NAV_SECTIONS } from '@/shared/data/discover-nav';
+import { NavLink } from '@/components/NavLink/NavLink';
+import './SidebarMenu.scss';
+import {
+  useSyncExternalStore,
+  useEffect,
+  useState,
+  type RefObject,
+} from 'react';
+import { createPortal } from 'react-dom';
 
+const subscribe = () => () => {};
 type Props = {
   menuRef: RefObject<HTMLElement | null>;
   close: () => void;
 };
 
 export function SidebarMenu({ menuRef, close }: Props) {
-  const { t } = useTranslation("common");
+  const { t } = useTranslation('common');
   const [isCategoryOpen, setCategoryOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
 
   const handleOpenCategory = () => {
     setCategoryOpen((prev) => !prev);
   };
 
   useEffect(() => {
-    setMounted(true);
+    if (!mounted) return;
     const frame = requestAnimationFrame(() => setIsVisible(true));
     return () => {
       cancelAnimationFrame(frame);
-      setIsVisible(false);
     };
-  }, []);
+  }, [mounted]);
 
   if (!mounted) return null;
 
   return createPortal(
     <aside
       id="mobile-nav-menu"
-      className={`aside-bar ${isVisible ? "aside-bar--enter" : "aside-bar--exit"}`}
+      className={`aside-bar ${isVisible ? 'aside-bar--enter' : 'aside-bar--exit'}`}
       ref={menuRef}
       role="dialog"
       aria-modal="true"
-      aria-label={t("nav.menu")}
+      aria-label={t('nav.menu')}
     >
-      <NavLink className="aside-bar__link" href="/schedule" onClick={close}>
-        {t("nav.schedule")}
-      </NavLink>
-
       {DISCOVER_NAV_SECTIONS.map((item) => (
         <NavLink
           key={item.id}
@@ -67,14 +72,14 @@ export function SidebarMenu({ menuRef, close }: Props) {
           aria-expanded={isCategoryOpen}
           onClick={handleOpenCategory}
         >
-          {t("nav.categories")}
+          {t('nav.categories')}
         </button>
 
         <div
           className={`aside-bar__category-content ${
-            isCategoryOpen ? "aside-bar__category-content--open" : ""
+            isCategoryOpen ? 'aside-bar__category-content--open' : ''
           }`}
-          aria-label={t("nav.mobileCategory")}
+          aria-label={t('nav.mobileCategory')}
         >
           {genres.map((item, idx) => (
             <NavLink
@@ -89,6 +94,6 @@ export function SidebarMenu({ menuRef, close }: Props) {
         </div>
       </div>
     </aside>,
-    document.body,
+    document.body
   );
 }

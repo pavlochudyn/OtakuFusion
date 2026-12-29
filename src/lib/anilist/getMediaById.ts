@@ -1,3 +1,4 @@
+import { catalogTitle } from '@/lib/api/web-catalog';
 import { assertAnimeMediaAllowed } from '@/lib/anime-content-policy';
 import { ApiError } from '@/lib/errors/ApiError';
 
@@ -27,6 +28,10 @@ export async function getAniListMediaById(id: string): Promise<AniListMedia> {
 
   const promise = fetchAniListMediaByIdUncached(parsedId)
     .then((media) => {
+      if (anilistMediaByIdCache.size >= 500) {
+        const oldest = anilistMediaByIdCache.keys().next().value;
+        if (oldest !== undefined) anilistMediaByIdCache.delete(oldest);
+      }
       anilistMediaByIdCache.set(parsedId, { media, cachedAt: Date.now() });
       return media;
     })
@@ -40,7 +45,11 @@ export async function getAniListMediaById(id: string): Promise<AniListMedia> {
   return promise;
 }
 
-async function fetchAniListMediaByIdUncached(parsedId: number): Promise<AniListMedia> {
+async function fetchAniListMediaByIdUncached(
+  parsedId: number
+): Promise<AniListMedia> {
+  const primary = await catalogTitle(parsedId);
+  if (primary) return primary;
   const query = `
     query ($id: Int) {
       Media(id: $id, type: ANIME) {
@@ -72,6 +81,8 @@ async function fetchAniListMediaByIdUncached(parsedId: number): Promise<AniListM
           month
           day
         }
+        trailer { id site thumbnail }
+        characters(sort:ROLE,perPage:4) { nodes { name { full } image { large } } }
         studios(isMain: true) {
           nodes {
             name
@@ -108,8 +119,8 @@ async function fetchAniListMediaByIdUncached(parsedId: number): Promise<AniListM
             }
           }
         }
-        relations {
-          nodes {
+        relations { edges { relationType node { id type } }
+          nodes { type genres
             id
             title {
               romaji
@@ -141,7 +152,7 @@ async function fetchAniListMediaByIdUncached(parsedId: number): Promise<AniListM
           airingAt
           episode
         }
-        streamingEpisodes {
+        streamingEpisodes { thumbnail
           title
         }
       }
@@ -156,6 +167,8 @@ async function fetchAniListMediaByIdUncached(parsedId: number): Promise<AniListM
     throw new ApiError('Anime not found in AniList', 404);
   }
 
+  if (data.Media.id !== parsedId)
+    throw new ApiError('Unexpected media identity', 409);
   assertAnimeMediaAllowed(data.Media);
   return data.Media;
 }

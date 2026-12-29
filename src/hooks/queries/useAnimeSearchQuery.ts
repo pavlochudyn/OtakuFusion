@@ -1,6 +1,6 @@
 'use client';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { STALE_TIME } from '@/lib/query/stale-time';
 import {
@@ -14,16 +14,18 @@ interface UseAnimeSearchQueryOptions {
 
 export function useAnimeSearchQuery(
   keyword: string,
-  options?: UseAnimeSearchQueryOptions,
+  options?: UseAnimeSearchQueryOptions
 ) {
   const trimmed = keyword.trim();
   const meetsMinLength = trimmed.length >= ANIME_SEARCH_MIN_QUERY_LENGTH;
 
   return useQuery({
     queryKey: queryKeys.animeSearch(trimmed),
-    queryFn: () => getAnimeSearch(trimmed),
+    queryFn: ({ signal }) => getAnimeSearch(trimmed, signal),
     enabled: (options?.enabled ?? true) && meetsMinLength,
     staleTime: STALE_TIME.animeSearch,
-    placeholderData: keepPreviousData,
+    retry: false,
+    refetchOnWindowFocus: false,
+    gcTime: 5 * 60_000,
   });
 }

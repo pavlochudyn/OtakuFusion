@@ -1,24 +1,27 @@
 import nodemailer from 'nodemailer';
-import type SMTPTransport from 'nodemailer/lib/smtp-transport';
+
 import { env } from '@/lib/env';
 
-let transporter: nodemailer.Transporter<SMTPTransport.SentMessageInfo> | null =
-  null;
+let transporter: ReturnType<typeof createMailer> | null = null;
 let transporterVerified = false;
 
+function createMailer() {
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS)
+    throw Error('SMTP not configured');
+  return nodemailer.createTransport({
+    disableFileAccess: true,
+    disableUrlAccess: true,
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465,
+    auth: {
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASS,
+    },
+  });
+}
 function getTransporter() {
-  if (!transporter) {
-    transporter = nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      secure: false,
-      auth: {
-        user: env.SMTP_USER,
-        pass: env.SMTP_PASS,
-      },
-    });
-  }
-  return transporter;
+  return (transporter ??= createMailer());
 }
 
 async function ensureTransporterReady() {
@@ -34,7 +37,7 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function buildVerificationEmailHtml(code: string) {
+export function buildVerificationEmailHtml(code: string) {
   return `
   <div style="
     width: 100%;
@@ -53,7 +56,7 @@ function buildVerificationEmailHtml(code: string) {
     ">
 
       <div style="text-align: center; margin-bottom: 24px;">
-        <img src="https://gachiakuta-anime.com/assets/img/chara/chara_list/chara_list_21.png" alt="OtakuFusion" width="50" style="opacity: 0.9;" />
+        <img src="https://gachiakuta-anime.com/assets/img/chara/chara_list/chara_list_21.png" alt="Way" width="50" style="opacity: 0.9;" />
       </div>
 
       <h2 style="
@@ -73,7 +76,7 @@ function buildVerificationEmailHtml(code: string) {
         color: #c7c7c7;
         margin-bottom: 24px;
       ">
-        Use the verification code below to complete your registration on <strong>OtakuFusion</strong>.
+        Use the verification code below to complete your registration on <strong>Way</strong>.
       </p>
 
       <div style="
@@ -117,7 +120,7 @@ function buildVerificationEmailHtml(code: string) {
         line-height: 1.5;
       ">
         If you didn’t request this email, you can safely ignore it.<br/>
-        This message was sent automatically by OtakuFusion.
+        This message was sent automatically by Way.
       </p>
 
     </div>
@@ -128,9 +131,9 @@ function buildVerificationEmailHtml(code: string) {
 export async function sendVerificationEmail(email: string, code: string) {
   const smtp = await ensureTransporterReady();
   const mail = {
-    from: `"OtakuFusion" <${env.SMTP_USER}>`,
+    from: `"Way" <${env.SMTP_USER}>`,
     to: email,
-    subject: 'Your OtakuFusion verification code',
+    subject: 'Your Way verification code',
     html: buildVerificationEmailHtml(code),
   };
 

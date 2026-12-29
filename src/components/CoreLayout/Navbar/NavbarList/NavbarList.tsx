@@ -1,43 +1,39 @@
 'use client';
-import { NavLink } from '@/components/NavLink/NavLink';
-import Image from 'next/image';
+import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
+import { Alerts } from '@/features/profile/ui/Alerts';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { resolveReturnPath, withNextQuery } from '@/features/auth/lib/safe-next-path';
+import {
+  resolveReturnPath,
+  withNextQuery,
+} from '@/features/auth/lib/safe-next-path';
 import { UserMenu } from '@/components/UserMenu/user-menu';
 
 export const NavbarList = () => {
-  const { isAuth, user } = useAuth();
+  const { t } = useTranslation('common');
+  const { isAuth, user, isLoading } = useAuth();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const loginHref = withNextQuery(
     '/auth/login',
     resolveReturnPath(
       pathname,
-      searchParams.toString() ? `?${searchParams.toString()}` : '',
-    ),
+      searchParams.toString() ? `?${searchParams.toString()}` : ''
+    )
   );
+  if (isLoading) return <div aria-busy="true" style={{ width: 75 }} />;
   return (
-    <div className="flex items-center h-full">
-      <NavLink className="p-0" href="/search">
-        <Image
-          width={24}
-          height={24}
-          src="/icon/search.svg"
-          alt="search-icon"
-        />
-      </NavLink>
+    <div className="flex h-full items-center">
       {isAuth && user ? (
-        <>
-          <NavLink href="/profile/favorites">
-            <Image width={24} height={24} src="/wishlist.png" alt="wishlist" />
-          </NavLink>
+        <div className="way-account">
+          <Alerts />
           <UserMenu user={user} />
-        </>
+        </div>
       ) : (
-        <NavLink href={loginHref}>
-          <Image width={24} height={24} src="/icon/user.svg" alt="user-icon" />
-        </NavLink>
+        <Link className="av-login" href={loginHref}>
+          {t('nav.signIn')}
+        </Link>
       )}
     </div>
   );

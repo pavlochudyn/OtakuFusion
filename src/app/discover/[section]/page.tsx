@@ -1,10 +1,17 @@
-import { Suspense } from 'react';
+import { SpecialPage } from '@/features/discover/SpecialPage';
 import { notFound } from 'next/navigation';
-import { isDiscoverSection } from '@/shared/data/discover-nav';
+import {
+  DISCOVER_NAV_SECTIONS,
+  isDiscoverSection,
+} from '@/shared/data/discover-nav';
 import '@/components/genre-hub/genre-browse-layout.scss';
 import { DiscoverBrowseContent } from './_components/DiscoverBrowseContent';
-import { DiscoverBrowseSkeleton } from './_components/DiscoverBrowseSkeleton';
 
+export const revalidate = 300;
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return DISCOVER_NAV_SECTIONS.map(({ id }) => ({ section: id }));
+}
 export default async function DiscoverSectionPage({
   params,
 }: {
@@ -12,6 +19,8 @@ export default async function DiscoverSectionPage({
 }) {
   const { section } = await params;
 
+  if (section === 'new' || section === 'top')
+    return <SpecialPage section={section} />;
   if (!isDiscoverSection(section)) {
     notFound();
   }
@@ -19,9 +28,7 @@ export default async function DiscoverSectionPage({
   return (
     <div className="mt-[80px] min-h-[50vh] px-4 pb-16 md:px-6 lg:px-10">
       <div className="genre-browse-page">
-        <Suspense key={section} fallback={<DiscoverBrowseSkeleton />}>
-          <DiscoverBrowseContent sectionId={section} />
-        </Suspense>
+        <DiscoverBrowseContent sectionId={section} />
       </div>
     </div>
   );

@@ -10,6 +10,37 @@ export interface DiscoverSectionConfig {
 
 export const DISCOVER_NAV_SECTIONS: DiscoverSectionConfig[] = [
   {
+    id: 'movies',
+    label: 'Movies',
+    href: '/discover/movies',
+    description: 'Films',
+    sort: ['POPULARITY_DESC'],
+    format: 'MOVIE',
+  },
+  {
+    id: 'tv',
+    label: 'TV Series',
+    href: '/discover/tv',
+    description: 'Series',
+    sort: ['POPULARITY_DESC'],
+    format: 'TV',
+  },
+  {
+    id: 'upcoming',
+    label: 'Upcoming',
+    href: '/discover/upcoming',
+    description: 'Announced anime',
+    sort: ['POPULARITY_DESC'],
+    status: 'NOT_YET_RELEASED',
+  },
+  {
+    id: 'top',
+    label: 'Top Rated',
+    href: '/discover/top',
+    description: 'Highest scores',
+    sort: ['SCORE_DESC'],
+  },
+  {
     id: 'new',
     label: 'New',
     href: '/discover/new',
@@ -33,7 +64,9 @@ export const DISCOVER_NAV_SECTIONS: DiscoverSectionConfig[] = [
   },
 ];
 
-export function getDiscoverSection(id: string): DiscoverSectionConfig | undefined {
+export function getDiscoverSection(
+  id: string
+): DiscoverSectionConfig | undefined {
   return DISCOVER_NAV_SECTIONS.find((s) => s.id === id);
 }
 

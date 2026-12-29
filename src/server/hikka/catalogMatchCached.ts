@@ -63,11 +63,47 @@ async function resolveHikkaCatalogUncached(
   const team = await resolveHikkaTeamForTitles(watch, terms);
   if (!team) return null;
 
-  const displayTitle = input.title.trim() || input.romaji_title?.trim() || 'Anime';
+  const displayTitle =
+    input.title.trim() || input.romaji_title?.trim() || 'Anime';
   const linkedEpisodes = mapHikkaTeamEpisodes(watch, team.pick, displayTitle);
-  const seasonEpisodes = placeholderEpisodes(hints.episodeCount ?? 0, displayTitle);
+  if (team.ukrainianPlayable) {
+    const byNumber = new Map(linkedEpisodes.map((ep) => [ep.episode_no, ep]));
+    for (const ep of linkedEpisodes)
+      if (ep.ep_token)
+        ep.dubOptions = [
+          {
+            team: team.pick.team,
+            source: team.pick.source,
+            token: ep.ep_token,
+          },
+        ];
+    for (const option of team.pick.availableTeams) {
+      if (option.team === team.pick.team && option.source === team.pick.source)
+        continue;
+      for (const variant of mapHikkaTeamEpisodes(
+        watch,
+        { ...team.pick, ...option },
+        displayTitle
+      )) {
+        if (variant.ep_token)
+          byNumber
+            .get(variant.episode_no)
+            ?.dubOptions?.push({
+              team: option.team,
+              source: option.source,
+              token: variant.ep_token,
+            });
+      }
+    }
+  }
+  const seasonEpisodes = placeholderEpisodes(
+    hints.episodeCount ?? 0,
+    displayTitle
+  );
   const episodes =
-    team.ukrainianPlayable || !seasonEpisodes.length ? linkedEpisodes : seasonEpisodes;
+    team.ukrainianPlayable || !seasonEpisodes.length
+      ? linkedEpisodes
+      : seasonEpisodes;
   if (!episodes.length) return null;
 
   return {
@@ -87,7 +123,7 @@ function catalogCacheKey(input: CatalogLookupBody): string {
     synonyms: input.synonyms,
   });
   const mal = input.mal_id != null ? String(input.mal_id) : '';
-  return `hikka-catalog-v5:${input.anilistId.trim()}:${mal}:${terms[0] ?? input.title}`;
+  return `hikka-catalog-v7:${input.anilistId.trim()}:${mal}:${terms[0] ?? input.title}`;
 }
 
 export async function resolveHikkaCatalogCached(

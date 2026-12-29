@@ -1,45 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server';
-import User from '@/models/User';
-import { connectDB } from '@/lib/db';
+import { username } from '@/features/auth/way-schema';
 import { getUserFromRequest } from '@/lib/auth';
-import {
-  type SessionUserDoc,
-  userToClientPayload,
-} from '@/lib/auth-session-response';
-import { UpdateUserBodySchema } from '@/shared/schemas/api';
-import {
-  handleRouteError,
-  parseWithSchema,
-  readJsonBody,
-  unauthorizedResponse,
-} from '@/lib/http';
-
-export async function PATCH(req: NextRequest) {
-  try {
-    await connectDB();
-
-    const currentUser = await getUserFromRequest();
-    if (!currentUser) {
-      return unauthorizedResponse();
-    }
-
-    const json = await readJsonBody(req);
-    if (!json.ok) return json.response;
-
-    const parsed = parseWithSchema(UpdateUserBodySchema, json.data);
-    if (!parsed.ok) return parsed.response;
-
-    const { username } = parsed.data;
-    const updatedUser = await User.findByIdAndUpdate(
-      currentUser._id,
-      { username },
-      { new: true }
-    ).lean();
-    return NextResponse.json(
-      { user: userToClientPayload(updatedUser as unknown as SessionUserDoc) },
-      { status: 200 },
+import { prisma } from '@/lib/prisma';
+import { z } from 'zod';
+import { Prisma } from '@prisma/client';
+export async function PATCH(req: Request) {
+  const user = await getUserFromRequest();
+  if (!user) return new Response(null, { status: 401 });
+  const parsed = z
+    .strictObject({
+      username: username.optional(),
+      bio: z.string().trim().max(500).nullable().optional(),
+    })
+    .refine((v) => Object.keys(v).length > 0)
+    .safeParse(await req.json().catch(() => null));
+  if (!parsed.success)
+    return Response.json(
+      { message: parsed.error.issues[0].message },
+      { status: 400 }
     );
-  } catch (error) {
-    return handleRouteError(error, 'Update username error:');
+  try {
+    await prisma.user.update({ where: { id: user.id }, data: parsed.data });
+    return Response.json({ user: { ...user, ...parsed.data } });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')
+      return Response.json({ message: 'Username already taken.' }, { status: 409 });
+    throw e;
   }
 }

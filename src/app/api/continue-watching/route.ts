@@ -7,7 +7,7 @@ import {
   unauthorizedResponse,
 } from '@/lib/http';
 import { getUserFromRequest } from '@/lib/auth';
-import User from '@/models/User';
+import { prisma } from '@/lib/prisma';
 import {
   MAX_CONTINUE_WATCHING_ENTRIES,
   continueWatchingEntryKey,
@@ -18,14 +18,14 @@ import { ContinueWatchingPutSchema } from '@/shared/schemas/api';
 
 function sameTitle(
   a: ContinueWatchingEntry,
-  b: ContinueWatchingEntry,
+  b: ContinueWatchingEntry
 ): boolean {
   return a.id === b.id || a.data_id === b.data_id;
 }
 
 function upsertEntry(
   list: ContinueWatchingEntry[],
-  entry: ContinueWatchingEntry,
+  entry: ContinueWatchingEntry
 ): ContinueWatchingEntry[] {
   const without = list.filter((item) => !sameTitle(item, entry));
   return [entry, ...without].slice(0, MAX_CONTINUE_WATCHING_ENTRIES);
@@ -36,7 +36,11 @@ export async function GET() {
     const sessionUser = await getUserFromRequest();
     if (!sessionUser) return unauthorizedResponse();
 
-    const doc = await User.findById(sessionUser._id).select('continueWatching').lean();
+    const doc: { continueWatching: unknown } | null =
+      await prisma.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { continueWatching: true },
+      });
     if (!doc) return unauthorizedResponse();
 
     const entries = parseContinueWatchingEntries(doc.continueWatching);
@@ -57,7 +61,11 @@ export async function PUT(req: Request) {
     const parsed = parseWithSchema(ContinueWatchingPutSchema, json.data);
     if (!parsed.ok) return parsed.response;
 
-    const doc = await User.findById(sessionUser._id);
+    const doc: { continueWatching: unknown } | null =
+      await prisma.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { continueWatching: true },
+      });
     if (!doc) return unauthorizedResponse();
 
     const current = parseContinueWatchingEntries(doc.continueWatching);
@@ -67,7 +75,10 @@ export async function PUT(req: Request) {
     } else {
       const entry = parsed.data.entry;
       if (isBlockedAnimeInfo({ genres: entry.genres })) {
-        return NextResponse.json({ message: 'Title is not available.' }, { status: 400 });
+        return NextResponse.json(
+          { message: 'Title is not available.' },
+          { status: 400 }
+        );
       }
       const withStamp: ContinueWatchingEntry = {
         ...entry,
@@ -76,7 +87,12 @@ export async function PUT(req: Request) {
       doc.continueWatching = upsertEntry(current, withStamp);
     }
 
-    await doc.save();
+    await prisma.user.update({
+      where: { id: sessionUser.id },
+      data: {
+        continueWatching: JSON.parse(JSON.stringify(doc.continueWatching)),
+      },
+    });
     return NextResponse.json({
       ok: true,
       entries: parseContinueWatchingEntries(doc.continueWatching),
@@ -93,17 +109,30 @@ export async function DELETE(req: Request) {
 
     const animeId = new URL(req.url).searchParams.get('animeId')?.trim() ?? '';
     if (!animeId) {
-      return NextResponse.json({ message: 'Anime id is required.' }, { status: 400 });
+      return NextResponse.json(
+        { message: 'Anime id is required.' },
+        { status: 400 }
+      );
     }
 
-    const doc = await User.findById(sessionUser._id);
+    const doc: { continueWatching: unknown } | null =
+      await prisma.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { continueWatching: true },
+      });
     if (!doc) return unauthorizedResponse();
 
     const current = parseContinueWatchingEntries(doc.continueWatching);
     doc.continueWatching = current.filter(
-      (entry) => continueWatchingEntryKey(entry) !== animeId && entry.id !== animeId,
+      (entry) =>
+        continueWatchingEntryKey(entry) !== animeId && entry.id !== animeId
     );
-    await doc.save();
+    await prisma.user.update({
+      where: { id: sessionUser.id },
+      data: {
+        continueWatching: JSON.parse(JSON.stringify(doc.continueWatching)),
+      },
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

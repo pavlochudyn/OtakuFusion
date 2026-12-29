@@ -9,7 +9,7 @@ import { tryDowngradeHlsQualityLevel } from '../../playback-preferences/hlsQuali
 
 import type { ArtplayerHlsRuntimeContext } from './types';
 
-const RATE_LIMIT_RECOVERY_DELAYS_MS = [2500, 6000] as const;
+const RATE_LIMIT_RECOVERY_DELAYS_MS = [2500] as const;
 
 export interface HlsRecoveryState {
   hlsRecoverNetworkTried: boolean;
@@ -25,7 +25,8 @@ function logHlsErrorInDev(data: {
   details?: unknown;
   reason?: unknown;
 }) {
-  if (typeof process === 'undefined' || process.env.NODE_ENV !== 'development') return;
+  if (typeof process === 'undefined' || process.env.NODE_ENV !== 'development')
+    return;
 
   const http = data.response?.code;
   const payload: Record<string, unknown> = {
@@ -66,11 +67,11 @@ function isLevelLoadHttpFailure(data: {
 function tryDowngradeOnLevelHttpFailure(
   hls: InstanceType<typeof Hls>,
   data: { type?: string; details?: string; response?: { code?: number } },
-  recoveryState: HlsRecoveryState,
+  recoveryState: HlsRecoveryState
 ): boolean {
   if (isRetryableHttpFailure(data)) return false;
   if (!isLevelLoadHttpFailure(data)) return false;
-  if (recoveryState.hlsQualityDowngrades >= 4) return false;
+  if (recoveryState.hlsQualityDowngrades >= 1) return false;
   if (!tryDowngradeHlsQualityLevel(hls)) return false;
   recoveryState.hlsQualityDowngrades += 1;
   return true;
@@ -80,8 +81,12 @@ function tryRecoverRateLimit(
   hls: InstanceType<typeof Hls>,
   recoveryState: HlsRecoveryState,
   effectActive: () => boolean,
+  retry: () => void,
+  onFailure: () => void
 ): boolean {
-  if (recoveryState.hlsRateLimitRecoveries >= RATE_LIMIT_RECOVERY_DELAYS_MS.length) {
+  if (
+    recoveryState.hlsRateLimitRecoveries >= RATE_LIMIT_RECOVERY_DELAYS_MS.length
+  ) {
     return false;
   }
   const delayMs =
@@ -95,9 +100,9 @@ function tryRecoverRateLimit(
   globalThis.setTimeout(() => {
     if (!effectActive()) return;
     try {
-      hls.startLoad();
+      retry();
     } catch {
-      /* noop */
+      onFailure();
     }
   }, delayMs);
   return true;
@@ -106,7 +111,7 @@ function tryRecoverRateLimit(
 function tryRecoverHlsError(
   hls: InstanceType<typeof Hls>,
   data: { type?: string; fatal?: boolean; details?: string },
-  recoveryState: HlsRecoveryState,
+  recoveryState: HlsRecoveryState
 ): boolean {
   if (!data.fatal) return false;
 
@@ -117,14 +122,17 @@ function tryRecoverHlsError(
 
   if (
     isLevelLoadFailure &&
-    recoveryState.hlsQualityDowngrades < 4 &&
+    recoveryState.hlsQualityDowngrades < 1 &&
     tryDowngradeHlsQualityLevel(hls)
   ) {
     recoveryState.hlsQualityDowngrades += 1;
     return true;
   }
 
-  if (data.type === Hls.ErrorTypes.NETWORK_ERROR && !recoveryState.hlsRecoverNetworkTried) {
+  if (
+    data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+    !recoveryState.hlsRecoverNetworkTried
+  ) {
     recoveryState.hlsRecoverNetworkTried = true;
     try {
       hls.startLoad();
@@ -134,7 +142,10 @@ function tryRecoverHlsError(
     }
   }
 
-  if (data.type === Hls.ErrorTypes.MEDIA_ERROR && recoveryState.hlsMediaRecoveryStep < 2) {
+  if (
+    data.type === Hls.ErrorTypes.MEDIA_ERROR &&
+    recoveryState.hlsMediaRecoveryStep < 2
+  ) {
     recoveryState.hlsMediaRecoveryStep += 1;
     try {
       if (recoveryState.hlsMediaRecoveryStep === 1) {
@@ -155,46 +166,75 @@ function tryRecoverHlsError(
 export function bindM3u8HlsInstanceHandler(
   ctx: ArtplayerHlsRuntimeContext,
   reportError: (art: Artplayer) => void,
-  recoveryState: HlsRecoveryState,
+  recoveryState: HlsRecoveryState
 ) {
   return (hls: InstanceType<typeof Hls>, art: Artplayer) => {
     hls.on(
       Hls.Events.ERROR,
-      (_evt: unknown, data: { fatal?: boolean; type?: string; response?: { code?: number }; details?: string }) => {
+      (
+        _evt: unknown,
+        data: {
+          url?: string;
+          fatal?: boolean;
+          type?: string;
+          response?: { code?: number };
+          details?: string;
+        }
+      ) => {
         if (!ctx.effectActive()) return;
 
         logHlsErrorInDev(data as Parameters<typeof logHlsErrorInDev>[0]);
 
+        const manifest =
+          data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+          (data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
+            data.details === Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT);
+        // startLoad cannot fetch an initial manifest that never arrived.
+        const url = data.url;
+        if (manifest && !data.fatal) return;
+        if (manifest && (!url || isHardHttpFailure(data))) {
+          reportError(art);
+          return;
+        }
+        const retry = () => {
+          if (manifest && url) hls.loadSource(url);
+          else hls.startLoad();
+        };
         if (isRetryableHttpFailure(data)) {
           if (!data.fatal) return;
-          if (tryRecoverRateLimit(hls, recoveryState, ctx.effectActive)) return;
+          if (
+            tryRecoverRateLimit(
+              hls,
+              recoveryState,
+              () => ctx.effectActive() && art.hls === hls,
+              retry,
+              () => reportError(art)
+            )
+          )
+            return;
+          reportError(art);
+          return;
+        }
+
+        if (manifest) {
+          if (!recoveryState.hlsRecoverNetworkTried) {
+            recoveryState.hlsRecoverNetworkTried = true;
+            try {
+              retry();
+              return;
+            } catch {
+              /* report below */
+            }
+          }
           reportError(art);
           return;
         }
 
         if (tryDowngradeOnLevelHttpFailure(hls, data, recoveryState)) return;
-
-        const isManifestLoadFailure =
-          data?.type === Hls.ErrorTypes.NETWORK_ERROR &&
-          data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR;
-        const manifestHttp =
-          typeof data.response?.code === 'number' ? data.response.code : null;
         if (
-          isManifestLoadFailure &&
-          manifestHttp != null &&
-          manifestHttp >= 500 &&
-          !recoveryState.hlsRecoverNetworkTried
+          data?.type === Hls.ErrorTypes.NETWORK_ERROR &&
+          isHardHttpFailure(data)
         ) {
-          recoveryState.hlsRecoverNetworkTried = true;
-          try {
-            hls.startLoad(-1);
-            return;
-          } catch {
-            /* fall through */
-          }
-        }
-
-        if (data?.type === Hls.ErrorTypes.NETWORK_ERROR && isHardHttpFailure(data)) {
           reportError(art);
           return;
         }
@@ -204,7 +244,7 @@ export function bindM3u8HlsInstanceHandler(
         if (data?.fatal) {
           reportError(art);
         }
-      },
+      }
     );
   };
 }

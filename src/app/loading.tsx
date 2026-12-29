@@ -1,5 +1,10 @@
-import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';
-
 export default function Loading() {
-  return <InitialLoader />
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
+      style={{ minHeight: '100dvh' }}
+    />
+  );
 }

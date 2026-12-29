@@ -1,5 +1,6 @@
 'use client';
 
+import { currentOwner } from '@/features/watch/lib/progress-owner';
 import { useRef, useCallback, useEffect } from 'react';
 
 import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
@@ -54,18 +55,21 @@ export function useArtplayerContinueWatching({
   }, []);
 
   const scheduleContinueWatchingUpdate = useCallback(
-    (progress?: ContinueWatchingProgress, playback?: ContinueWatchingPlaybackContext) => {
+    (
+      progress?: ContinueWatchingProgress,
+      playback?: ContinueWatchingPlaybackContext
+    ) => {
+      const owner = currentOwner(),
+        info = animeInfoRef.current,
+        id = episodeIdRef.current,
+        num = episodeNumRef.current,
+        audio = playback ?? playbackContext();
       queueMicrotask(() => {
-        updateContinueWatching(
-          animeInfoRef.current,
-          episodeIdRef.current,
-          episodeNumRef.current,
-          progress,
-          playback ?? playbackContext(),
-        );
+        if (owner !== currentOwner()) return;
+        updateContinueWatching(info, id, num, progress, audio);
       });
     },
-    [playbackContext],
+    [playbackContext]
   );
 
   return { scheduleContinueWatchingUpdate };

@@ -1,4 +1,7 @@
+@use '../../../../style/motion' as motion;
 .watch-play-shell {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100svh;
   height: 100dvh;
@@ -9,9 +12,106 @@
   &__stage {
     position: relative;
     width: 100%;
-    height: 100%;
+    flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
     background: #000;
+  }
+}
+
+.way-launch-art,
+.way-player-loading {
+  position: absolute;
+  inset: 0;
+  background: center/cover no-repeat;
+}
+.av-launch:before {
+  z-index: 1;
+  pointer-events: none;
+}
+.av-launch span {
+  z-index: 2;
+}
+.way-launch-art {
+  object-fit: cover;
+  opacity: 0;
+}
+.way-launch-art[data-ready] {
+  opacity: 1;
+}
+.way-player-loading {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--of-text-muted);
+  z-index: 12;
+  pointer-events: none;
+  align-content: center;
+  gap: 12px;
+  background: #03081555;
+  animation: way-delay-loader 140ms step-end;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .way-launch-art {
+    transition: opacity 0.32s ease-out;
+  }
+}
+
+@keyframes way-delay-loader {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+.watch-play-shell__stage {
+  isolation: isolate;
+  .art-video-player:not(:fullscreen) .art-loading {
+    display: none !important;
+  }
+  &:has(.watch-player-content__error)
+    :is(.way-player-loading, .way-last-frame) {
+    display: none;
+  }
+}
+.way-last-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0;
+}
+@include motion.enabled {
+  .way-last-frame[data-captured] {
+    transition:
+      opacity 280ms ease,
+      filter 280ms ease,
+      transform 320ms ease;
+  }
+  [data-loading='true'] .way-last-frame[data-captured] {
+    opacity: 1;
+    filter: brightness(0.58) blur(4px);
+    transform: scale(1.015);
+    transition:
+      filter 210ms ease,
+      transform 250ms ease;
+  }
+  .watch-play-shell__stage[data-loading='false'] .art-video {
+    animation: way-video-arrive 0.32s ease-out;
+  }
+}
+@keyframes way-video-arrive {
+  from {
+    filter: brightness(0.68);
+    scale: 1.012;
+  }
+  to {
+    filter: brightness(1);
+    scale: 1;
   }
 }

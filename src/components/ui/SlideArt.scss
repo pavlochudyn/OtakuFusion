@@ -1,0 +1,14 @@
+@use '../../style/motion' as motion;
+.way-art {
+  object-fit: cover;
+  opacity: 1;
+  transition: opacity 1ms;
+}
+.way-art[data-ready='false'] {
+  opacity: 0;
+}
+@include motion.enabled {
+  .way-art {
+    transition: opacity 0.52s cubic-bezier(0.3, 0, 0.22, 1);
+  }
+}

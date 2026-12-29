@@ -1,3 +1,4 @@
+import { savedEpisode } from '@/features/watch/lib/continue-watching-sync';
 import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
 import { normalizeWatchStreamProvider } from '@/features/watch/lib/watch-provider';
@@ -16,7 +17,7 @@ export interface ContinueWatchingPlaybackPrefs {
 /** Sync read — apply saved provider/lang before first stream resolve (Continue watching). */
 export function readContinueWatchingPlaybackPrefs(
   animeId: string,
-  episodeKey: string | null | undefined,
+  episodeKey: string | null | undefined
 ): ContinueWatchingPlaybackPrefs | null {
   if (typeof window === 'undefined') return null;
 
@@ -24,7 +25,9 @@ export function readContinueWatchingPlaybackPrefs(
   const ep = episodeKey?.trim();
   if (!id || !ep) return null;
 
-  const entry = findContinueWatchingEntry(readContinueWatchingList(), id);
+  const entry =
+    savedEpisode(id, ep) ??
+    findContinueWatchingEntry(readContinueWatchingList(), id);
   if (!entry) return null;
 
   const savedEp = continueWatchingEpisodeParam(entry);
@@ -33,12 +36,18 @@ export function readContinueWatchingPlaybackPrefs(
   const prefs: ContinueWatchingPlaybackPrefs = {};
 
   if (entry.watchStreamProvider) {
-    prefs.watchStreamProvider = normalizeWatchStreamProvider(entry.watchStreamProvider);
+    prefs.watchStreamProvider = normalizeWatchStreamProvider(
+      entry.watchStreamProvider
+    );
   }
   if (entry.streamLang === 'sub' || entry.streamLang === 'dub') {
     prefs.streamLang = entry.streamLang;
   }
-  if (entry.playbackAudio === 'uk' || entry.playbackAudio === 'ja' || entry.playbackAudio === 'en') {
+  if (
+    entry.playbackAudio === 'uk' ||
+    entry.playbackAudio === 'ja' ||
+    entry.playbackAudio === 'en'
+  ) {
     prefs.playbackAudio = entry.playbackAudio;
   }
   if (entry.positionSeconds != null && Number.isFinite(entry.positionSeconds)) {

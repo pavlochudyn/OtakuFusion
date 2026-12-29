@@ -9,7 +9,7 @@
   height: var(--of-header-height);
   color: var(--of-header-fg);
   background: var(--of-header-bg);
-  border-bottom: 1px solid var(--of-header-border);
+  border-bottom: none;
   backdrop-filter: blur(18px) saturate(1.15);
   -webkit-backdrop-filter: blur(18px) saturate(1.15);
   transition:
@@ -19,10 +19,10 @@
 }
 
 .header--over-hero {
-  background: var(--of-header-bg-hero);
+  background: transparent;
   border-bottom-color: transparent;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .header--scrolled {

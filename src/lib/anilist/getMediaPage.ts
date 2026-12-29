@@ -1,11 +1,14 @@
+import { catalogPage } from '@/lib/api/web-catalog';
 import { filterAniListMediaArray } from '@/lib/anime-content-policy';
 
 import { anilistRequest } from './client';
 import type { AniListPageParams, AniListPageResponse } from './types';
 
 export async function getAniListMediaPage(
-  params: AniListPageParams,
+  params: AniListPageParams
 ): Promise<AniListPageResponse> {
+  const primary = await catalogPage(params);
+  if (primary) return primary;
   const query = `
     query (
       $page: Int
@@ -76,18 +79,27 @@ export async function getAniListMediaPage(
   });
 
   const page = data.Page;
+  // Direct AniList fallback lacks AniVey enrichment (e.g. dubbing teams).
+  const fallback =
+    Boolean(process.env.ANIVEY_API_URL) && process.env.ANIVEY_CATALOG !== 'off';
   return {
     ...page,
+    ...(fallback ? { degraded: true } : {}),
     media: filterAniListMediaArray(page.media),
   };
 }
 
 /** Lightweight query for search page (no description/banner). */
-export async function getAniListSearchPage(params: {
-  search: string;
-  page?: number;
-  perPage?: number;
-}): Promise<AniListPageResponse> {
+export async function getAniListSearchPage(
+  params: {
+    search: string;
+    page?: number;
+    perPage?: number;
+  },
+  signal?: AbortSignal
+): Promise<AniListPageResponse> {
+  const primary = await catalogPage(params, signal);
+  if (primary) return primary;
   const query = `
     query ($page: Int, $perPage: Int, $search: String) {
       Page(page: $page, perPage: $perPage) {
@@ -130,11 +142,15 @@ export async function getAniListSearchPage(params: {
     }
   `;
 
-  const data = await anilistRequest<{ Page: AniListPageResponse }>(query, {
-    page: params.page ?? 1,
-    perPage: params.perPage ?? 24,
-    search: params.search,
-  });
+  const data = await anilistRequest<{ Page: AniListPageResponse }>(
+    query,
+    {
+      page: params.page ?? 1,
+      perPage: params.perPage ?? 24,
+      search: params.search,
+    },
+    signal
+  );
 
   const page = data.Page;
   return {

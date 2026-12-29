@@ -9,6 +9,8 @@ export interface AuthUser {
   email: string;
   avatar: string;
   role: string;
+  bio?: string | null;
+  anilistId?:string | null;
   isVerified: boolean;
 }
 

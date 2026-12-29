@@ -3,8 +3,7 @@ import {
   episodeMatchesSelection,
   getEpisodeNumberFromId,
 } from '@/shared/utils/episodeUtils';
-import { watchPlayPath } from '@/shared/utils/watch-routes';
-import { useRouter } from 'next/navigation';
+
 import { useEffect, useRef } from 'react';
 
 export function useWatchEpisodeSelection(
@@ -12,9 +11,8 @@ export function useWatchEpisodeSelection(
   episodeId: string | null,
   animeId: string,
   urlEp: string | undefined,
-  setEpisodeId: (item: string) => void,
+  setEpisodeId: (item: string) => void
 ) {
-  const router = useRouter();
   const pendingUrlEpRef = useRef<string | null>(null);
   const lastAnimeIdRef = useRef(animeId);
 
@@ -28,7 +26,9 @@ export function useWatchEpisodeSelection(
   useEffect(() => {
     if (!episodes || episodes.length === 0) return;
 
-    const isValidEpisode = episodes.some((ep) => episodeMatchesSelection(ep, episodeId));
+    const isValidEpisode = episodes.some((ep) =>
+      episodeMatchesSelection(ep, episodeId)
+    );
 
     if (!episodeId || !isValidEpisode) {
       const preserveNum = episodeId ? Number(episodeId) : NaN;
@@ -59,7 +59,16 @@ export function useWatchEpisodeSelection(
 
     if (pendingUrlEpRef.current === episodeId) return;
 
+    const firstSelection = pendingUrlEpRef.current === null;
     pendingUrlEpRef.current = episodeId;
-    router.replace(watchPlayPath(animeId, episodeId), { scroll: false });
-  }, [episodeId, animeId, router, episodes, setEpisodeId, urlEp]);
+    if (
+      firstSelection &&
+      !urlEpTrim &&
+      !window.location.pathname.endsWith('/play')
+    )
+      return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('ep', episodeId);
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }, [episodeId, animeId, episodes, setEpisodeId, urlEp]);
 }

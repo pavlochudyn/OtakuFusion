@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
-import { connectDB } from '@/lib/db';
-import User from '@/models/User';
+import bcrypt from 'bcrypt';
+import { password } from '@/features/auth/way-schema';
+
+import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';
 import { ChangePasswordBodySchema } from '@/shared/schemas/api';
 import {
@@ -14,8 +15,6 @@ import {
 
 export async function PATCH(req: NextRequest) {
   try {
-    await connectDB();
-
     const currentUser = await getUserFromRequest();
     if (!currentUser) {
       return unauthorizedResponse();
@@ -28,18 +27,24 @@ export async function PATCH(req: NextRequest) {
     if (!parsed.ok) return parsed.response;
 
     const { oldPassword, newPassword } = parsed.data;
-    const user = await User.findById(currentUser._id);
-    if (!user) {
-      return jsonMessage('User not found.', 404);
+    const user = await prisma.user.findUnique({
+      where: { id: currentUser.id },
+    });
+    if (!user?.passwordHash || !password.safeParse(newPassword).success) {
+      return jsonMessage('Invalid password or external account.', 400);
     }
 
-    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (Buffer.byteLength(oldPassword) > 72)
+      return jsonMessage('Invalid old password.', 400);
+    const isMatch = await bcrypt.compare(oldPassword, user.passwordHash);
     if (!isMatch) {
       return jsonMessage('Old password is incorrect.', 400);
     }
-    const hashed = await bcrypt.hash(newPassword, 10);
-    user.password = hashed;
-    await user.save();
+    const hashed = await bcrypt.hash(newPassword, 12);
+    await prisma.user.update({
+      where: { id: user.id, passwordHash: user.passwordHash },
+      data: { passwordHash: hashed, sessionVersion: { increment: 1 } },
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

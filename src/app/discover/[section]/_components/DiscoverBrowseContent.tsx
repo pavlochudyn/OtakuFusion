@@ -1,4 +1,5 @@
 import { DiscoverBrowseLoadMore } from '@/components/discover/DiscoverBrowseLoadMore';
+import { isRefresh } from '@/server/public-media';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 import { DiscoverBrowseI18n } from '@/features/discover/ui/DiscoverBrowseI18n';
 import { getDiscoverBrowsePage } from '@/lib/api/discover';
@@ -18,7 +19,8 @@ export async function DiscoverBrowseContent({
   let result;
   try {
     result = await getDiscoverBrowsePage({ sectionId, page: 1 });
-  } catch {
+  } catch (error) {
+    if (isRefresh()) throw error;
     return <ErrorState />;
   }
 

@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useTranslation } from 'react-i18next';
 
-import { SwiperSectionSkeleton } from '@/components/ui/Skeleton/SwiperSectionSkeleton';
 import type { SwiperCardProps } from '@/shared/types/SwiperCardProps';
 import {
   GENRE_HUB_SECTIONS,
@@ -18,7 +17,7 @@ const SwiperCard = dynamic(
   () => import('@/components/SwiperCard/SwiperCard').then((m) => m.SwiperCard),
   {
     ssr: false,
-    loading: () => <SwiperSectionSkeleton />,
+    loading: () => <div aria-busy="true" style={{minHeight:180}}/>,
   },
 );
 
@@ -60,7 +59,7 @@ function LazySwiperRow({
       {isMounted ? (
         <SwiperCard title={title} viewAllHref={viewAllHref} {...swiperProps} />
       ) : (
-        <SwiperSectionSkeleton title={title} showViewAll={Boolean(viewAllHref)} />
+        <div aria-busy="true" style={{minHeight:180}}/>
       )}
     </div>
   );

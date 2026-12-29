@@ -64,3 +64,14 @@ describe('getAnimeSearch', () => {
     expect(results[0]?.poster).toContain('naruto.jpg');
   });
 });
+
+it('ranks Ukrainian browser searches through the shared catalog reader', async () => {
+  vi.stubGlobal('window', {});
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  try {
+    getAniListSearchPageMock.mockResolvedValue({ media: [narutoMedia] });
+    expect((await getAnimeSearch('Наруто'))[0]?.id).toBe('20');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

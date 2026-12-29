@@ -39,7 +39,7 @@ export function WatchTheaterChrome({
   onOpenEpisodes,
 }: WatchTheaterChromeProps) {
   const { t } = useTranslation('common');
-  const seriesTitle = animeInfo?.title?.trim() || 'OtakuFusion';
+  const seriesTitle = animeInfo?.title?.trim() || 'Way';
 
   return (
     <div className="watch-theater-chrome" aria-label={t('watch.playbackNav')}>

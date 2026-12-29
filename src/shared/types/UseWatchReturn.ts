@@ -10,6 +10,19 @@ import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import type { WatchStreamProvider } from '@/lib/watch-provider';
 
 export interface UseWatchReturn {
+  retryStream: () => void;
+  retryDub: () => boolean;
+  selectedDubToken: string | null;
+  prepareNextEpisode: () => void;
+  selectEmbeddedAudio: (audio: 'en' | 'ja') => void;
+  audioState: (
+    audio: WatchPlaybackAudio,
+    team?: string
+  ) => 'pending' | 'ready' | 'failed' | undefined;
+  prepareMenu: (keys: string[]) => void;
+  stopMenu: () => void;
+  prepareAudio: (audio: WatchPlaybackAudio, team?: string) => void;
+  selectDub: (token: string) => void;
   error: string | null;
   buffering: boolean;
   /** Caption under loader during auto-retry resolve (English). */

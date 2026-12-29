@@ -1,5 +1,6 @@
 import { ProfileEditForm } from '@/features/profile';
-
-export default function ProfileManagePage() {
+import { requireProfile } from '@/lib/private-profile';
+export default async function ProfileManagePage() {
+  await requireProfile();
   return <ProfileEditForm />;
 }

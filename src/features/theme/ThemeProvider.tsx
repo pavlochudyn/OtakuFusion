@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
 
@@ -25,6 +26,10 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function subscribe(listener: () => void) {
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
 function readStoredTheme(): AppTheme {
   try {
     return parseAppTheme(localStorage.getItem(THEME_STORAGE_KEY));
@@ -34,27 +39,24 @@ function readStoredTheme(): AppTheme {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<AppTheme>(DEFAULT_THEME);
-
+  const stored = useSyncExternalStore(
+    subscribe,
+    readStoredTheme,
+    () => DEFAULT_THEME
+  );
+  const [override, setThemeState] = useState<AppTheme | null>(null);
+  const theme = override ?? stored;
   useEffect(() => {
-    const stored = readStoredTheme();
-    setThemeState(stored);
-    applyAppTheme(stored);
-    try {
-      if (localStorage.getItem(THEME_STORAGE_KEY) !== stored) {
-        localStorage.setItem(THEME_STORAGE_KEY, stored);
-      }
-    } catch {
-      /* ignore quota / private mode */
-    }
-  }, []);
-
+    applyAppTheme(theme);
+  }, [theme]);
   const setTheme = useCallback((next: AppTheme) => {
     const resolved = parseAppTheme(next);
     setThemeState(resolved);
     applyAppTheme(resolved);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, resolved);
+      window.dispatchEvent(new Event('storage'));
+      setThemeState(null);
     } catch {
       /* ignore quota / private mode */
     }
@@ -62,7 +64,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {

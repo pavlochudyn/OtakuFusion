@@ -1,3 +1,4 @@
+import { scopeKey } from '@/features/watch/lib/progress-owner';
 import { mediaHasBlockedGenre } from '@/lib/anime-content-policy';
 import type { ContinueWatchingEntry } from '@/shared/types/ContinueWatchingEntry';
 
@@ -14,7 +15,7 @@ export function continueWatchingEntryKey(entry: ContinueWatchingEntry): string {
 }
 
 export function normalizeContinueWatchingEntry(
-  item: unknown,
+  item: unknown
 ): ContinueWatchingEntry | null {
   if (!isRecord(item)) return null;
 
@@ -43,31 +44,41 @@ export function normalizeContinueWatchingEntry(
 
   const rawUpdated = item.updatedAt;
   const updatedAt =
-    typeof rawUpdated === 'number' && Number.isFinite(rawUpdated) ? rawUpdated : 0;
+    typeof rawUpdated === 'number' && Number.isFinite(rawUpdated)
+      ? rawUpdated
+      : 0;
 
   const positionSeconds =
-    typeof item.positionSeconds === 'number' && Number.isFinite(item.positionSeconds)
+    typeof item.positionSeconds === 'number' &&
+    Number.isFinite(item.positionSeconds)
       ? item.positionSeconds
       : undefined;
   const durationSeconds =
-    typeof item.durationSeconds === 'number' && Number.isFinite(item.durationSeconds)
+    typeof item.durationSeconds === 'number' &&
+    Number.isFinite(item.durationSeconds)
       ? item.durationSeconds
       : undefined;
 
   const watchStreamProviderRaw = item.watchStreamProvider;
   const watchStreamProvider =
-    watchStreamProviderRaw === 'anilibria' || watchStreamProviderRaw === 'aniliberty'
+    watchStreamProviderRaw === 'anilibria' ||
+    watchStreamProviderRaw === 'aniliberty'
       ? 'hikka'
-      : watchStreamProviderRaw === 'hikka' || watchStreamProviderRaw === 'anikoto'
+      : watchStreamProviderRaw === 'hikka' ||
+          watchStreamProviderRaw === 'anikoto'
         ? 'hikka'
         : undefined;
 
   const streamLangRaw = item.streamLang;
   const streamLang =
-    streamLangRaw === 'sub' || streamLangRaw === 'dub' ? streamLangRaw : undefined;
+    streamLangRaw === 'sub' || streamLangRaw === 'dub'
+      ? streamLangRaw
+      : undefined;
   const playbackAudioRaw = item.playbackAudio;
   const playbackAudio =
-    playbackAudioRaw === 'uk' || playbackAudioRaw === 'ja' || playbackAudioRaw === 'en'
+    playbackAudioRaw === 'uk' ||
+    playbackAudioRaw === 'ja' ||
+    playbackAudioRaw === 'en'
       ? playbackAudioRaw
       : undefined;
 
@@ -90,6 +101,7 @@ export function normalizeContinueWatchingEntry(
     updatedAt,
     watchStreamProvider,
     streamLang,
+    subtitle: typeof item.subtitle === 'string' ? item.subtitle : undefined,
     playbackAudio,
   };
 
@@ -98,13 +110,15 @@ export function normalizeContinueWatchingEntry(
 }
 
 function sortContinueWatching(
-  entries: ContinueWatchingEntry[],
+  entries: ContinueWatchingEntry[]
 ): ContinueWatchingEntry[] {
   return [...entries].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
 }
 
 /** Validates localStorage JSON without pulling Zod into client chunks. */
-export function parseContinueWatchingList(raw: string | null): ContinueWatchingEntry[] {
+export function parseContinueWatchingList(
+  raw: string | null
+): ContinueWatchingEntry[] {
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) return [];
@@ -122,7 +136,7 @@ export function parseContinueWatchingList(raw: string | null): ContinueWatchingE
 }
 
 export function parseContinueWatchingEntries(
-  items: unknown,
+  items: unknown
 ): ContinueWatchingEntry[] {
   if (!Array.isArray(items)) return [];
   const valid: ContinueWatchingEntry[] = [];
@@ -135,7 +149,7 @@ export function parseContinueWatchingEntries(
 
 export function mergeContinueWatchingLists(
   local: ContinueWatchingEntry[],
-  remote: ContinueWatchingEntry[],
+  remote: ContinueWatchingEntry[]
 ): ContinueWatchingEntry[] {
   const byKey = new Map<string, ContinueWatchingEntry>();
   for (const entry of [...remote, ...local]) {
@@ -147,7 +161,7 @@ export function mergeContinueWatchingLists(
   }
   return sortContinueWatching([...byKey.values()]).slice(
     0,
-    MAX_CONTINUE_WATCHING_ENTRIES,
+    MAX_CONTINUE_WATCHING_ENTRIES
   );
 }
 
@@ -158,17 +172,22 @@ function emitContinueWatchingUpdated(): void {
 
 export function readContinueWatchingList(): ContinueWatchingEntry[] {
   if (typeof window === 'undefined') return [];
-  return parseContinueWatchingList(localStorage.getItem(CONTINUE_WATCHING_STORAGE_KEY));
+  return parseContinueWatchingList(
+    localStorage.getItem(scopeKey(CONTINUE_WATCHING_STORAGE_KEY))
+  );
 }
 
 export function writeContinueWatchingList(
-  entries: ContinueWatchingEntry[],
+  entries: ContinueWatchingEntry[]
 ): void {
   if (typeof window === 'undefined') return;
   const next = sortContinueWatching(entries).slice(
     0,
-    MAX_CONTINUE_WATCHING_ENTRIES,
+    MAX_CONTINUE_WATCHING_ENTRIES
   );
-  localStorage.setItem(CONTINUE_WATCHING_STORAGE_KEY, JSON.stringify(next));
+  localStorage.setItem(
+    scopeKey(CONTINUE_WATCHING_STORAGE_KEY),
+    JSON.stringify(next)
+  );
   emitContinueWatchingUpdated();
 }

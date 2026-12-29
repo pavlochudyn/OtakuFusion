@@ -1,26 +1,53 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { formatEpisodeDuration } from '@/features/watch/lib/format-episode-duration';
-import type { WatchPlaybackLanguages } from '@/features/watch/lib/watch-availability';
-import { findWatchEpisode } from '@/features/watch/lib/watch-play-episode-utils';
-import { WatchPlayerContent } from '@/features/watch/ui/watch-player-content/WatchPlayerContent';
-import { WatchPlayEpisodesPanel } from './WatchPlayEpisodesPanel';
-import { WatchTheaterChrome } from './WatchTheaterChrome';
+import '@/components/ui/InitialLoader/InitialLoader.scss';
+import { motionEnabled } from '@/components/ui/motionPreference';
+import { hlsForVideo } from '@/features/player/ui/hooks/artplayer-hls/playerHlsSession';
+import {
+  embeddedIndex,
+  switchEmbedded,
+  shouldPrepareNext,
+} from '../../lib/embedded-audio';
+import { setPendingPlaybackResume } from '../../lib/playback-resume-pending';
+import { useRef, useState, useCallback, useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import { PlaybackBar } from './PlaybackBar';
+import { Play } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useWatchPlay } from './WatchPlayProvider';
 import './WatchPlayShell.scss';
 
-export function WatchPlayShell() {
-  const {
-    animeId,
-    watch,
-    watchedEpisodes,
-    onEpisodeWatched,
-    showErrorBlock,
-  } = useWatchPlay();
+// Only request the playback engine on intent or when autoplay is requested.
+const loadPlayer = () =>
+  import('../watch-player-content/WatchPlayerContent').then(
+    (module) => module.WatchPlayerContent
+  );
+const WatchPlayerContent = dynamic(loadPlayer, {
+  ssr: false,
+  loading: () => null,
+});
+function warmPlayer() {
+  if (
+    !(navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection?.saveData
+  )
+    void loadPlayer().catch(() => undefined);
+}
+export function WatchPlayShell({
+  art,
+  autoStart = false,
+}: {
+  art?: string;
+  autoStart?: boolean;
+}) {
+  const { t } = useTranslation('common');
+  const [started, start] = useState(autoStart);
+  const { animeId, watch, onEpisodeWatched, showErrorBlock } = useWatchPlay();
 
   const {
     buffering,
+    retryStream,
     streamLoadingMessage,
     streamUrl,
     subtitles,
@@ -45,85 +72,297 @@ export function WatchPlayShell() {
     hikkaLanguageMenuEligible,
   } = watch;
 
-  const [episodesPanelOpen, setEpisodesPanelOpen] = useState(false);
-
-  const currentEpisode = useMemo(
-    () => findWatchEpisode(episodes, episodeId),
-    [episodes, episodeId],
-  );
-
-  const episodeDuration = useMemo(
-    () => formatEpisodeDuration(animeInfo?.animeInfo?.tvInfo?.duration),
-    [animeInfo?.animeInfo?.tvInfo?.duration],
-  );
-
-  const playbackLanguages: WatchPlaybackLanguages = {
-    ukrainian: hikkaLanguageMenuEligible,
-    japanese: anikotoJapaneseEligible,
-    english: anikotoEnglishEligible,
-  };
+  const stage = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState<{
+    url: string;
+    ja: boolean;
+    en: boolean;
+  } | null>(null);
+  const audioWarm = useRef('');
+  const lastWarm = useRef({ key: '', at: 0 });
+  function embedded(lang: 'ja' | 'en', apply: boolean) {
+    if (buffering || !streamUrl || playbackAudio === 'uk') return false;
+    const hls = hlsForVideo(stage.current?.querySelector('video'));
+    if (!apply) return embeddedIndex(hls, lang) >= 0;
+    if (!switchEmbedded(hls, lang)) return false;
+    watch.selectEmbeddedAudio(lang);
+    return true;
+  }
+  const frame = useRef<HTMLCanvasElement>(null);
+  const [readyUrl, ready] = useState<string | null>(null);
+  if (readyUrl && readyUrl !== streamUrl) ready(null);
+  const loading =
+    started &&
+    (buffering ||
+      (!streamOverlayMessage &&
+        !showErrorBlock &&
+        (!streamUrl || readyUrl !== streamUrl)));
+  const capture = useCallback(() => {
+    const canvas = frame.current;
+    const video = stage.current?.querySelector('video');
+    if (
+      !canvas ||
+      !video ||
+      video.readyState < 2 ||
+      !video.videoWidth ||
+      !motionEnabled()
+    )
+      return;
+    const ratio = Math.min(1, 1280 / video.videoWidth);
+    canvas.width = Math.round(video.videoWidth * ratio);
+    canvas.height = Math.round(video.videoHeight * ratio);
+    try {
+      canvas
+        .getContext('2d')
+        ?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.dataset.captured = 'true';
+    } catch {
+      delete canvas.dataset.captured;
+    }
+  }, []);
+  const remember = useCallback(() => {
+    capture();
+    const video = stage.current?.querySelector('video');
+    if (video && episodeId && !video.ended && video.currentTime >= 2)
+      setPendingPlaybackResume(
+        animeId,
+        episodeId,
+        video.currentTime,
+        activeEpisodeNum
+      );
+  }, [animeId, episodeId, activeEpisodeNum, capture]);
   const seriesTitle = animeInfo?.title ?? '';
-  const posterUrl = animeInfo?.poster ?? '';
-  const handleEpisodeSelect = (id: string) => {
-    setEpisodeId(id);
-    setEpisodesPanelOpen(false);
-  };
+  const posterUrl = animeInfo?.poster;
+  // The shell is keyed by title. Late gallery artwork must not replace the launch still.
+  const [launchArt, setCover] = useState(art || posterUrl);
 
-  const canOpenEpisodes = Boolean(episodes?.length);
-
+  const sourceKey = JSON.stringify([
+    animeId,
+    episodeId,
+    playbackAudio,
+    playbackAudio === 'uk' ? watch.selectedDubToken : null,
+  ]);
+  const [results, record] = useState<Record<string, 'playing' | 'failed'>>({});
+  const report = useCallback(
+    (status: 'playing' | 'failed') =>
+      record((previous) =>
+        previous[sourceKey] === status
+          ? previous
+          : { ...previous, [sourceKey]: status }
+      ),
+    [sourceKey]
+  );
+  const failed = useCallback(() => report('failed'), [report]);
+  const retrySelection = useCallback(() => {
+    record((previous) => {
+      const updated = { ...previous };
+      delete updated[sourceKey];
+      return updated;
+    });
+    retryStream();
+  }, [sourceKey, retryStream]);
+  useEffect(() => {
+    if (!buffering && !streamUrl && streamOverlayMessage) {
+      const timer = setTimeout(failed, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [buffering, streamUrl, streamOverlayMessage, failed]);
   return (
-    <div className={`watch-play-shell${episodesPanelOpen ? ' watch-play-shell--panel-open' : ''}`}>
-      <div className="watch-play-shell__stage">
-        <WatchPlayerContent
-          animeId={animeId}
-          buffering={buffering}
-          streamLoadingMessage={streamLoadingMessage}
-          streamUrl={streamUrl}
-          subtitles={subtitles}
-          thumbnail={thumbnail}
-          episodeId={episodeId}
-          episodes={episodes}
-          setEpisodeId={setEpisodeId}
-          onEpisodeWatched={onEpisodeWatched}
-          animeInfo={animeInfo}
-          episodeNum={activeEpisodeNum}
-          streamInfo={streamInfo}
-          servers={servers}
-          activeServerId={activeServerId}
-          setActiveServerId={setActiveServerId}
-          watchStreamProvider={watchStreamProvider}
-          setWatchStreamProvider={setWatchStreamProvider}
-          playbackAudio={playbackAudio}
-          setPlaybackAudio={setPlaybackAudio}
-          anikotoJapaneseEligible={anikotoJapaneseEligible}
-          anikotoEnglishEligible={anikotoEnglishEligible}
-          showErrorBlock={showErrorBlock}
-          playerShellPending={playerShellPending}
-          streamOverlayMessage={streamOverlayMessage}
-          hikkaLanguageMenuEligible={hikkaLanguageMenuEligible}
-        />
-        <WatchTheaterChrome
-          animeId={animeId}
-          animeInfo={animeInfo}
-          episodeId={episodeId ?? currentEpisode?.id ?? null}
-          canOpenEpisodes={canOpenEpisodes}
-          onOpenEpisodes={() => setEpisodesPanelOpen(true)}
-        />
-      </div>
-
-      <WatchPlayEpisodesPanel
-        open={episodesPanelOpen}
-        onClose={() => setEpisodesPanelOpen(false)}
-        animeId={animeId}
-        episodes={episodes ?? []}
-        currentEpisodeId={episodeId}
-        seriesTitle={seriesTitle}
-        languages={playbackLanguages}
-        posterUrl={posterUrl}
-        episodeDuration={episodeDuration}
-        watchedEpisodes={watchedEpisodes}
-        onSelectEpisode={handleEpisodeSelect}
+    <div className="watch-play-shell">
+      <PlaybackBar
+        loading={loading}
+        embeddedAvailable={
+          available && available.url === streamUrl
+            ? available
+            : { en: false, ja: false }
+        }
+        embedded={embedded}
+        beforeSwitch={remember}
+        onEpisode={(id) => {
+          if (id !== episodeId) {
+            capture();
+            setEpisodeId(id);
+          }
+        }}
+        results={results}
       />
+      <div
+        ref={stage}
+        className="watch-play-shell__stage"
+        data-loading={loading}
+        onWaitingCapture={(event) => {
+          if (event.target instanceof HTMLVideoElement && !event.target.paused)
+            ready(null);
+        }}
+        onCanPlayCapture={(event) => {
+          if (event.target instanceof HTMLVideoElement && streamUrl) {
+            ready(streamUrl);
+            report('playing');
+          }
+        }}
+        onEndedCapture={capture}
+        onLoadedMetadataCapture={(event) => {
+          const video = event.target;
+          if (
+            video instanceof HTMLVideoElement &&
+            playbackAudio !== 'uk' &&
+            streamUrl
+          ) {
+            const hls = hlsForVideo(video);
+            setAvailable({
+              url: streamUrl,
+              en: embeddedIndex(hls, 'en') >= 0,
+              ja: embeddedIndex(hls, 'ja') >= 0,
+            });
+            switchEmbedded(hls, playbackAudio);
+          }
+        }}
+        onTimeUpdateCapture={(event) => {
+          const video = event.target;
+          if (
+            !(video instanceof HTMLVideoElement) ||
+            video.paused ||
+            video.seeking ||
+            buffering ||
+            !streamUrl ||
+            document.hidden
+          )
+            return;
+          if (
+            !shouldPrepareNext(
+              video.currentTime,
+              video.duration,
+              video.playbackRate
+            )
+          )
+            return;
+          const now = Date.now();
+          if (
+            lastWarm.current.key === sourceKey &&
+            now - lastWarm.current.at < 60000
+          )
+            return;
+          lastWarm.current = { key: sourceKey, at: now };
+          watch.prepareNextEpisode();
+        }}
+        onPlayingCapture={(event) => {
+          if (
+            event.target instanceof HTMLVideoElement &&
+            streamUrl &&
+            !buffering
+          ) {
+            ready(streamUrl);
+            report('playing');
+            if (audioWarm.current !== sourceKey) {
+              audioWarm.current = sourceKey;
+              const alternate = playbackAudio === 'ja' ? 'en' : 'ja';
+              if (
+                (alternate === 'en'
+                  ? anikotoEnglishEligible
+                  : anikotoJapaneseEligible) &&
+                !embedded(alternate, false)
+              )
+                watch.prepareAudio(alternate);
+            }
+          }
+        }}
+        onErrorCapture={(event) => {
+          if (
+            event.target instanceof HTMLVideoElement &&
+            event.target.error &&
+            event.target.error.code !== 1
+          )
+            report('failed');
+        }}
+      >
+        {!started ? (
+          <button
+            className="av-launch"
+            type="button"
+            onFocus={warmPlayer}
+            onPointerDown={warmPlayer}
+            onClick={() => start(true)}
+            aria-label={t('watch.watchTitle', { title: seriesTitle })}
+          >
+            {launchArt && (
+              <Image
+                key={launchArt}
+                src={launchArt}
+                priority
+                onError={() =>
+                  setCover(launchArt === posterUrl ? undefined : posterUrl)
+                }
+                unoptimized
+                fill
+                alt=""
+                className="way-launch-art"
+                onLoad={({ currentTarget }) => {
+                  currentTarget.dataset.ready = 'true';
+                }}
+              />
+            )}
+            <span>
+              <Play fill="currentColor" size={32} />
+            </span>
+          </button>
+        ) : (
+          <WatchPlayerContent
+            selectionKey={sourceKey}
+            waiting={loading}
+            errorCode={watch.streamErrorCode}
+            onSourceFailure={failed}
+            onBeforeRecovery={remember}
+            retryStream={retrySelection}
+            retryDub={watch.retryDub}
+            animeId={animeId}
+            buffering={buffering}
+            streamUrl={streamUrl}
+            subtitles={subtitles}
+            thumbnail={thumbnail}
+            episodeId={episodeId}
+            episodes={episodes}
+            setEpisodeId={setEpisodeId}
+            onEpisodeWatched={onEpisodeWatched}
+            animeInfo={animeInfo}
+            episodeNum={activeEpisodeNum}
+            streamInfo={streamInfo}
+            servers={servers}
+            activeServerId={activeServerId}
+            setActiveServerId={setActiveServerId}
+            watchStreamProvider={watchStreamProvider}
+            setWatchStreamProvider={setWatchStreamProvider}
+            playbackAudio={playbackAudio}
+            setPlaybackAudio={setPlaybackAudio}
+            anikotoJapaneseEligible={anikotoJapaneseEligible}
+            anikotoEnglishEligible={anikotoEnglishEligible}
+            showErrorBlock={showErrorBlock}
+            playerShellPending={playerShellPending}
+            streamOverlayMessage={streamOverlayMessage}
+            hikkaLanguageMenuEligible={hikkaLanguageMenuEligible}
+          />
+        )}
+        <canvas
+          aria-hidden
+          ref={frame}
+          className="way-last-frame"
+          onTransitionEnd={(event) => {
+            if (!loading && event.propertyName === 'opacity') {
+              delete event.currentTarget.dataset.captured;
+              event.currentTarget.width = 1;
+            }
+          }}
+        />
+        {loading && (
+          <div
+            role="status"
+            aria-label={t('actions.loading')}
+            className="way-player-loading"
+          >
+            <span className="way-progress" aria-hidden />
+            {streamLoadingMessage && <small>{streamLoadingMessage}</small>}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

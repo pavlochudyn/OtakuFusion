@@ -24,8 +24,9 @@ export function ProfileEditPresetAvatars({
   return (
     <div className="profile-edit__picker">
       <div className="profile-edit__picker-head">
-        <h4 className="profile-edit__picker-title">{t('profile.chooseAvatar')}</h4>
-        <p className="profile-edit__picker-subtitle">{t('profile.chooseAvatarHint')}</p>
+        <h4 className="profile-edit__picker-title">
+          {t('profile.chooseAvatar')}
+        </h4>
       </div>
 
       <div className="profile-edit__picker-groups">
@@ -42,7 +43,7 @@ export function ProfileEditPresetAvatars({
                     type="button"
                     className={cn(
                       'profile-edit__picker-item',
-                      isActive && 'profile-edit__picker-item--active',
+                      isActive && 'profile-edit__picker-item--active'
                     )}
                     disabled={disabled}
                     aria-label={t('profile.avatarFrom', {
@@ -62,12 +63,17 @@ export function ProfileEditPresetAvatars({
                         unoptimized
                       />
                       {isActive ? (
-                        <span className="profile-edit__picker-check" aria-hidden>
+                        <span
+                          className="profile-edit__picker-check"
+                          aria-hidden
+                        >
                           <Check size={14} strokeWidth={3} />
                         </span>
                       ) : null}
                     </span>
-                    <span className="profile-edit__picker-name">{preset.label}</span>
+                    <span className="profile-edit__picker-name">
+                      {preset.label}
+                    </span>
                   </button>
                 );
               })}

@@ -8,16 +8,19 @@ const DEFAULT_UPSTREAM_FETCH_HEADERS: Record<string, string> = {
   'Accept-Language': 'en-US,en;q=0.9',
 };
 
-export function parseForwardHeaders(headersParam: string | null): Record<string, string> {
+export function parseForwardHeaders(
+  headersParam: string | null
+): Record<string, string> {
   const raw = (headersParam ?? '{}').trim();
-  if (!raw) return {};
+  if (!raw || raw.length > 4096) return {};
   try {
     const obj = JSON.parse(raw) as unknown;
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
     const out: Record<string, string> = {};
     for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
-      if (!k.trim()) continue;
-      if (typeof v === 'string' && v.length > 0) out[k] = v;
+      if (!/^(referer|user-agent|accept|accept-language)$/i.test(k)) continue;
+      if (typeof v === 'string' && v.length > 0 && /^[ -~]+$/.test(v))
+        out[k] = v;
     }
     return out;
   } catch {
@@ -25,11 +28,15 @@ export function parseForwardHeaders(headersParam: string | null): Record<string,
   }
 }
 
-export function mergeUpstreamHeaders(forwardHeaders: Record<string, string>): Record<string, string> {
+export function mergeUpstreamHeaders(
+  forwardHeaders: Record<string, string>
+): Record<string, string> {
   return { ...DEFAULT_UPSTREAM_FETCH_HEADERS, ...forwardHeaders };
 }
 
-export function dropOriginHeader(headers: Record<string, string>): Record<string, string> {
+export function dropOriginHeader(
+  headers: Record<string, string>
+): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(headers)) {
     if (key.toLowerCase() === 'origin') continue;
@@ -41,7 +48,8 @@ export function dropOriginHeader(headers: Record<string, string>): Record<string
 function targetUrlLooksLikePlaylistOrProxy(targetUrl: string): boolean {
   const u = targetUrl.toLowerCase();
   if (u.includes('.m3u8') || u.includes('mpegurl')) return true;
-  if (u.includes('proxy.crysoline') || u.includes('crysoline.moe/proxy')) return true;
+  if (u.includes('proxy.crysoline') || u.includes('crysoline.moe/proxy'))
+    return true;
   const inner = decodeStreamUrlForInspection(targetUrl).toLowerCase();
   if (
     inner.includes('rev.anikage') ||
@@ -53,9 +61,13 @@ function targetUrlLooksLikePlaylistOrProxy(targetUrl: string): boolean {
   return false;
 }
 
-function shouldForwardClientRange(targetUrl: string, rangeHeader: string | null): boolean {
+function shouldForwardClientRange(
+  targetUrl: string,
+  rangeHeader: string | null
+): boolean {
   const range = rangeHeader?.trim();
-  if (!range) return false;
+  if (!range || !/^bytes=(?:\d{1,16}-\d{0,16}|-\d{1,16})$/i.test(range))
+    return false;
   const normalized = range.toLowerCase();
   if (normalized === 'bytes=0-' || normalized === 'bytes=0') return false;
   if (targetUrlLooksLikePlaylistOrProxy(targetUrl)) return false;
@@ -66,7 +78,7 @@ function shouldForwardClientRange(targetUrl: string, rangeHeader: string | null)
 export function withRangeHeader(
   req: NextRequest,
   targetUrl: string,
-  headers: Record<string, string>,
+  headers: Record<string, string>
 ): Record<string, string> {
   const range = req.headers.get('range')?.trim() ?? null;
   if (!shouldForwardClientRange(targetUrl, range)) return headers;

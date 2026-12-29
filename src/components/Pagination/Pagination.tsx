@@ -1,6 +1,7 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import './Pagination.scss';
@@ -16,12 +17,17 @@ type PaginationProps = {
   currentPage: number;
 };
 
-export function Pagination({ pageCount = 0, currentPage = 1 }: PaginationProps) {
-  const router = useRouter();
+export function Pagination({
+  pageCount = 0,
+  currentPage = 1,
+}: PaginationProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const selectedZeroBased = Math.max(0, Math.min(currentPage - 1, pageCount - 1));
+  const selectedZeroBased = Math.max(
+    0,
+    Math.min(currentPage - 1, pageCount - 1)
+  );
 
   const hrefForPage = useCallback(
     (page1Based: number) => {
@@ -30,14 +36,7 @@ export function Pagination({ pageCount = 0, currentPage = 1 }: PaginationProps) 
       const q = next.toString();
       return q ? `${pathname}?${q}` : pathname;
     },
-    [pathname, searchParams],
-  );
-
-  const pushPage = useCallback(
-    (page1Based: number) => {
-      router.push(hrefForPage(page1Based));
-    },
-    [hrefForPage, router],
+    [pathname, searchParams]
   );
 
   const slots = useMemo(
@@ -46,9 +45,9 @@ export function Pagination({ pageCount = 0, currentPage = 1 }: PaginationProps) 
         pageCount,
         selectedZeroBased,
         PAGINATION_PAGE_RANGE,
-        PAGINATION_MARGIN_PAGES,
+        PAGINATION_MARGIN_PAGES
       ),
-    [pageCount, selectedZeroBased],
+    [pageCount, selectedZeroBased]
   );
 
   if (pageCount === 0) return null;
@@ -60,26 +59,20 @@ export function Pagination({ pageCount = 0, currentPage = 1 }: PaginationProps) 
     <nav aria-label="Pagination" className="pagination-nav">
       <ul className="pagination">
         <li className={cn('previous', isPreviousDisabled && 'disabled')}>
-          <a
+          <Link
             className={cn(isPreviousDisabled && 'disabled')}
-            role="button"
-            href={isPreviousDisabled ? undefined : hrefForPage(selectedZeroBased)}
+            href={
+              isPreviousDisabled
+                ? hrefForPage(selectedZeroBased + 1)
+                : hrefForPage(selectedZeroBased)
+            }
             tabIndex={isPreviousDisabled ? -1 : 0}
             aria-disabled={isPreviousDisabled ? 'true' : 'false'}
             aria-label="Previous page"
-            onClick={(e) => {
-              e.preventDefault();
-              if (!isPreviousDisabled) pushPage(selectedZeroBased);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (!isPreviousDisabled) pushPage(selectedZeroBased);
-              }
-            }}
+            onClick={isPreviousDisabled ? (e) => e.preventDefault() : undefined}
           >
             &lt;
-          </a>
+          </Link>
         </li>
 
         {slots.map((slot, i) =>
@@ -88,9 +81,11 @@ export function Pagination({ pageCount = 0, currentPage = 1 }: PaginationProps) 
               <span className="pagination__ellipsis">…</span>
             </li>
           ) : (
-            <li key={slot} className={cn(slot === selectedZeroBased && 'active')}>
-              <a
-                role="button"
+            <li
+              key={slot}
+              className={cn(slot === selectedZeroBased && 'active')}
+            >
+              <Link
                 href={hrefForPage(slot + 1)}
                 tabIndex={slot === selectedZeroBased ? -1 : 0}
                 aria-label={
@@ -99,44 +94,33 @@ export function Pagination({ pageCount = 0, currentPage = 1 }: PaginationProps) 
                     : `Go to page ${slot + 1}`
                 }
                 aria-current={slot === selectedZeroBased ? 'page' : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (slot !== selectedZeroBased) pushPage(slot + 1);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    if (slot !== selectedZeroBased) pushPage(slot + 1);
-                  }
-                }}
+                onClick={
+                  slot === selectedZeroBased
+                    ? (e) => e.preventDefault()
+                    : undefined
+                }
               >
                 {slot + 1}
-              </a>
+              </Link>
             </li>
-          ),
+          )
         )}
 
         <li className={cn('next', isNextDisabled && 'disabled')}>
-          <a
+          <Link
             className={cn(isNextDisabled && 'disabled')}
-            role="button"
-            href={isNextDisabled ? undefined : hrefForPage(selectedZeroBased + 2)}
+            href={
+              isNextDisabled
+                ? hrefForPage(selectedZeroBased + 1)
+                : hrefForPage(selectedZeroBased + 2)
+            }
             tabIndex={isNextDisabled ? -1 : 0}
             aria-disabled={isNextDisabled ? 'true' : 'false'}
             aria-label="Next page"
-            onClick={(e) => {
-              e.preventDefault();
-              if (!isNextDisabled) pushPage(selectedZeroBased + 2);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                if (!isNextDisabled) pushPage(selectedZeroBased + 2);
-              }
-            }}
+            onClick={isNextDisabled ? (e) => e.preventDefault() : undefined}
           >
             &gt;
-          </a>
+          </Link>
         </li>
       </ul>
     </nav>

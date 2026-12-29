@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   if (!parsed.success) {
     return Response.json(
       { success: false, error: 'invalid_query' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -46,18 +46,17 @@ export async function GET(req: Request) {
     if (!match) {
       return Response.json(
         { success: false, error: 'anikoto_catalog_not_found' },
-        { status: 404, headers: { 'Cache-Control': 'no-store' } },
+        { status: 404, headers: { 'Cache-Control': 'no-store' } }
       );
     }
     return Response.json(
       { success: true, ...match },
-      { headers: { 'Cache-Control': 'private, max-age=120' } },
+      { headers: { 'Cache-Control': 'private, max-age=120' } }
     );
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'anikoto_match_failed';
+  } catch {
     return Response.json(
-      { success: false, error: message },
-      { status: 502, headers: { 'Cache-Control': 'no-store' } },
+      { success: false, error: 'anikoto_match_failed' },
+      { status: 502, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 }

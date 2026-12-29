@@ -59,6 +59,7 @@ export interface SpotlightAnime {
 }
 
 export interface TrendingAnime {
+  teams?: string[];
   id: string;
   data_id: number;
   number: number;
@@ -84,6 +85,7 @@ export interface ScheduleAnime {
 }
 
 export interface AnimeInfo {
+  teams?: string[];
   id: string;
   data_id: number;
   poster: string;

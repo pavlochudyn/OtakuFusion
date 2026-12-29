@@ -11,12 +11,13 @@ export function buildPasswordRules(password: string): PasswordRule[] {
     {
       id: 'length',
       label: tStatic('settings.ruleLength'),
-      met: password.length >= 6,
+      met: password.length >= 12,
     },
     {
-      id: 'mix',
-      label: tStatic('settings.ruleMix'),
-      met: /[A-Za-z]/.test(password) && /[0-9]/.test(password),
+      id: 'size',
+      label: 'Up to 72 bytes',
+      met:
+        password.length > 0 && new TextEncoder().encode(password).length <= 72,
     },
   ];
 }

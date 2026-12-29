@@ -31,9 +31,10 @@ function readEpisodeCount(raw: string | undefined): number | null {
 }
 
 export function useAnikotoAudioAvailability(
-  anime: AnimeData | null,
+  anime: AnimeData | null
 ): AnikotoAudioAvailability {
-  const [availability, setAvailability] = useState<AnikotoAudioAvailability>(IDLE_AVAILABILITY);
+  const [availability, setAvailability] =
+    useState<AnikotoAudioAvailability>(IDLE_AVAILABILITY);
 
   const title = anime?.title?.trim() ?? '';
   const romaji = anime?.romaji_title?.trim() ?? '';
@@ -42,14 +43,24 @@ export function useAnikotoAudioAvailability(
   const format = anime?.showType?.trim() ?? '';
   const episodeCount = readEpisodeCount(anime?.animeInfo?.tvInfo?.episodeTotal);
 
+  const key = JSON.stringify([
+    title,
+    romaji,
+    japanese,
+    synonyms,
+    format,
+    episodeCount,
+  ]);
+  const [previous, setPrevious] = useState<string | null>(null);
+  if (key !== previous) {
+    setPrevious(key);
+    setAvailability(
+      title ? { ...IDLE_AVAILABILITY, status: 'loading' } : IDLE_AVAILABILITY
+    );
+  }
   useEffect(() => {
-    if (!title) {
-      setAvailability(IDLE_AVAILABILITY);
-      return;
-    }
-
+    if (!title) return;
     const controller = new AbortController();
-    setAvailability((current) => ({ ...current, status: 'loading' }));
     const query = new URLSearchParams({ title });
     if (romaji) query.set('romaji_title', romaji);
     if (japanese) query.set('japanese_title', japanese);
@@ -63,6 +74,7 @@ export function useAnikotoAudioAvailability(
           signal: controller.signal,
           headers: { accept: 'application/json' },
         });
+        if (controller.signal.aborted) return;
         if (response.status === 404) {
           setAvailability(UNAVAILABLE);
           return;
@@ -77,6 +89,7 @@ export function useAnikotoAudioAvailability(
           hasJapanese?: boolean;
           hasEnglish?: boolean;
         };
+        if (controller.signal.aborted) return;
         if (!payload.success) {
           setAvailability(UNAVAILABLE);
           return;
@@ -87,11 +100,12 @@ export function useAnikotoAudioAvailability(
           try {
             const distinct = await anikotoEnglishPlaylistIsDistinct(
               matchedId,
-              controller.signal,
+              controller.signal
             );
             if (distinct === false) english = false;
           } catch (error) {
-            if (error instanceof DOMException && error.name === 'AbortError') return;
+            if (error instanceof DOMException && error.name === 'AbortError')
+              return;
           }
         }
         if (controller.signal.aborted) return;
@@ -101,7 +115,8 @@ export function useAnikotoAudioAvailability(
           english,
         });
       } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (error instanceof DOMException && error.name === 'AbortError')
+          return;
         if (!controller.signal.aborted) setAvailability(UNAVAILABLE);
       }
     })();

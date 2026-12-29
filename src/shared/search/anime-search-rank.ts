@@ -6,6 +6,8 @@ export interface AnimeSearchRankMedia {
     romaji?: string | null;
     native?: string | null;
   } | null;
+  titleUk?: string | null;
+  format?: string | null;
   synonyms?: string[] | null;
   averageScore?: number | null;
   popularity?: number | null;
@@ -32,11 +34,7 @@ export function normalizeAnimeSearchQuery(raw: string): string {
 }
 
 function normalizeSearchText(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize('NFKC')
-    .replace(/\s+/g, ' ');
+  return value.trim().toLowerCase().normalize('NFKC').replace(/\s+/g, ' ');
 }
 
 function escapeRegExp(value: string): string {
@@ -44,7 +42,9 @@ function escapeRegExp(value: string): string {
 }
 
 export function isCjkSearchQuery(queryNorm: string): boolean {
-  return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(queryNorm);
+  return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(
+    queryNorm
+  );
 }
 
 /** Same logic as card `pickTitle`. */
@@ -64,7 +64,10 @@ function scoreTitleField(
 
   const weight = FIELD_WEIGHT[field];
   const qLen = queryNorm.length;
-  const wordStart = new RegExp(`(?:^|[\\s:–—-])${escapeRegExp(queryNorm)}`, 'i');
+  const wordStart = new RegExp(
+    `(?:^|[\\s:–—-])${escapeRegExp(queryNorm)}`,
+    'i'
+  );
 
   let base = 0;
 
@@ -76,14 +79,18 @@ function scoreTitleField(
     const endsWithQuery =
       idx >= 0 && idx + queryNorm.length >= haystack.length - 1;
     const startsNearBeginning = idx >= 0 && idx <= 2;
-    if (opts.isShortLatin && endsWithQuery && !startsNearBeginning && field !== 'display') {
+    if (
+      opts.isShortLatin &&
+      endsWithQuery &&
+      !startsNearBeginning &&
+      field !== 'display'
+    ) {
       base = 120;
     } else {
       base = 620;
     }
   } else if (haystack.includes(queryNorm)) {
-    const looseOnly =
-      !haystack.startsWith(queryNorm) && !wordStart.test(raw);
+    const looseOnly = !haystack.startsWith(queryNorm) && !wordStart.test(raw);
     if (looseOnly && opts.isShortLatin && field !== 'display') {
       base = 70;
     } else if (looseOnly && opts.isShortLatin && field === 'display') {
@@ -119,8 +126,22 @@ export function scoreAnimeSearchMedia(
   const opts = { isShortLatin, isCjk };
 
   let best = 0;
+  if (media.titleUk) {
+    const localized = scoreTitleField(
+      media.titleUk,
+      queryNorm,
+      'display',
+      opts
+    );
+    // Prefer a main series over short extras sharing the same localized prefix.
+    const series =
+      media.format === 'TV' &&
+      normalizeSearchText(media.titleUk).startsWith(queryNorm);
+    best = localized + (series ? 55 : 0);
+  }
   const display = getAnimeDisplayTitle(media);
-  if (display) best = Math.max(best, scoreTitleField(display, queryNorm, 'display', opts));
+  if (display)
+    best = Math.max(best, scoreTitleField(display, queryNorm, 'display', opts));
 
   const romaji = media.title?.romaji?.trim();
   if (romaji && normalizeSearchText(romaji) !== normalizeSearchText(display)) {
@@ -157,7 +178,9 @@ export function filterAnimeSearchResults<T extends AnimeSearchRankMedia>(
       ? MIN_RELEVANCE_SCORE_SHORT
       : MIN_RELEVANCE_SCORE;
 
-  return ranked.filter((item) => scoreAnimeSearchMedia(item, query) >= minScore);
+  return ranked.filter(
+    (item) => scoreAnimeSearchMedia(item, query) >= minScore
+  );
 }
 
 export function rankAnimeSearchMedia<T extends AnimeSearchRankMedia>(

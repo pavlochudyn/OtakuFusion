@@ -147,3 +147,31 @@
     outline-offset: 2px;
   }
 }
+
+.search-page .search-page__input-wrap {
+  padding: 9px 14px;
+  background: var(--of-surface);
+  border: 1px solid var(--of-border-strong);
+  border-radius: 16px;
+  &:focus-within {
+    border-color: var(--of-accent);
+  }
+}
+.av-page-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  button {
+    background: var(--of-surface);
+    padding: 8px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    &[aria-pressed='true'] {
+      background: #7336db;
+      color: white;
+    }
+  }
+}

@@ -8,7 +8,7 @@ export function buildWatchResolveParams(
   activeOpts: WatchResolveOptions,
   streamAnime: WatchStreamAnimeMeta,
   preferredLang: 'sub' | 'dub',
-  refs: WatchStreamResolveRefs,
+  refs?: WatchStreamResolveRefs
 ) {
   const episodeNumber = Number(activeOpts.episodeId);
   const anilistFromMeta = (() => {
@@ -27,8 +27,14 @@ export function buildWatchResolveParams(
     keyword: streamAnime.title,
     localAnimeId: activeOpts.animeId,
     providerAniId: activeOpts.providerAnimeId ?? undefined,
-    episodeEpToken: refs.episodeEpTokenRef.current?.trim() || undefined,
-    episodeHasDub: refs.episodeHasDubRef.current,
+    episodeEpToken:
+      (refs
+        ? refs.episodeEpTokenRef.current
+        : activeOpts.episodeEpToken
+      )?.trim() || undefined,
+    episodeHasDub: refs
+      ? refs.episodeHasDubRef.current
+      : activeOpts.episodeHasDub,
     episode: episodeNumber,
     lang: preferredLang,
     streamProvider: 'hikka' as const,

@@ -1,35 +1,7 @@
-import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import User from '@/models/User';
-import { connectDB } from '@/lib/db';
-import { env } from '@/lib/env';
-import {
-  type SessionUserDoc,
-  userToClientPayload,
-} from '@/lib/auth-session-response';
-import { verifyAccessTokenId } from '@/lib/jwt';
-
+import { getUserFromRequest } from '@/lib/auth';
 export async function GET() {
-  await connectDB();
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get('accessToken')?.value;
-
-  if (!token) {
-    return NextResponse.json({ user: null });
-  }
-
-  const id = await verifyAccessTokenId(token, env.NEXT_JWT_ACCESS_SECRET);
-  if (!id) {
-    return NextResponse.json({ user: null });
-  }
-
-  const user = await User.findById(id).lean();
-  if (!user) {
-    return NextResponse.json({ user: null });
-  }
-
-  return NextResponse.json({
-    user: userToClientPayload(user as unknown as SessionUserDoc),
-  });
+  return Response.json(
+    { user: await getUserFromRequest() },
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }

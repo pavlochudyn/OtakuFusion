@@ -1,4 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { SubtitleItem } from '@/shared/types/PlayerTypes';
 import type { StreamingData } from '@/shared/types/StreamingTypes';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
@@ -10,7 +16,10 @@ import {
   primeWatchStreamResolve,
   resetWatchStreamState,
 } from './watch-stream/watchStreamResolveGuards';
-import { runWatchStreamResolve, trackProviderChange } from './watch-stream/runWatchStreamResolve';
+import {
+  runWatchStreamResolve,
+  trackProviderChange,
+} from './watch-stream/runWatchStreamResolve';
 import type {
   UseWatchStreamReturn,
   WatchResolveOptions,
@@ -24,12 +33,20 @@ export type {
 } from './watch-stream/useWatchStreamTypes';
 
 export function useWatchStream(
-  watchResolveOptions?: WatchResolveOptions,
+  watchResolveOptions?: WatchResolveOptions
 ): UseWatchStreamReturn {
+  const [attempt, retry] = useState(0);
   const [streamInfo, setStreamInfo] = useState<StreamingData | null>(null);
   const [streamUrl, setStreamUrl] = useState<string | null>(null);
   const [buffering, setBuffering] = useState(true);
-  const [streamLoadingMessage, setStreamLoadingMessage] = useState<string | null>(null);
+  const retryStream = useCallback(() => {
+    setStreamUrl(null);
+    setBuffering(true);
+    retry((n) => n + 1);
+  }, []);
+  const [streamLoadingMessage, setStreamLoadingMessage] = useState<
+    string | null
+  >(null);
   const [subtitles, setSubtitles] = useState<SubtitleItem[]>([]);
   const [thumbnail, setThumbnail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,8 +58,11 @@ export function useWatchStream(
   const episodeHasDubRef = useRef(watchResolveOptions?.episodeHasDub);
   const lastResolveProviderRef = useRef<WatchStreamProvider | null>(null);
   const generationKey = buildWatchStreamGenerationKey(watchResolveOptions);
-  const resolveEffectKey = buildWatchStreamResolveEffectKey(watchResolveOptions);
-  const [boundGenerationKey, setBoundGenerationKey] = useState<string | null>(null);
+  const resolveEffectKey =
+    buildWatchStreamResolveEffectKey(watchResolveOptions);
+  const [boundGenerationKey, setBoundGenerationKey] = useState<string | null>(
+    null
+  );
 
   useLayoutEffect(() => {
     resolveOptsRef.current = watchResolveOptions;
@@ -133,9 +153,10 @@ export function useWatchStream(
     };
     // generationKey is encoded in resolveEffectKey when resolve is allowed.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- resolveEffectKey only
-  }, [resolveEffectKey]);
+  }, [resolveEffectKey, attempt]);
 
   return {
+    retryStream,
     streamInfo: streamGenerationStale ? null : streamInfo,
     streamUrl: publicStreamUrl,
     buffering: publicBuffering,

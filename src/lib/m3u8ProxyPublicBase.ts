@@ -1,3 +1,4 @@
+import { shouldProxyOnAppOrigin } from '@/lib/hlsAppProxyHost';
 import { urlIsCrysolineHostedStream } from '@/lib/streamMediaType';
 import { stripOriginFromHeaders } from '@/lib/streamProxyHeaders';
 
@@ -16,13 +17,18 @@ function readM3u8ProxyPublicBase(): string | null {
   return readM3u8ProxyRelayBase();
 }
 
-function resolveM3u8ProxyOrigin(siteOrigin?: string): string {
-  const relayBase = readM3u8ProxyPublicBase();
-  if (relayBase) return relayBase;
+function appProxyOrigin(siteOrigin?: string): string {
   return (
     siteOrigin?.trim() ||
     (typeof window !== 'undefined' ? window.location.origin : 'http://localhost')
   );
+}
+
+function resolveM3u8ProxyOrigin(siteOrigin?: string, streamUrl?: string): string {
+  if (streamUrl && shouldProxyOnAppOrigin(streamUrl)) return appProxyOrigin(siteOrigin);
+  const relayBase = readM3u8ProxyPublicBase();
+  if (relayBase) return relayBase;
+  return appProxyOrigin(siteOrigin);
 }
 
 export function buildM3u8ProxyPlaylistUrl(
@@ -30,7 +36,7 @@ export function buildM3u8ProxyPlaylistUrl(
   headers: Record<string, string>,
   siteOrigin?: string
 ): string {
-  const origin = resolveM3u8ProxyOrigin(siteOrigin);
+  const origin = resolveM3u8ProxyOrigin(siteOrigin, streamUrl);
   const u = new URL(M3U8_PROXY_PATH, `${origin}/`);
   u.searchParams.set('url', streamUrl.trim());
   u.searchParams.set('headers', JSON.stringify(stripOriginFromHeaders(headers)));

@@ -32,7 +32,7 @@ const LEGEND_KEYS = [
 export function ProfileHeatmap({ cells }: ProfileHeatmapProps) {
   const { t } = useTranslation('common');
   const weeks = heatmapWeekColumns(cells);
-  const maxCount = Math.max(1, ...cells.map((c) => c.count));
+  const maxCount = Math.max(0, ...cells.map((c) => c.count));
 
   return (
     <section className="profile-heatmap" aria-label={t('profile.heatmapAria')}>
@@ -45,14 +45,14 @@ export function ProfileHeatmap({ cells }: ProfileHeatmapProps) {
           {DAY_KEYS.map((key, index) => {
             const label = t(`profile.${key}`);
             return (
-            <span
-              key={key}
-              className="profile-heatmap__day-label"
-              style={{ visibility: index % 2 === 1 ? 'visible' : 'hidden' }}
-            >
-              {label}
-            </span>
-          );
+              <span
+                key={key}
+                className="profile-heatmap__day-label"
+                style={{ visibility: index % 2 === 1 ? 'visible' : 'hidden' }}
+              >
+                {label}
+              </span>
+            );
           })}
         </div>
 
@@ -67,8 +67,14 @@ export function ProfileHeatmap({ cells }: ProfileHeatmapProps) {
                   key={cell.dateKey}
                   type="button"
                   className={`profile-heatmap__cell profile-heatmap__cell--l${cell.level}`}
-                  data-tip={t('profile.cellAria', { date: cell.dateKey, count: cell.count })}
-                  aria-label={t('profile.cellAria', { date: cell.dateKey, count: cell.count })}
+                  data-tip={t('profile.cellAria', {
+                    date: cell.dateKey,
+                    count: cell.count,
+                  })}
+                  aria-label={t('profile.cellAria', {
+                    date: cell.dateKey,
+                    count: cell.count,
+                  })}
                 />
               ))}
             </div>
@@ -77,7 +83,9 @@ export function ProfileHeatmap({ cells }: ProfileHeatmapProps) {
       </div>
 
       <div className="profile-heatmap__legend">
-        <span className="profile-heatmap__legend-label">{t('profile.less')}</span>
+        <span className="profile-heatmap__legend-label">
+          {t('profile.less')}
+        </span>
         <div className="profile-heatmap__legend-scale">
           {LEGEND_LEVELS.map((level) => (
             <span
@@ -88,8 +96,12 @@ export function ProfileHeatmap({ cells }: ProfileHeatmapProps) {
             />
           ))}
         </div>
-        <span className="profile-heatmap__legend-label">{t('profile.more')}</span>
-        <span className="profile-heatmap__peak">{t('profile.peak', { count: maxCount })}</span>
+        <span className="profile-heatmap__legend-label">
+          {t('profile.more')}
+        </span>
+        <span className="profile-heatmap__peak">
+          {t('profile.peak', { count: maxCount })}
+        </span>
       </div>
     </section>
   );

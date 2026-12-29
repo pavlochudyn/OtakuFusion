@@ -33,15 +33,15 @@
 .user-menu__panel {
   position: fixed;
   top: 60px;
-  right: 0;
+  right:max(10px,calc((100vw - 1472px)/2));
   z-index: 110;
   width: 17.5rem;
   max-width: min(17.5rem, calc(100vw - 1rem));
   overflow: hidden;
-  border-radius: 0 0 0 0.75rem 0.75rem;
+  border-radius: 15px;
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-top: none;
-  background: #23252b;
+  border-top:1px solid var(--of-border);
+  background: var(--of-surface);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   animation: user-menu-in 0.16s ease-out;
 }

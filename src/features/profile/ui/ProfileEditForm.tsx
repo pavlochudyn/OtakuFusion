@@ -9,12 +9,15 @@ import { ProfileEditIdentitySection } from './profile-edit/ProfileEditIdentitySe
 import { ProfileEditVerifyBanner } from './profile-edit/ProfileEditVerifyBanner';
 import { useProfileEditForm } from './profile-edit/useProfileEditForm';
 import '../profile-edit.scss';
+import { PublicSettings } from '../PublicSettings';
 
 export function ProfileEditForm() {
   const { t } = useTranslation('common');
   const router = useRouter();
   const {
     user,
+    bio,
+    setBio,
     fileInputId,
     username,
     preview,
@@ -36,48 +39,57 @@ export function ProfileEditForm() {
     <div className="profile-edit">
       <div className="profile-edit__intro">
         <h2 className="profile-edit__title">{t('profile.editTitle')}</h2>
-        <p className="profile-edit__subtitle">{t('profile.editSubtitle')}</p>
       </div>
 
-      {!user.isVerified ? (
+      {user.email && !user.isVerified ? (
         <ProfileEditVerifyBanner
           onVerify={() =>
             router.push(
-              `/auth/verification/verify-email?email=${encodeURIComponent(user.email)}`,
+              `/auth/verification/verify-email?email=${encodeURIComponent(user.email)}`
             )
           }
         />
       ) : null}
 
-      <form className="profile-edit__form" onSubmit={handleSave} aria-busy={isLoading}>
+      <form
+        className="profile-edit__form"
+        onSubmit={handleSave}
+        aria-busy={isLoading}
+      >
         <div className="profile-edit__grid">
-          <ProfileEditIdentitySection
-            fileInputId={fileInputId}
-            username={username}
-            usernameError={usernameError}
-            preview={preview}
-            selectedPresetSrc={selectedPresetSrc}
-            avatarUrl={user.avatar}
-            emailInitial={user.email?.[0]?.toUpperCase() ?? '?'}
-            isLoading={isLoading}
-            onAvatarChange={handleAvatarChange}
-            onPresetSelect={handlePresetSelect}
-            onUsernameChange={handleUsernameChange}
-          />
+          <div className="edit-primary">
+            <ProfileEditIdentitySection
+              bio={bio}
+              onBioChange={setBio}
+              fileInputId={fileInputId}
+              username={username}
+              usernameError={usernameError}
+              preview={preview}
+              selectedPresetSrc={selectedPresetSrc}
+              avatarUrl={user.avatar}
+              emailInitial={user.username[0]?.toUpperCase() ?? '?'}
+              isLoading={isLoading}
+              onAvatarChange={handleAvatarChange}
+              onPresetSelect={handlePresetSelect}
+              onUsernameChange={handleUsernameChange}
+            />
 
-          <ProfileEditAccountSection
-            email={user.email}
-            isVerified={user.isVerified}
-            role={user.role}
-          />
+            <ProfileEditFormActions
+              hasChanges={hasChanges}
+              isLoading={isLoading}
+              saveDisabled={saveDisabled}
+              onDiscard={handleDiscard}
+            />
+          </div>
+          <aside>
+            <ProfileEditAccountSection
+              email={user.email}
+              isVerified={user.isVerified}
+              role={user.role}
+            />
+            <PublicSettings />
+          </aside>
         </div>
-
-        <ProfileEditFormActions
-          hasChanges={hasChanges}
-          isLoading={isLoading}
-          saveDisabled={saveDisabled}
-          onDiscard={handleDiscard}
-        />
       </form>
     </div>
   );

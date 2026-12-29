@@ -3,22 +3,23 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import {
-  bindContinueWatchingSyncLifecycle,
-  hydrateContinueWatchingFromServer,
-} from '@/features/watch/lib/continue-watching-sync';
+import { bindContinueWatchingSyncLifecycle } from '@/features/watch/lib/continue-watching-sync';
 import { queryKeys } from '@/lib/query/keys';
 
-let continueWatchingLifecycleBound = false;
+import { toast } from '@/lib/toast';
 
 export function AuthQueryBridge() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (continueWatchingLifecycleBound) return;
-    continueWatchingLifecycleBound = true;
-    bindContinueWatchingSyncLifecycle();
+    const unbind = bindContinueWatchingSyncLifecycle();
+    const failed = () => toast.error('Progress saved on this device only.');
+    window.addEventListener('waySyncFailed', failed);
+    return () => {
+      unbind();
+      window.removeEventListener('waySyncFailed', failed);
+    };
   }, []);
 
   useEffect(() => {
@@ -26,7 +27,6 @@ export function AuthQueryBridge() {
       queryClient.removeQueries({ queryKey: queryKeys.favorites });
       return;
     }
-    void hydrateContinueWatchingFromServer();
   }, [user, queryClient]);
 
   return null;

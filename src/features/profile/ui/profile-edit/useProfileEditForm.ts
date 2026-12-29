@@ -5,7 +5,10 @@ import { useEffect, useId, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { tStatic } from '@/i18n/t';
 import { toast } from '@/lib/toast';
-import { isPresetAvatarSrc, presetIdFromSrc } from '@/shared/constants/preset-avatars';
+import {
+  isPresetAvatarSrc,
+  presetIdFromSrc,
+} from '@/shared/constants/preset-avatars';
 
 import { messageFromResponse, validateUsername } from './profileEditValidation';
 
@@ -18,18 +21,23 @@ export function useProfileEditForm() {
   } = useAuth();
   const fileInputId = useId();
 
+  const [draft, setBio] = useState<string | null>(null);
+  const bio = draft ?? user?.bio ?? '';
+  const bioChanged = bio.trim() !== (user?.bio ?? '');
   const [username, setUsername] = useState(user?.username ?? '');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedPresetSrc, setSelectedPresetSrc] = useState<string | null>(
-    null,
+    null
   );
   const [isLoading, setIsLoading] = useState(false);
   const [usernameError, setUsernameError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (user?.username) setUsername(user.username);
-  }, [user?.username]);
+  const [sourceName, setSourceName] = useState(user?.username);
+  if (sourceName !== user?.username) {
+    setSourceName(user?.username);
+    setUsername(user?.username ?? '');
+  }
 
   useEffect(() => {
     return () => {
@@ -45,7 +53,7 @@ export function useProfileEditForm() {
   const hasAvatarChange = Boolean(avatarFile) || hasPresetChange;
   const hasChanges =
     user !== null &&
-    (trimmedUsername !== user.username || hasAvatarChange);
+    (trimmedUsername !== user.username || hasAvatarChange || bioChanged);
   const saveDisabled = isLoading || !hasChanges || Boolean(usernameError);
 
   function handleAvatarChange(file: File | undefined) {
@@ -69,6 +77,7 @@ export function useProfileEditForm() {
 
   function handleDiscard() {
     if (!user) return;
+    setBio(null);
     setUsername(user.username);
     setAvatarFile(null);
     setSelectedPresetSrc(null);
@@ -92,19 +101,26 @@ export function useProfileEditForm() {
     setProfileNavbarAvatarHold(false);
     let keepNavbarHoldAfterAvatarSuccess = false;
 
+    let savedText = false;
     try {
-      if (trimmedUsername !== user.username) {
+      if (trimmedUsername !== user.username || bioChanged) {
         const usernameRes = await fetch('/api/user/update', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ username: trimmedUsername }),
+          body: JSON.stringify({
+            ...(trimmedUsername !== user.username
+              ? { username: trimmedUsername }
+              : {}),
+            ...(bioChanged ? { bio: bio.trim() } : {}),
+          }),
         });
 
         if (!usernameRes.ok) {
           toast.error(await messageFromResponse(usernameRes));
           return;
         }
+        savedText = true;
       }
 
       if (avatarFile) {
@@ -151,15 +167,22 @@ export function useProfileEditForm() {
       }
 
       await refreshUser();
+      savedText = false;
+      setBio(null);
       setAvatarFile(null);
       setSelectedPresetSrc(null);
       setPreview(null);
-      toast.success(hasAvatarChange ? tStatic('profile.photoUpdated') : tStatic('profile.saved'));
+      toast.success(
+        hasAvatarChange
+          ? tStatic('profile.photoUpdated')
+          : tStatic('profile.saved')
+      );
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Could not save profile.';
       toast.error(message);
     } finally {
+      if (savedText) void refreshUser();
       setIsLoading(false);
       if (!keepNavbarHoldAfterAvatarSuccess) {
         setProfileNavbarAvatarHold(false);
@@ -170,6 +193,8 @@ export function useProfileEditForm() {
 
   return {
     user,
+    bio,
+    setBio,
     fileInputId,
     username,
     preview,

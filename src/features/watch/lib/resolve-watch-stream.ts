@@ -36,7 +36,11 @@ export interface WatchResolveResponse {
     ani_id: string;
     slug: string;
     status: 'verified' | 'suspect';
-    resolved_by: 'cache' | 'direct_anilist' | 'direct_mal' | 'fuzzy_last_resort';
+    resolved_by:
+      | 'cache'
+      | 'direct_anilist'
+      | 'direct_mal'
+      | 'fuzzy_last_resort';
   };
   episode: {
     number: number;
@@ -51,7 +55,12 @@ export interface WatchResolveResponse {
     lang: 'sub' | 'dub';
     server: string;
     request_headers?: Record<string, string>;
-    tracks: Array<{ file: string; kind?: string; label?: string; default?: boolean }>;
+    tracks: Array<{
+      file: string;
+      kind?: string;
+      label?: string;
+      default?: boolean;
+    }>;
   };
   fallback: {
     applied: boolean;
@@ -83,9 +92,11 @@ export async function resolveWatchStream(
   signal?: AbortSignal
 ): Promise<WatchResolveResponse> {
   const query = new URLSearchParams();
-  if (params.anilistId != null) query.set('anilist_id', String(params.anilistId));
+  if (params.anilistId != null)
+    query.set('anilist_id', String(params.anilistId));
   if (params.malId != null) query.set('mal_id', String(params.malId));
-  if (params.providerAniId?.trim()) query.set('ani_id', params.providerAniId.trim());
+  if (params.providerAniId?.trim())
+    query.set('ani_id', params.providerAniId.trim());
   const epToken = params.episodeEpToken?.trim();
   if (epToken) query.set('ep_token', epToken);
   if (params.episodeHasDub === true) query.set('episode_has_dub', '1');
@@ -101,8 +112,10 @@ export async function resolveWatchStream(
   query.set('stream_provider', 'hikka');
   void sp;
 
-  if (params.romajiTitle?.trim()) query.set('romaji_title', params.romajiTitle.trim());
-  if (params.japaneseTitle?.trim()) query.set('japanese_title', params.japaneseTitle.trim());
+  if (params.romajiTitle?.trim())
+    query.set('romaji_title', params.romajiTitle.trim());
+  if (params.japaneseTitle?.trim())
+    query.set('japanese_title', params.japaneseTitle.trim());
   if (params.synonyms?.trim()) query.set('synonyms', params.synonyms.trim());
   if (params.showType?.trim()) query.set('format', params.showType.trim());
   if (params.episodeCount != null && params.episodeCount > 0) {
@@ -114,10 +127,12 @@ export async function resolveWatchStream(
     query.set('playback_audio', playbackAudio);
   }
 
+  const timeout = AbortSignal.timeout(15000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const res = await fetch(`/api/watch/resolve?${query.toString()}`, {
     method: 'GET',
     cache: 'default',
-    signal,
+    signal: requestSignal,
     headers: { accept: 'application/json' },
   });
   const text = await res.text();
@@ -146,7 +161,10 @@ export async function resolveWatchStream(
     throw new Error(reason ? `${message}|${reason}` : message);
   }
   if (json.client_stream && !json.stream?.url?.trim()) {
-    const playback = await completeAnikotoClientStream(json.client_stream, signal);
+    const playback = await completeAnikotoClientStream(
+      json.client_stream,
+      requestSignal
+    );
     return {
       ...json,
       stream: playback.stream,

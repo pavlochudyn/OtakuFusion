@@ -1,0 +1,364 @@
+.profile-shell {
+  .identity-actions a[aria-current] {
+    background: #9474fc20;
+    border-color: #a48bff66;
+    color: #d4caff;
+  }
+  .profile-edit__intro,
+  .profile-settings__intro {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0 0 16px;
+  }
+  .profile-edit__title,
+  .profile-settings__title {
+    font-size: 21px;
+    letter-spacing: -0.03em;
+  }
+  .profile-edit__grid,
+  .profile-settings__grid {
+    grid-template-columns: minmax(0, 1.75fr) minmax(310px, 1fr);
+    align-items: start;
+    gap: 18px;
+  }
+  .profile-edit__grid > aside,
+  .profile-settings__grid > div {
+    display: grid;
+    min-width: 0;
+    gap: 18px;
+  }
+  :is(.profile-edit, .profile-settings) .profile-panel {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(16px, 1.6vw, 23px);
+    border: 1px solid var(--of-border);
+    border-radius: 16px;
+    background: var(--of-surface);
+    font-size: 14px;
+    h3 {
+      font: 700 16px/1.35 var(--of-font-sans);
+      letter-spacing: -0.02em;
+    }
+  }
+  :is(.profile-edit, .profile-settings) :is(input, textarea) {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .profile-edit__label,
+  .profile-settings__label,
+  .profile-edit__picker-series {
+    font-size: 11px;
+    letter-spacing: 0.065em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    small {
+      font-size: 11px;
+      letter-spacing: normal;
+    }
+  }
+  .profile-edit__btn,
+  .profile-settings__btn {
+    min-height: 39px;
+    min-width: 0;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  :is(.profile-edit__btn--primary, .profile-settings__btn--primary):not(
+    :disabled
+  ) {
+    background: var(--way-action);
+    color: white;
+    border-color: transparent;
+    &:hover {
+      filter: brightness(1.13);
+    }
+  }
+  .edit-primary {
+    min-width: 0;
+  }
+  .profile-edit__card {
+    gap: 17px;
+  }
+  .profile-edit__avatar-block {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    border-radius: 13px;
+    background: transparent;
+    gap: 18px;
+  }
+  .profile-edit__avatar-preview {
+    padding: 0;
+    gap: 5px;
+  }
+  .profile-edit__avatar {
+    width: 78px;
+    height: 78px;
+  }
+  .profile-edit__avatar-name,
+  .profile-edit__picker-name,
+  .profile-edit__field-hint,
+  .profile-edit__avatar-hint {
+    font-size: 12px;
+  }
+  .profile-edit__upload-row {
+    align-items: flex-start;
+    border: 0;
+    padding: 0;
+    gap: 8px;
+    &:focus-within .profile-edit__avatar-btn {
+      outline: 2px solid var(--of-accent);
+    }
+  }
+  .profile-edit__avatar-hint {
+    text-align: left;
+  }
+  .edit-fields {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 16px;
+    align-items: start;
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+  }
+  .profile-edit__picker {
+    padding-top: 16px;
+  }
+  .profile-edit__picker-groups {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+  .profile-edit__picker-group {
+    min-width: 0;
+    border-radius: 12px;
+    background: transparent;
+    padding: 12px 6px;
+  }
+  .profile-edit__picker-series {
+    justify-content: center;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  .profile-edit__picker-grid {
+    gap: 6px;
+  }
+  .profile-edit__picker-avatar-wrap {
+    width: min(100%, 64px);
+    min-height: 0;
+    flex: none;
+    height: auto;
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+  .profile-edit__picker-avatar-wrap > img.profile-edit__picker-avatar {
+    position: absolute;
+    inset: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    max-width: none;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+  }
+  .profile-edit__picker-item--active .profile-edit__picker-avatar-wrap {
+    border-color: var(--of-accent);
+    box-shadow: none;
+  }
+  .profile-edit__avatar--preset {
+    box-shadow: none;
+    border-color: var(--of-border);
+  }
+  :is(
+      .identity-actions,
+      .add-bio,
+      .profile-edit__shortcut,
+      .profile-edit__avatar-btn,
+      .connections h3,
+      .profile-settings__card-icon
+    )
+    svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .profile-edit__picker-check {
+    background: var(--of-accent);
+    color: #101424;
+  }
+  .profile-edit__picker-item {
+    gap: 6px;
+    min-width: 0;
+  }
+  .profile-edit__email-value {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  .profile-edit__actions {
+    margin: 12px 0;
+    padding: 0;
+    border: 0;
+    flex-direction: row;
+  }
+  .profile-edit__shortcut-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .profile-edit__shortcut {
+    font-size: 12px;
+    padding: 12px 4px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .connections {
+    h3,
+    div,
+    span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 svg {
+      color: var(--of-accent);
+    }
+    div {
+      justify-content: space-between;
+      margin-top: 18px;
+    }
+    span,
+    button {
+      font-size: 12px;
+      font-weight: 600;
+      background: #37dfb217;
+      color: #6be6c5;
+      border-radius: 20px;
+      padding: 5px 10px;
+    }
+    button {
+      background: #a082ff22;
+      color: var(--of-accent);
+    }
+  }
+  .profile-settings__card-desc,
+  .profile-settings__danger-desc,
+  .external-login p,
+  .profile-settings__tips li {
+    color: var(--of-text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .external-login p {
+    margin-top: 7px;
+  }
+  .profile-settings__swatch-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    padding: 4px;
+  }
+  .profile-settings__swatch {
+    width: 100%;
+    gap: 8px;
+  }
+  .profile-settings__swatch-preview {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px;
+    border-radius: 11px;
+    position: relative;
+    &:before {
+      content: '';
+      height: 7px;
+      width: 28%;
+      border-radius: 6px;
+      background: currentColor;
+      box-shadow:
+        0 11px #ffffff24,
+        0 -11px #ffffff40;
+    }
+  }
+  .profile-settings__swatch-name {
+    font-size: 12px;
+  }
+  .profile-settings__chip-row {
+    flex-wrap: wrap;
+  }
+  .profile-settings__chip {
+    font-size: 12px;
+    border-radius: 10px;
+    min-height: 36px;
+  }
+  .profile-settings__rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 12px;
+  }
+  .profile-settings__danger.profile-panel {
+    border-color: #f9707638;
+    background:
+      linear-gradient(120deg, #ff536009, transparent), var(--of-surface);
+  }
+  .profile-settings__danger-trigger {
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  @media (max-width: 1110px) {
+    .profile-edit__picker-groups,
+    .edit-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .profile-settings__swatch-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 900px) {
+    .profile-edit__grid,
+    .profile-settings__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .edit-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .profile-edit__avatar-block {
+      gap: 12px;
+      padding: 12px;
+    }
+    .profile-edit__avatar {
+      width: 62px;
+      height: 62px;
+    }
+    .profile-edit__picker-series {
+      font-size: 10px;
+    }
+    .profile-edit__avatar-btn {
+      padding: 8px;
+      font-size: 12px;
+    }
+    .profile-edit__btn {
+      padding: 9px;
+      font-size: 12px;
+    }
+    .profile-settings__swatch-row {
+      gap: 7px;
+    }
+    .profile-settings__swatch-name {
+      font-size: 11px;
+    }
+    .profile-edit__shortcut {
+      font-size: 11px;
+    }
+  }
+}

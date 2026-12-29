@@ -30,39 +30,70 @@ export function mapAniListMediaToAnimeInfo(media: AniListMedia): AnimeInfo {
       media.coverImage?.medium ||
       '',
     title: pickTitle(media.title),
-    japanese_title: media.title?.native || media.title?.romaji || pickTitle(media.title),
+    japanese_title:
+      media.title?.native || media.title?.romaji || pickTitle(media.title),
     description: stripHtml(media.description),
     tvInfo: toTvInfo(media),
+    teams: media.teams,
     adultContent: Boolean(media.isAdult),
     genres,
   };
 }
 
-export function mapAniListMediaToAnimeDetails(media: AniListMedia): AnimeResults {
+export function mapAniListMediaToAnimeDetails(
+  media: AniListMedia
+): AnimeResults {
   const base = mapAniListMediaToAnimeInfo(media);
   const studios =
     media.studios?.nodes
       ?.map((item) => item?.name?.trim())
       .filter((name): name is string => Boolean(name)) ?? [];
 
-  const recommendations =
-    filterAniListMediaArray(
-      media.recommendations?.nodes
-        ?.map((item) => item?.mediaRecommendation)
-        .filter((item): item is AniListMedia => Boolean(item)) ?? [],
-    ).map(mapAniListMediaToAnimeInfo);
+  const recommendations = filterAniListMediaArray(
+    media.recommendations?.nodes
+      ?.map((item) => item?.mediaRecommendation)
+      .filter((item): item is AniListMedia => Boolean(item)) ?? []
+  ).map(mapAniListMediaToAnimeInfo);
 
   const related = filterAniListMediaArray(
-    media.relations?.nodes?.filter((item): item is AniListMedia => Boolean(item)) ??
-      [],
+    media.relations?.nodes?.filter(
+      (item): item is AniListMedia =>
+        Boolean(item) && (!item?.type || item.type === 'ANIME')
+    ) ?? []
   ).map(mapAniListMediaToAnimeInfo);
 
   const data: AnimeData = {
+    backdrop: media.bannerImage,
+    trailerId:
+      media.trailer?.site === 'youtube' &&
+      /^[a-zA-Z0-9_-]{11}$/.test(media.trailer.id ?? '')
+        ? (media.trailer.id ?? undefined)
+        : undefined,
+    characters: media.characters?.nodes?.flatMap((c) =>
+      c?.name?.full && c.image?.large
+        ? [{ name: c.name.full, image: c.image.large }]
+        : []
+    ),
+    frames: media.streamingEpisodes
+      ?.flatMap((e) => (e?.thumbnail ? [e.thumbnail] : []))
+      .slice(0, 4),
+    seasonIds: media.relations?.edges
+      ?.filter(
+        (e) =>
+          e.node.type === 'ANIME' &&
+          ['PREQUEL', 'SEQUEL'].includes(e.relationType)
+      )
+      .map((e) => e.node.id),
+    aniveyId: media.aniveyId,
+    titleUk: media.titleUk,
+    teams: media.teams,
     id: String(media.id),
     data_id: media.id,
     mal_id: media.idMal ?? null,
     title: base.title,
-    anilistEpisodeTitles: buildAnilistEpisodeTitleRecord(media.streamingEpisodes),
+    anilistEpisodeTitles: buildAnilistEpisodeTitleRecord(
+      media.streamingEpisodes
+    ),
     romaji_title: media.title?.romaji?.trim() || undefined,
     japanese_title: base.japanese_title,
     poster: base.poster,
@@ -98,10 +129,16 @@ export function mapAniListMediaToAnimeDetails(media: AniListMedia): AnimeResults
   };
 }
 
-export function mapAniListMediaToSearchItem(media: AniListMedia): AnimeSearchItems {
+export function mapAniListMediaToSearchItem(
+  media: AniListMedia
+): AnimeSearchItems {
   const base = mapAniListMediaToAnimeInfo(media);
   return {
     id: base.id,
+    year: media.seasonYear ?? media.startDate?.year,
+    score: media.averageScore,
+    teams: media.teams,
+    titleUk: media.titleUk,
     data_id: base.data_id,
     poster: base.poster,
     title: base.title,
@@ -117,12 +154,13 @@ export function mapAniListMediaToSearchItem(media: AniListMedia): AnimeSearchIte
 
 export function mapAniListMediaToTrending(
   media: AniListMedia,
-  index: number,
+  index: number
 ): TrendingAnime {
   const base = mapAniListMediaToAnimeInfo(media);
   return {
     id: base.id,
     data_id: base.data_id,
+    teams: base.teams,
     number: index + 1,
     poster: base.poster,
     title: base.title,
@@ -131,10 +169,14 @@ export function mapAniListMediaToTrending(
   };
 }
 
-export function mapAniListMediaToSpotlight(media: AniListMedia): SpotlightAnime {
+export function mapAniListMediaToSpotlight(
+  media: AniListMedia
+): SpotlightAnime {
   const base = mapAniListMediaToAnimeInfo(media);
   const description = base.description || '';
-  const synonyms = media.synonyms?.filter((s): s is string => Boolean(s?.trim()));
+  const synonyms = media.synonyms?.filter((s): s is string =>
+    Boolean(s?.trim())
+  );
 
   return {
     id: base.id,
@@ -153,7 +195,9 @@ export function mapAniListMediaToSpotlight(media: AniListMedia): SpotlightAnime 
       typeof media.averageScore === 'number' && media.averageScore > 0
         ? media.averageScore
         : undefined,
-    genres: media.genres?.filter((g): g is string => Boolean(g?.trim())).slice(0, 4),
+    genres: media.genres
+      ?.filter((g): g is string => Boolean(g?.trim()))
+      .slice(0, 4),
     malId:
       typeof media.idMal === 'number' && media.idMal > 0
         ? Math.floor(media.idMal)
@@ -163,7 +207,7 @@ export function mapAniListMediaToSpotlight(media: AniListMedia): SpotlightAnime 
 }
 
 export function mapAniListMediaToNextEpisodeSchedule(
-  media: AniListMedia,
+  media: AniListMedia
 ): NextEpisodeScheduleResult {
   const airingAt = media.nextAiringEpisode?.airingAt;
   const nextEpisode = media.nextAiringEpisode?.episode;

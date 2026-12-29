@@ -1,11 +1,17 @@
+import { catalogSchedule } from '@/lib/api/web-catalog';
 import { isBlockedAnimeMedia } from '@/lib/anime-content-policy';
 import type { ScheduleAnime } from '@/shared/types/GlobalAnimeTypes';
 
 import { anilistRequest } from './client';
 import { pickTitle } from './mediaHelpers';
-import type { AniListAiringPageResponse, AniListAiringScheduleItem } from './types';
+import type {
+  AniListAiringPageResponse,
+  AniListAiringScheduleItem,
+} from './types';
 
-export async function getAniListScheduleByDate(date: string): Promise<ScheduleAnime[]> {
+export async function getAniListScheduleByDate(
+  date: string
+): Promise<ScheduleAnime[]> {
   const start = new Date(`${date}T00:00:00.000Z`);
   const end = new Date(`${date}T23:59:59.999Z`);
   const from = Math.floor(start.getTime() / 1000);
@@ -42,19 +48,22 @@ export async function getAniListScheduleByDate(date: string): Promise<ScheduleAn
     }
   `;
 
-  const data = await anilistRequest<{ Page: AniListAiringPageResponse }>(query, {
-    from,
-    to,
-    page: 1,
-    perPage: 50,
-  });
+  const primary = await catalogSchedule(date);
+  const data = primary
+    ? { Page: primary }
+    : await anilistRequest<{ Page: AniListAiringPageResponse }>(query, {
+        from: from - 1,
+        to: to + 1,
+        page: 1,
+        perPage: 50,
+      });
 
   const schedules = data.Page.airingSchedules ?? [];
 
   return schedules
     .filter(
       (item): item is AniListAiringScheduleItem =>
-        Boolean(item.media?.id) && !isBlockedAnimeMedia(item.media ?? {}),
+        Boolean(item.media?.id) && !isBlockedAnimeMedia(item.media ?? {})
     )
     .map((item) => {
       const airing = new Date((item.airingAt ?? 0) * 1000);
@@ -73,7 +82,9 @@ export async function getAniListScheduleByDate(date: string): Promise<ScheduleAn
         data_id: media?.id ?? 0,
         title: pickTitle(media?.title),
         japanese_title:
-          media?.title?.native || media?.title?.romaji || pickTitle(media?.title),
+          media?.title?.native ||
+          media?.title?.romaji ||
+          pickTitle(media?.title),
         poster,
         ...(formatRaw ? { format: formatRaw } : {}),
         releaseDate,

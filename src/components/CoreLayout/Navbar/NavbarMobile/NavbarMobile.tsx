@@ -1,4 +1,5 @@
 'use client';
+import { WayLogo } from '@/components/WayLogo';
 import { NavLink } from '@/components/NavLink/NavLink';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
@@ -47,8 +48,7 @@ export function NavbarMobile() {
       </div>
 
       <NavLink href="/">
-        <span className="text-[var(--color-brand-orange)]">Otaku</span>
-        Fusion
+        <WayLogo />
       </NavLink>
     </div>
   );

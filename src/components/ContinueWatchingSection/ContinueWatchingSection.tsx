@@ -1,6 +1,7 @@
 'use client';
+import { scopeKey, progressReady } from '@/features/watch/lib/progress-owner';
 
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useSyncExternalStore } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -12,7 +13,6 @@ import {
 import 'swiper/css';
 import 'swiper/css/navigation';
 import './ContinueWatchingSection.scss';
-import type { ContinueWatchingEntry } from '@/shared/types/ContinueWatchingEntry';
 import { useTranslation } from 'react-i18next';
 
 import { ContinueWatchingCard } from './ContinueWatchingCard';
@@ -21,8 +21,25 @@ const STORAGE_KEY = CONTINUE_WATCHING_STORAGE_KEY;
 /** Must match gap in ContinueWatchingSection.scss until `swiper-initialized`. */
 const SPACE_BETWEEN_SLIDES = 12;
 
+function readProgress() {
+  try {
+    if (!progressReady()) return null;
+    return localStorage.getItem(scopeKey(STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+function subscribe(refreshList: () => void) {
+  window.addEventListener('continueWatchingUpdated', refreshList);
+  window.addEventListener('storage', refreshList);
+  return () => {
+    window.removeEventListener('continueWatchingUpdated', refreshList);
+    window.removeEventListener('storage', refreshList);
+  };
+}
 export function ContinueWatchingSection() {
-  const [list, setList] = useState<ContinueWatchingEntry[]>([]);
+  const raw = useSyncExternalStore(subscribe, readProgress, () => null);
+  const list = useMemo(() => parseContinueWatchingList(raw), [raw]);
   const reactId = useId().replace(/:/g, '');
   const prevNavId = `cw-swiper-prev-${reactId}`;
   const nextNavId = `cw-swiper-next-${reactId}`;
@@ -31,30 +48,8 @@ export function ContinueWatchingSection() {
       prevEl: `#${prevNavId}`,
       nextEl: `#${nextNavId}`,
     }),
-    [prevNavId, nextNavId],
+    [prevNavId, nextNavId]
   );
-
-  const refreshList = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    setList(parseContinueWatchingList(localStorage.getItem(STORAGE_KEY)));
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) refreshList();
-    });
-    window.addEventListener('continueWatchingUpdated', refreshList);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY || e.key === null) refreshList();
-    };
-    window.addEventListener('storage', onStorage);
-    return () => {
-      cancelled = true;
-      window.removeEventListener('continueWatchingUpdated', refreshList);
-      window.removeEventListener('storage', onStorage);
-    };
-  }, [refreshList]);
 
   const { t } = useTranslation('common');
 
@@ -63,7 +58,9 @@ export function ContinueWatchingSection() {
   return (
     <section className="continue-watching-section w-full px-4 md:px-6 lg:px-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-title text-brand-text-primary">{t('home.continueWatching')}</h2>
+        <h2 className="text-title text-brand-text-primary">
+          {t('home.continueWatching')}
+        </h2>
       </div>
       <div className="continue-watching-slider relative overflow-hidden">
         <button

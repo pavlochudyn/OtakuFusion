@@ -1,5 +1,6 @@
 'use client';
 
+import { WayLogo } from '@/components/WayLogo';
 import { useTranslation } from 'react-i18next';
 
 import { CategoryList } from '@/components/CategoryList/CategoryList';
@@ -14,8 +15,7 @@ export const NavbarDesktop = () => {
     <div className="navbar__desktop">
       <div className="navbar__desktop-list">
         <NavLink href="/">
-          <span className="text-[var(--color-brand-orange)]">Otaku</span>
-          Fusion
+          <WayLogo />
         </NavLink>
       </div>
       <div className="navbar__desktop-list navbar__desktop-list--discover">

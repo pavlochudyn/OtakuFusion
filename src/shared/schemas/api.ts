@@ -80,6 +80,7 @@ export const ContinueWatchingEntrySchema = z.object({
     .optional()
     .transform((v) => (v === 'anikoto' ? 'hikka' : v)),
   streamLang: z.enum(['sub', 'dub']).optional(),
+  subtitle:z.string().max(200).optional(),
   playbackAudio: z.enum(['uk', 'ja', 'en']).optional(),
 });
 

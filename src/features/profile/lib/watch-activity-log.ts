@@ -1,3 +1,5 @@
+import { syncCompletion } from '@/features/watch/lib/continue-watching-sync';
+import { scopeKey } from '@/features/watch/lib/progress-owner';
 export const WATCH_ACTIVITY_STORAGE_KEY = 'watchActivityLog';
 const MAX_ENTRIES = 600;
 const DUPLICATE_WINDOW_MS = 60 * 60 * 1000;
@@ -68,7 +70,7 @@ function readRawLog(): WatchActivityEntry[] {
   if (typeof window === 'undefined') return [];
   try {
     const parsed: unknown = JSON.parse(
-      localStorage.getItem(WATCH_ACTIVITY_STORAGE_KEY) || '[]',
+      localStorage.getItem(scopeKey(WATCH_ACTIVITY_STORAGE_KEY)) || '[]'
     );
     if (!Array.isArray(parsed)) return [];
     const valid: WatchActivityEntry[] = [];
@@ -83,7 +85,10 @@ function readRawLog(): WatchActivityEntry[] {
 }
 
 function persistLog(entries: WatchActivityEntry[]): void {
-  localStorage.setItem(WATCH_ACTIVITY_STORAGE_KEY, JSON.stringify(entries));
+  localStorage.setItem(
+    scopeKey(WATCH_ACTIVITY_STORAGE_KEY),
+    JSON.stringify(entries)
+  );
   window.dispatchEvent(new Event('watchActivityUpdated'));
 }
 
@@ -135,6 +140,7 @@ export function appendWatchActivity(input: AppendWatchActivityInput): void {
   };
 
   const next = dedupeEntries([entry, ...current]).slice(0, MAX_ENTRIES);
+  syncCompletion(entry);
   persistLog(next);
 }
 
@@ -144,7 +150,7 @@ export function countWatchedEpisodesInStorage(): number {
   try {
     for (let i = 0; i < localStorage.length; i += 1) {
       const key = localStorage.key(i);
-      if (!key?.startsWith('watched-')) continue;
+      if (!key?.startsWith(scopeKey('watched-'))) continue;
       const raw = localStorage.getItem(key);
       if (!raw) continue;
       const parsed: unknown = JSON.parse(raw);

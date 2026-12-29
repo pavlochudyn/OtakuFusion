@@ -1,10 +1,11 @@
+import { scopeKey } from '@/features/watch/lib/progress-owner';
 import { normalizeEpisodeStorageKey } from '@/shared/utils/episodeUtils';
 
 const SESSION_STORAGE_KEY = 'otakufusion-pending-resume-v1';
 const SESSION_TTL_MS = 15 * 60 * 1000;
 
 function resumeKey(animeId: string, episodeId: string): string {
-  return `${animeId.trim()}:${episodeId.trim()}`;
+  return scopeKey(`${animeId.trim()}:${episodeId.trim()}`);
 }
 
 const pendingResumeSeconds = new Map<string, number>();
@@ -17,10 +18,12 @@ interface SessionResumeEntry {
 function readSessionResumeMap(): Record<string, SessionResumeEntry> {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    const raw = sessionStorage.getItem(scopeKey(SESSION_STORAGE_KEY));
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, SessionResumeEntry>) : {};
+    return parsed && typeof parsed === 'object'
+      ? (parsed as Record<string, SessionResumeEntry>)
+      : {};
   } catch {
     return {};
   }
@@ -30,10 +33,10 @@ function writeSessionResumeMap(map: Record<string, SessionResumeEntry>): void {
   if (typeof window === 'undefined') return;
   try {
     if (Object.keys(map).length === 0) {
-      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(scopeKey(SESSION_STORAGE_KEY));
       return;
     }
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(map));
+    sessionStorage.setItem(scopeKey(SESSION_STORAGE_KEY), JSON.stringify(map));
   } catch {
     /* quota / private mode */
   }
@@ -48,7 +51,10 @@ function readSessionResume(key: string): number | undefined {
 
 function writeSessionResume(key: string, positionSeconds: number): void {
   const map = readSessionResumeMap();
-  map[key] = { positionSeconds: Math.floor(positionSeconds), savedAt: Date.now() };
+  map[key] = {
+    positionSeconds: Math.floor(positionSeconds),
+    savedAt: Date.now(),
+  };
   writeSessionResumeMap(map);
 }
 
@@ -62,7 +68,7 @@ function deleteSessionResume(key: string): void {
 function resolveEpisodeKey(
   animeId: string,
   episodeId: string,
-  episodeNum?: number | null,
+  episodeNum?: number | null
 ): { animeKey: string; episodeKey: string; mapKey: string } | null {
   const animeKey = animeId.trim();
   const episodeKey = normalizeEpisodeStorageKey(episodeId, episodeNum);
@@ -73,7 +79,7 @@ function resolveEpisodeKey(
 export function peekPendingPlaybackResume(
   animeId: string,
   episodeId: string,
-  episodeNum?: number | null,
+  episodeNum?: number | null
 ): number | undefined {
   const resolved = resolveEpisodeKey(animeId, episodeId, episodeNum);
   if (!resolved) return undefined;
@@ -88,10 +94,11 @@ export function setPendingPlaybackResume(
   animeId: string,
   episodeId: string,
   positionSeconds: number,
-  episodeNum?: number | null,
+  episodeNum?: number | null
 ): void {
   const resolved = resolveEpisodeKey(animeId, episodeId, episodeNum);
-  if (!resolved || !Number.isFinite(positionSeconds) || positionSeconds < 0) return;
+  if (!resolved || !Number.isFinite(positionSeconds) || positionSeconds < 0)
+    return;
 
   const value = Math.floor(positionSeconds);
   pendingResumeSeconds.set(resolved.mapKey, value);
@@ -101,13 +108,14 @@ export function setPendingPlaybackResume(
 export function consumePendingPlaybackResume(
   animeId: string,
   episodeId: string,
-  episodeNum?: number | null,
+  episodeNum?: number | null
 ): number | undefined {
   const resolved = resolveEpisodeKey(animeId, episodeId, episodeNum);
   if (!resolved) return undefined;
 
   const value =
-    pendingResumeSeconds.get(resolved.mapKey) ?? readSessionResume(resolved.mapKey);
+    pendingResumeSeconds.get(resolved.mapKey) ??
+    readSessionResume(resolved.mapKey);
   if (value == null) return undefined;
 
   pendingResumeSeconds.delete(resolved.mapKey);

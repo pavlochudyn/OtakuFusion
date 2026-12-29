@@ -19,13 +19,19 @@ const TEAM_PRIORITY = [
 
 function isSubtitleTeamName(name: string): boolean {
   const n = name.toLowerCase();
-  return n.includes('субтитр') || n.includes('subtitle');
+  return /[сc]убтитр|subtitle|subs?(?:$|[\\s|()_-])/iu.test(n);
 }
 
 function pickSource(watch: HikkaWatchV2Response): HikkaWatchSource | null {
   for (const key of SOURCE_ORDER) {
     const block = watch[key];
-    if (block?.teams && Object.keys(block.teams).length > 0) return key;
+    if (
+      block?.teams &&
+      Object.entries(block.teams).some(
+        ([team, data]) => !isSubtitleTeamName(team) && data.episodes?.length
+      )
+    )
+      return key;
   }
   return null;
 }
@@ -60,10 +66,16 @@ export interface HikkaCatalogPick {
   source: HikkaWatchSource;
   team: string;
   teamLogo: string | null;
-  availableTeams: Array<{ source: HikkaWatchSource; team: string; episodeCount: number }>;
+  availableTeams: Array<{
+    source: HikkaWatchSource;
+    team: string;
+    episodeCount: number;
+  }>;
 }
 
-export function pickDefaultHikkaCatalog(watch: HikkaWatchV2Response): HikkaCatalogPick | null {
+export function pickDefaultHikkaCatalog(
+  watch: HikkaWatchV2Response
+): HikkaCatalogPick | null {
   const source = pickSource(watch);
   if (!source) return null;
   const block = watch[source];
@@ -78,7 +90,12 @@ export function pickDefaultHikkaCatalog(watch: HikkaWatchV2Response): HikkaCatal
     for (const [teamName, data] of Object.entries(srcBlock.teams)) {
       if (isSubtitleTeamName(teamName)) continue;
       const count = data?.episodes?.length ?? 0;
-      if (count > 0) availableTeams.push({ source: src, team: teamName, episodeCount: count });
+      if (count > 0)
+        availableTeams.push({
+          source: src,
+          team: teamName,
+          episodeCount: count,
+        });
     }
   }
 
@@ -99,7 +116,8 @@ export function mapHikkaTeamEpisodes(
   for (const row of sorted) {
     const epNo = Math.floor(Number(row.episode));
     const pageUrl = row.video_url?.trim() ?? '';
-    if (!Number.isFinite(epNo) || epNo <= 0 || !pageUrl.startsWith('http')) continue;
+    if (!Number.isFinite(epNo) || epNo <= 0 || !pageUrl.startsWith('http'))
+      continue;
     const epToken = encodeHikkaEpToken({
       source: pick.source,
       team: pick.team,

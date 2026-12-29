@@ -22,13 +22,16 @@ export function InitialLoader({
 }: InitialLoaderProps) {
   return (
     <div
+      role="status"
+      aria-busy="true"
+      aria-label="Loading"
       className={cn(
         'loader-wrapper',
         variant === 'container' && 'loader-wrapper--container',
-        className,
+        className
       )}
     >
-      <LoaderSpinner />
+      <span className="way-progress" aria-hidden="true" />
     </div>
   );
 }

@@ -12,8 +12,8 @@ export function AppToaster() {
       richColors
       position="top-center"
       closeButton
-      offset={0}
-      gap={0}
+      offset={72}
+      gap={10}
       visibleToasts={3}
       toastOptions={{
         duration: 4000,

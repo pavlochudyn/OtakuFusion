@@ -21,7 +21,7 @@ export function playM3u8(
   video: HTMLVideoElement,
   url: string,
   art: Artplayer,
-  hooks?: PlayM3u8Hooks,
+  hooks?: PlayM3u8Hooks
 ): void {
   video.crossOrigin = 'anonymous';
 
@@ -42,16 +42,16 @@ export function playM3u8(
     const hls = new Hls({
       enableWorker: false,
       preferManagedMediaSource: false,
-      manifestLoadingMaxRetry: 3,
-      levelLoadingMaxRetry: 4,
-      fragLoadingMaxRetry: 8,
-      fragLoadingMaxRetryTimeout: 120000,
+      manifestLoadingMaxRetry: 0,
+      levelLoadingMaxRetry: 1,
+      fragLoadingMaxRetry: 2,
+      fragLoadingMaxRetryTimeout: 5000,
       manifestLoadingRetryDelay: 800,
       levelLoadingRetryDelay: 1000,
       fragLoadingRetryDelay: 2000,
       manifestLoadingTimeOut: 12000,
       levelLoadingTimeOut: 10000,
-      fragLoadingTimeOut: 45000,
+      fragLoadingTimeOut: 15000,
       maxBufferLength: 30,
       maxMaxBufferLength: 60,
       maxBufferSize: 80 * 1024 * 1024,
@@ -65,7 +65,7 @@ export function playM3u8(
       abrBandWidthFactor: 0.95,
       maxStarvationDelay: 8,
       maxLoadingDelay: 8,
-      abrEwmaDefaultEstimate: 12_000_000,
+      abrEwmaDefaultEstimate: 3_000_000,
       backBufferLength: 30,
     });
     hooks?.onHlsBeforeLoad?.(hls);

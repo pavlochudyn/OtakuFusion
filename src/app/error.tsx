@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ErrorState } from '@/components/ui/states/ErrorState';
 
-export default function Error() {
+export default function Error({ reset }: { reset: () => void }) {
   const router = useRouter();
   const { t } = useTranslation('common');
   return (
@@ -13,7 +13,10 @@ export default function Error() {
       fullPage
       message={t('empty.pageFailed')}
       showRetry
-      onRetry={() => router.refresh()}
+      onRetry={() => {
+        reset();
+        router.refresh();
+      }}
     />
   );
 }

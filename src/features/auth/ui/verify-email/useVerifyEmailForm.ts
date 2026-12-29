@@ -17,25 +17,27 @@ interface UseVerifyEmailFormParams {
 }
 
 async function refreshAuthSession(refreshUser: () => Promise<void>) {
-  await fetch('/api/auth/refresh', {
-    method: 'POST',
-    credentials: 'include',
-  });
+
   await refreshUser();
 }
 
-export function useVerifyEmailForm({ initialEmail, onVerified }: UseVerifyEmailFormParams) {
+export function useVerifyEmailForm({
+  initialEmail,
+  onVerified,
+}: UseVerifyEmailFormParams) {
   const { user, refreshUser } = useAuth();
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
-  const [time, setTime] = useState(RESEND_COOLDOWN_SEC);
+  const [time, setTime] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [codeError, setCodeError] = useState(false);
   const [emailError, setEmailError] = useState(false);
 
-  useEffect(() => {
+  const [sourceEmail, setSourceEmail] = useState(initialEmail);
+  if (sourceEmail !== initialEmail) {
+    setSourceEmail(initialEmail);
     setEmail(initialEmail);
-  }, [initialEmail]);
+  }
 
   useEffect(() => {
     if (time <= 0) return;

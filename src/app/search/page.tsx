@@ -11,7 +11,7 @@ export default async function SearchPage({
 
   return (
     <Suspense fallback={<SearchSkeleton />}>
-      <SearchView initialKeyword={keyword} />
+      <SearchView key={keyword} initialKeyword={keyword} />
     </Suspense>
   );
 }

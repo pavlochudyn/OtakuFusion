@@ -1,3 +1,4 @@
+import { applyCaptionStyle } from '../playback-preferences/captionStyle';
 import type Artplayer from 'artplayer';
 import type { SubtitleItem } from '@/shared/types/PlayerTypes';
 
@@ -7,7 +8,10 @@ import {
   writeSubtitlePreference,
 } from '../playerPlaybackPreferences';
 import { resolveAssetPlaybackUrl } from '../playerStream';
-import { patchTracksPanelModel, type TracksSubtitleOption } from './tracksPanelModel';
+import {
+  patchTracksPanelModel,
+  type TracksSubtitleOption,
+} from './tracksPanelModel';
 
 export interface ResolvedSubtitleTracks {
   playable: Array<SubtitleItem & { file: string }>;
@@ -18,11 +22,9 @@ export function resolveAndApplySubtitles(
   art: Artplayer,
   subtitles: SubtitleItem[] | null,
   streamLang: 'sub' | 'dub' | null,
-  assetRequestHeaders: Record<string, string>,
+  assetRequestHeaders: Record<string, string>
 ): ResolvedSubtitleTracks {
-  art.subtitle.style({
-    fontSize: (art.width > 500 ? art.width * 0.02 : art.width * 0.03) + 'px',
-  });
+  applyCaptionStyle(art);
 
   const playable = (subtitles ?? [])
     .map((sub) => ({
@@ -33,7 +35,7 @@ export function resolveAndApplySubtitles(
 
   const defaultEnglishSub =
     playable.find(
-      (sub) => sub.label.toLowerCase().includes('english') && sub.default,
+      (sub) => sub.label.toLowerCase().includes('english') && sub.default
     ) || playable.find((sub) => sub.label.toLowerCase().includes('english'));
 
   const subPref = readSubtitlePreference();
@@ -46,7 +48,8 @@ export function resolveAndApplySubtitles(
   if (shouldShowSub) {
     if (subPref?.mode === 'on' && subPref.label.trim()) {
       const match = playable.find(
-        (s) => s.label.trim().toLowerCase() === subPref.label.trim().toLowerCase(),
+        (s) =>
+          s.label.trim().toLowerCase() === subPref.label.trim().toLowerCase()
       );
       active = match ?? defaultEnglishSub ?? playable[0] ?? null;
     } else {
@@ -93,7 +96,9 @@ export function resolveAndApplySubtitles(
         });
         return;
       }
-      const picked = playable.find((sub) => sub.label.trim().toLowerCase() === id);
+      const picked = playable.find(
+        (sub) => sub.label.trim().toLowerCase() === id
+      );
       if (!picked) return;
       art.subtitle.switch(picked.file, { name: picked.label });
       art.subtitle.show = true;

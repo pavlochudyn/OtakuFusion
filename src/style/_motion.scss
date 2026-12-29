@@ -1,0 +1,11 @@
+// Allow a user to explicitly opt in or out without changing the OS.
+@mixin enabled {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-way-motion='off']) {
+      @content;
+    }
+  }
+  :root[data-way-motion='on'] {
+    @content;
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { ErrorState } from '@/components/ui/states/ErrorState';
 import { useTranslation } from 'react-i18next';
 
 import { ANIME_SEARCH_MIN_QUERY_LENGTH } from '@/lib/api/anime-search';
@@ -20,6 +21,7 @@ interface SearchDataProps {
   results: AnimeSearchItems[] | undefined;
   isPending: boolean;
   isError: boolean;
+  onRetry: () => void;
   isFetching: boolean;
   isTyping?: boolean;
 }
@@ -29,6 +31,7 @@ export function SearchData({
   results,
   isPending,
   isError,
+  onRetry,
   isFetching,
   isTyping = false,
 }: SearchDataProps) {
@@ -52,9 +55,10 @@ export function SearchData({
     return <SearchSkeleton />;
   }
 
-  if (isError && !results) {
+  if (isError && !results?.length) {
     return (
-      <SearchStatus
+      <ErrorState
+        onRetry={onRetry}
         title={t('search.unavailable')}
         message={t('search.unavailableHint')}
       />

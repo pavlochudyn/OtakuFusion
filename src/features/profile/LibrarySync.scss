@@ -1,0 +1,40 @@
+.way-sync {
+  margin-top: 18px;
+  border-top: 1px solid var(--of-border);
+  padding-top: 16px;
+  h4,
+  a {
+    font-size: 14px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  p {
+    font-size: 13px;
+    color: var(--of-text-muted);
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    max-height: 52vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  li {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--of-border);
+  }
+  button {
+    margin: 4px 5px 4px 0;
+    min-height: 34px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) {
+    background: var(--way-action);
+    color: white;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+}

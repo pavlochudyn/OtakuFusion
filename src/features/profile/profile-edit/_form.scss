@@ -56,9 +56,9 @@
 }
 
 .profile-edit__avatar--preset {
-  border-color: rgb(244 117 33 /  0.75);
+  border-color: rgb(159 122 255 /  0.75);
   box-shadow:
-    0 0 0 4px rgb(244 117 33 /  0.14),
+    0 0 0 4px rgb(159 122 255 /  0.14),
     0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
@@ -160,9 +160,9 @@
 }
 
 .profile-edit__picker-item--active .profile-edit__picker-avatar-wrap {
-  border-color: rgb(244 117 33 /  0.9);
-  box-shadow: 0 0 0 3px rgb(244 117 33 /  0.16);
-  background: rgb(244 117 33 /  0.08);
+  border-color: rgb(159 122 255 /  0.9);
+  box-shadow: 0 0 0 3px rgb(159 122 255 /  0.16);
+  background: rgb(159 122 255 /  0.08);
 }
 
 .profile-edit__picker-avatar {
@@ -234,8 +234,8 @@
 }
 
 .profile-edit__avatar-btn:hover {
-  background: rgb(244 117 33 /  0.16);
-  border-color: rgb(244 117 33 /  0.45);
+  background: rgb(159 122 255 /  0.16);
+  border-color: rgb(159 122 255 /  0.45);
 }
 
 .profile-edit__avatar-hint {
@@ -273,8 +273,8 @@
 }
 
 .profile-edit__input:focus {
-  border-color: rgb(244 117 33 /  0.65);
-  box-shadow: 0 0 0 3px rgb(244 117 33 /  0.15);
+  border-color: rgb(159 122 255 /  0.65);
+  box-shadow: 0 0 0 3px rgb(159 122 255 /  0.15);
 }
 
 .profile-edit__input--error {
@@ -337,8 +337,8 @@
 
 .profile-edit__badge--admin {
   color: #fde68a;
-  background: rgb(244 117 33 /  0.12);
-  border-color: rgb(244 117 33 /  0.35);
+  background: rgb(159 122 255 /  0.12);
+  border-color: rgb(159 122 255 /  0.35);
 }
 
 .profile-edit__shortcuts {
@@ -377,8 +377,8 @@
 
 .profile-edit__shortcut:hover {
   color: var(--of-text);
-  border-color: rgb(244 117 33 /  0.4);
-  background: rgb(244 117 33 /  0.08);
+  border-color: rgb(159 122 255 /  0.4);
+  background: rgb(159 122 255 /  0.08);
 }
 
 .profile-edit__actions {

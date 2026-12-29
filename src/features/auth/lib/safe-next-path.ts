@@ -15,6 +15,7 @@ export function sanitizeNextPath(raw: unknown): string | null {
 
   const decoded = decodeOnce(raw.trim());
   if (!decoded || decoded.length > MAX_NEXT_PATH_LENGTH) return null;
+  if (/[\r\n\t]/.test(decoded)) return null;
   if (!decoded.startsWith('/')) return null;
   if (decoded.startsWith('//') || decoded.startsWith('/\\')) return null;
   if (decoded.includes('\\') || decoded.includes('://')) return null;

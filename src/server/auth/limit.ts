@@ -1,0 +1,23 @@
+const buckets = new Map<string, { n: number; end: number }>();
+export function limited(req: Request, kind: string, max: number) {
+  const now = Date.now();
+  const ip =
+    process.env.TRUST_PROXY_IP === '1'
+      ? req.headers.get('x-real-ip')?.slice(0, 64)
+      : null;
+  const key = kind + ':' + (ip || 'shared');
+  if (buckets.size > 5000) {
+    for (const [k, v] of buckets) if (v.end <= now) buckets.delete(k);
+  }
+  if (!buckets.has(key) && buckets.size > 5000) return true;
+  let b = buckets.get(key);
+  if (!b || b.end <= now) {
+    b = { n: 0, end: now + 60000 };
+    buckets.set(key, b);
+  }
+  return ++b.n > max;
+}
+export function sameOrigin(req: Request) {
+  const origin = req.headers.get('origin');
+  return !!origin && origin === new URL(process.env.AUTH_URL || req.url).origin;
+}

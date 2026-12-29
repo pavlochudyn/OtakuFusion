@@ -99,7 +99,7 @@
 
 .profile-panel {
   padding: 1.125rem 1.25rem;
-  border-radius: 1rem;
+  border-radius: var(--of-radius-xl);
   border: 1px solid var(--of-border);
   background: var(--of-surface);
 }

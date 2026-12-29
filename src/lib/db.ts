@@ -1,13 +1,7 @@
 import mongoose from 'mongoose';
-import { env } from '@/lib/env';
-export const connectDB = async () => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      return;
-    }
-
-    await mongoose.connect(env.MONGODB_URI);
-  } catch (error) {
-    console.error('MongoDB connection error:', error);
-  }
-};
+export async function connectDB() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGODB_URI)
+    throw Error('Discussion database not configured');
+  await mongoose.connect(process.env.MONGODB_URI);
+}

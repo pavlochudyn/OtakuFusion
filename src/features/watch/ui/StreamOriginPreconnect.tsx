@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 
-import { getStreamFullUrl, getStreamHeaders } from '@/features/player/ui/playerStream';
+import { getStreamFullUrl } from '@/features/player/ui/player-stream/streamPlaybackUrl';
+import { getStreamHeaders } from '@/features/player/ui/player-stream/streamHeaders';
 import type { StreamingData } from '@/shared/types/StreamingTypes';
 
 function playbackUrlToOrigin(playbackUrl: string): string | null {

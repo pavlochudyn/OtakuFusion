@@ -24,7 +24,6 @@ export interface MountArtplayerInstanceParams {
   userPausedRef: React.MutableRefObject<boolean>;
   artRef: React.RefObject<HTMLDivElement | null>;
   onPlaybackErrorRef: React.MutableRefObject<(() => void) | undefined>;
-  syncLanguageMenuIfReady: () => void;
   attachEpisodeEndedHandler: (art: Artplayer) => void;
   attachPlaybackSurfaceOnReady: (art: Artplayer) => { clear: () => void };
   artInstanceRef: React.MutableRefObject<Artplayer | null>;
@@ -51,7 +50,6 @@ export function mountArtplayerInstance({
   userPausedRef,
   artRef,
   onPlaybackErrorRef,
-  syncLanguageMenuIfReady,
   attachEpisodeEndedHandler,
   attachPlaybackSurfaceOnReady,
   artInstanceRef,
@@ -63,14 +61,20 @@ export function mountArtplayerInstance({
   episodeNum,
   episodeTitle,
 }: MountArtplayerInstanceParams): MountArtplayerInstanceResult {
+  // HLS owns recovery. Artplayer must not restart the same URL on video:error.
+  Artplayer.RECONNECT_TIME_MAX = 0;
   let suppressPlaybackError = false;
   let clearSurfaceReady: (() => void) | null = null;
 
   const headers = getStreamHeaders(streamInfo, streamUrl);
   const fullURL = getStreamFullUrl(streamUrl, headers);
-  const playerMediaType = inferArtplayerMediaType(streamUrl, streamInfo, fullURL);
+  const playerMediaType = inferArtplayerMediaType(
+    streamUrl,
+    streamInfo,
+    fullURL
+  );
   const useManualStreamQuality = Boolean(
-    streamInfo?.qualityVariants && streamInfo.qualityVariants.length > 1,
+    streamInfo?.qualityVariants && streamInfo.qualityVariants.length > 1
   );
 
   const hlsRuntime = buildArtplayerHlsRuntime({
@@ -89,7 +93,7 @@ export function mountArtplayerInstance({
     volume: 1,
     setting: false,
     playbackRate: false,
-    pip: false,
+    pip: !!document.pictureInPictureEnabled && window.innerWidth >= 640,
     hotkey: false,
     fullscreen: true,
     mutex: true,
@@ -105,7 +109,7 @@ export function mountArtplayerInstance({
       userPausedRef,
       (hls, player) => hlsRuntime.onM3u8HlsInstance(hls, player),
       hlsRuntime.onM3u8HlsBeforeLoad,
-      useManualStreamQuality,
+      useManualStreamQuality
     ),
   });
 
@@ -134,13 +138,12 @@ export function mountArtplayerInstance({
       streamInfo?.skipSegments,
       streamInfo,
       streamUrl,
-      resumeTargetSeconds,
+      resumeTargetSeconds
     );
     attachNowPlayingOverlay(art, {
       title: animeTitle?.trim() ?? '',
       episodeLabel: formatNowPlayingEpisode(episodeNum, episodeTitle),
     });
-    syncLanguageMenuIfReady();
     attachStreamQualityMenu(art, streamInfo ?? null, streamUrl);
     attachArtplayerSkipSegmentsOnReady(art, streamInfo?.skipSegments);
     hlsRuntime.attachQualityPersistenceOnReady(art);

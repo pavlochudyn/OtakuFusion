@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        'User-Agent': 'OtakuFusion/1.0 (Next.js AniList proxy)',
+        'User-Agent': 'AniVey/1.0 (Next.js AniList proxy)',
       },
       body: JSON.stringify({
         query,

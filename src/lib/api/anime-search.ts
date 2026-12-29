@@ -1,5 +1,8 @@
 import { filterAniListMediaArray } from '@/lib/anime-content-policy';
-import { getAniListSearchPage, mapAniListMediaToSearchItem } from '@/lib/anilist';
+import {
+  getAniListSearchPage,
+  mapAniListMediaToSearchItem,
+} from '@/lib/anilist';
 import type { AnimeSearchItems } from '@/shared/types/AnimeSearchTypes';
 import {
   filterAnimeSearchResults,
@@ -18,12 +21,19 @@ type SearchMedia = NonNullable<
   Awaited<ReturnType<typeof getAniListSearchPage>>['media']
 >[number] & { id: number };
 
-async function fetchSearchPool(search: string, page = 1): Promise<SearchMedia[]> {
-  const result = await getAniListSearchPage({
-    search,
-    page,
-    perPage: SEARCH_FETCH_PER_PAGE,
-  });
+async function fetchSearchPool(
+  search: string,
+  signal?: AbortSignal,
+  page = 1
+): Promise<SearchMedia[]> {
+  const result = await getAniListSearchPage(
+    {
+      search,
+      page,
+      perPage: SEARCH_FETCH_PER_PAGE,
+    },
+    signal
+  );
   return filterAniListMediaArray(result.media ?? []).filter(
     (m): m is SearchMedia => typeof m.id === 'number' && Number.isFinite(m.id)
   );
@@ -48,30 +58,36 @@ function buildSearchTerms(query: string): string[] {
   return terms.slice(0, MAX_SEARCH_API_CALLS);
 }
 
-async function collectSearchPool(query: string): Promise<SearchMedia[]> {
+async function collectSearchPool(
+  query: string,
+  signal?: AbortSignal
+): Promise<SearchMedia[]> {
   const byId = new Map<number, SearchMedia>();
   const isShortQuery = query.length <= SHORT_QUERY_MAX_LEN;
 
   for (const term of buildSearchTerms(query)) {
-    const batch = await fetchSearchPool(term);
+    const batch = await fetchSearchPool(term, signal);
     for (const item of batch) byId.set(item.id, item);
     if (byId.size >= SEARCH_FETCH_PER_PAGE) break;
-    if (isShortQuery) break;
-  }
-
-  if (!isShortQuery && byId.size < 8 && query.length <= 4) {
-    const page2 = await fetchSearchPool(query, 2);
-    for (const item of page2) byId.set(item.id, item);
+    if (isShortQuery || byId.size > 0) break;
   }
 
   return [...byId.values()];
 }
 
-export async function getAnimeSearch(query: string): Promise<AnimeSearchItems[]> {
+export async function getAnimeSearch(
+  query: string,
+  signal?: AbortSignal
+): Promise<AnimeSearchItems[]> {
   const trimmed = normalizeAnimeSearchQuery(query);
-  if (!trimmed || trimmed.length < ANIME_SEARCH_MIN_QUERY_LENGTH) return [];
+  if (
+    trimmed.length > 100 ||
+    !trimmed ||
+    trimmed.length < ANIME_SEARCH_MIN_QUERY_LENGTH
+  )
+    return [];
 
-  const pool = await collectSearchPool(trimmed);
+  const pool = await collectSearchPool(trimmed, signal);
   if (pool.length === 0) return [];
 
   const ranked = rankAnimeSearchMedia(pool, trimmed);

@@ -5,9 +5,7 @@
   /* Banner + info (full red-outline area on CR) */
   --watch-hero-height: clamp(560px, 92svh, 1040px);
 
-  @media (max-width: 767px) {
-    --watch-hero-height: min(92svh, 640px);
-  }
+
   --watch-hero-accent-border: rgb(255 255 255 / 0.14);
   --watch-hero-accent-tint: rgb(0 0 0 / 0.35);
   --watch-hero-accent: var(--color-brand-orange, #f47521);
@@ -20,6 +18,10 @@
   overflow: hidden;
   background: #000;
   box-sizing: border-box;
+
+  @media (max-width: 767px) {
+    --watch-hero-height: min(92svh, 640px);
+  }
 
   @include respond(laptop) {
     --watch-hero-height: clamp(620px, 84vh, 920px);

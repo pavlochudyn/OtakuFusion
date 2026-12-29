@@ -1,0 +1,142 @@
+.av-library {
+  width: 100%;
+  max-width: 1512px;
+  margin: 0 auto;
+  padding: 102px 24px 64px;
+  min-height: 70vh;
+  &.embedded {
+    padding: 0;
+    min-height: 25vh;
+  }
+  header,
+  header a,
+  h2,
+  nav,
+  nav a,
+  .av-library-tools,
+  label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header {
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  h2 {
+    font: 750 clamp(21px, 3vw, 30px) var(--of-font-sans);
+    letter-spacing: -0.03em;
+    svg {
+      color: var(--of-accent);
+    }
+  }
+  header a {
+    color: var(--of-accent);
+    font-size: 14px;
+  }
+  nav {
+    border-bottom: 1px solid var(--of-border);
+    margin-bottom: 20px;
+    gap: 4px;
+    flex-wrap:wrap;
+  }
+  nav a {
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--of-text-muted);
+    border-bottom: 2px solid transparent;
+    &[aria-current],
+    &:hover {
+      color: var(--of-accent);
+      border-color: transparent;
+    }
+  }
+  .av-library-tools {
+    justify-content: space-between;
+  }
+  label,
+  select {
+    background: var(--of-surface);
+    height: 44px;
+    border: 1px solid var(--of-border-strong);
+    border-radius: 12px;
+    padding: 0 12px;
+    font-size: 14px;
+    min-width: 0;
+  }
+  label {
+    flex: 1;
+    max-width: 440px;
+    color: var(--of-text-muted);
+    &:focus-within {
+      border-color: var(--of-accent);
+    }
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    background: none;
+    color: var(--of-text);
+    outline: none;
+  }
+  > p {
+    margin: 18px 0;
+    color: var(--of-text-muted);
+    font-size: 13px;
+  }
+  .av-empty {
+    padding: 54px 18px;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    border: 1px solid var(--of-border);
+    border-radius: 16px;
+    background: var(--of-surface);
+    font-size: 16px;
+    text-align: center;
+    svg {
+      color: var(--of-accent);
+    }
+    a,
+    button {
+      background: #7137d4;
+      color: white;
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 11px;
+    }
+  }
+  .av-history-grid,
+  .av-saved-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: 22px 16px;
+  }
+  .av-saved-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+  @media (max-width: 620px) {
+    padding: 84px 14px 32px;
+    .av-saved-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .av-library-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      label,
+      select {
+        width: 100%;
+        max-width: none;
+      }
+    }
+    nav {
+      gap: 12px;
+    }
+    nav a,
+    header a {
+      font-size: 12px;
+      gap: 5px;
+    }
+  }
+}

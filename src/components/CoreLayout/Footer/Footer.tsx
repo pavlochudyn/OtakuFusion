@@ -1,5 +1,7 @@
 'use client';
 
+import { WayLogo } from '@/components/WayLogo';
+import { Heart } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -9,19 +11,29 @@ import { useTranslation } from 'react-i18next';
 
 import { WEBSITE_NAME } from '@/config/website';
 import { useAuth } from '@/context/AuthContext';
-import { resolveReturnPath, withNextQuery } from '@/features/auth/lib/safe-next-path';
+import {
+  resolveReturnPath,
+  withNextQuery,
+} from '@/features/auth/lib/safe-next-path';
 import './Footer.scss';
+
+const supportUrl = process.env.NEXT_PUBLIC_PATREON_URL?.trim();
+const showSupport =
+  supportUrl &&
+  /^https:\/\/(?:www\.)?patreon\.com\/(?:c\/)?[a-zA-Z0-9_-]+\/?$/.test(
+    supportUrl
+  );
 
 export function Footer() {
   const { t } = useTranslation('common');
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [logoutLoading, setLogoutLoading] = useState(false);
   const returnPath = resolveReturnPath(
     pathname,
-    searchParams.toString() ? `?${searchParams.toString()}` : '',
+    searchParams.toString() ? `?${searchParams.toString()}` : ''
   );
 
   async function handleLogout() {
@@ -60,23 +72,22 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer__content">
-        <div className="footer__navigation">
-          <h2 className="footer__heading">{t('footer.navigation')}</h2>
-          <div className="footer__information">
-            <Link className="footer__link" href="/discover/popular">
-              {t('nav.popular')}
-            </Link>
-            <Link className="footer__link" href="/discover/new">
-              {t('nav.new')}
-            </Link>
-            <Link className="footer__link" href="/schedule">
-              {t('nav.schedule')}
-            </Link>
-          </div>
-        </div>
         <div className="footer__contacts">
-          <h2 className="footer__heading">{t('footer.contact')}</h2>
+          <Link className="footer__brand" href="/" aria-label={WEBSITE_NAME}>
+            <WayLogo lazy />
+          </Link>
           <div className="footer__information">
+            {showSupport && (
+              <a
+                className="footer__link"
+                href={supportUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Heart size={16} aria-hidden="true" />
+                {t('footer.support')}
+              </a>
+            )}
             <Link
               className="footer__link"
               href="https://github.com/pavlochudyn"
@@ -97,9 +108,30 @@ export function Footer() {
             </Link>
           </div>
         </div>
+        <div className="footer__navigation">
+          <h2 className="footer__heading">{t('footer.navigation')}</h2>
+          <div className="footer__information">
+            <Link className="footer__link" href="/anime">
+              {t('nav.catalog')}
+            </Link>
+
+            <Link className="footer__link" href="/discover/popular">
+              {t('nav.popular')}
+            </Link>
+            <Link className="footer__link" href="/discover/new">
+              {t('nav.new')}
+            </Link>
+            <Link className="footer__link" href="/discover/top">
+              {t('nav.top')}
+            </Link>
+          </div>
+        </div>
         <div className="footer__rules">
           <h2 className="footer__heading">{WEBSITE_NAME}</h2>
           <div className="footer__information">
+            <Link className="footer__link" href="/teams">
+              {t('nav.teams')}
+            </Link>
             <Link className="footer__link" href="/about">
               {t('footer.about')}
             </Link>
@@ -111,7 +143,10 @@ export function Footer() {
         <div className="footer__account">
           <h2 className="footer__heading">{t('footer.account')}</h2>
           <div className="footer__information">
-            {user ? (
+            <Link className="footer__link" href="/library">
+              {t('library.name')}
+            </Link>
+            {isLoading ? null : user ? (
               <>
                 <Link className="footer__link" href="/profile">
                   {t('footer.profile')}

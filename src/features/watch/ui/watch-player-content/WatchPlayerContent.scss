@@ -14,29 +14,6 @@
     background: #000;
   }
 
-  &__loader {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    background: rgb(0 0 0 / 0.5);
-    padding: 16px;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  &__loader-msg {
-    margin: 0;
-    max-width: 20rem;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: rgb(255 255 255 / 0.9);
-  }
-
   &__player {
     position: absolute;
     inset: 0;
@@ -70,9 +47,37 @@
     gap: 12px;
     padding: 16px;
     text-align: center;
-    background: rgb(0 0 0 / 0.82);
+    background: radial-gradient(ellipse at 50% 40%, #24233c, #0b101e 75%);
+    overflow: auto;
     font-size: 0.875rem;
     color: rgb(255 255 255 / 0.9);
+    > svg {
+      color: #b7a5ff;
+      width: 30px;
+      height: 30px;
+    }
+    button.way-retry {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 12px;
+      padding: 9px 16px;
+      background: linear-gradient(120deg, #9876ff40, #6e8eff26);
+      border: 1px solid #bcabff55;
+      color: white;
+      cursor: pointer;
+      &:hover,
+      &:focus-visible {
+        background-color: #ffffff21;
+      }
+    }
+    @media (max-width: 500px) {
+      gap: 6px;
+      padding: 8px;
+      > svg {
+        display: none;
+      }
+    }
   }
 
   &__error-title {
@@ -85,38 +90,4 @@
     max-width: 28rem;
     color: rgb(255 255 255 / 0.8);
   }
-
-  &__error-controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 8px;
-    max-width: 28rem;
-  }
-
-  &__error-control {
-    padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.35);
-    background: rgb(0 0 0 / 0.35);
-    color: #fff;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease;
-
-    &:hover {
-      border-color: rgb(255 100 10 / 0.85);
-      background: rgb(255 100 10 / 0.12);
-    }
-
-    &--active {
-      border-color: rgb(255 100 10 / 0.95);
-      background: rgb(255 100 10 / 0.2);
-    }
-  }
-
 }

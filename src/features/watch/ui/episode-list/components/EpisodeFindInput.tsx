@@ -1,5 +1,4 @@
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useId, type ChangeEvent } from 'react';
 
@@ -24,8 +23,7 @@ export function EpisodeFindInput({
         className
       )}
     >
-      <FontAwesomeIcon
-        icon={faMagnifyingGlass}
+      <Search
         className="pointer-events-none h-4 w-4 shrink-0 text-white/40"
         aria-hidden
       />

@@ -32,9 +32,14 @@ export function clearStoredServerHint(): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.removeItem(STORAGE_SERVER_NAME);
-  } catch {
+  } catch {}
+}
 
-  }
+export function isMissingAudio(message: string) {
+  if (/probe_failed|rate_limit|timeout/i.test(message)) return false;
+  return /no_working_source|sources_empty|episode_not_found|watch_resolve_failed_404|(?:dub|sub|audio)_not_available|language_unavailable|(?:anikoto|hikka)_catalog_not_found/i.test(
+    message
+  );
 }
 
 export function shouldAutoRetryWatchResolve(err: unknown): boolean {
@@ -44,10 +49,8 @@ export function shouldAutoRetryWatchResolve(err: unknown): boolean {
   if (key === 'invalid episode number.') return false;
   if (key.includes('lang must')) return false;
   if (key.includes('episode is required')) return false;
-  if (key.includes('no_working_source')) return false;
-  if (key.includes('sources_empty')) return false;
-  if (key.includes('episode_not_found')) return false;
-  if (key.includes('watch_resolve_failed_404')) return false;
+  if (isMissingAudio(key) || key.includes('no_working_source')) return false;
+  if (/watch_resolve_\w+_4(?!08|29)\d\d/.test(key)) return false;
   return true;
 }
 

@@ -1,3 +1,4 @@
+import { scopeKey, switchOwner } from '@/features/watch/lib/progress-owner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -32,7 +33,7 @@ describe('getStableWatchActivitySnapshot', () => {
   });
 
   it('returns the same array reference when log data is unchanged', () => {
-    localStorage.setItem(WATCH_ACTIVITY_STORAGE_KEY, '[]');
+    localStorage.setItem(scopeKey(WATCH_ACTIVITY_STORAGE_KEY), '[]');
 
     const first = getStableWatchActivitySnapshot();
     const second = getStableWatchActivitySnapshot();
@@ -41,19 +42,34 @@ describe('getStableWatchActivitySnapshot', () => {
     expect(first).toEqual([]);
   });
 
+  it('isolates guests, legacy history and signed-in accounts', () => {
+    vi.stubGlobal('window', new EventTarget());
+    const log = JSON.stringify([
+      { animeId: 'a', episodeId: '1', watchedAt: 1 },
+    ]);
+    localStorage.setItem(WATCH_ACTIVITY_STORAGE_KEY, log);
+    expect(getStableWatchActivitySnapshot()).toEqual([]);
+    switchOwner('first');
+    localStorage.setItem(scopeKey(WATCH_ACTIVITY_STORAGE_KEY), log);
+    expect(getStableWatchActivitySnapshot()).toHaveLength(1);
+    switchOwner('second');
+    expect(getStableWatchActivitySnapshot()).toEqual([]);
+    switchOwner(null);
+    expect(getStableWatchActivitySnapshot()).toEqual([]);
+  });
   it('returns a new reference after log updates', () => {
-    localStorage.setItem(WATCH_ACTIVITY_STORAGE_KEY, '[]');
+    localStorage.setItem(scopeKey(WATCH_ACTIVITY_STORAGE_KEY), '[]');
     const before = getStableWatchActivitySnapshot();
 
     localStorage.setItem(
-      WATCH_ACTIVITY_STORAGE_KEY,
+      scopeKey(WATCH_ACTIVITY_STORAGE_KEY),
       JSON.stringify([
         {
           animeId: '1',
           episodeId: 'ep-1',
           watchedAt: 1_700_000_000_000,
         },
-      ]),
+      ])
     );
 
     const after = getStableWatchActivitySnapshot();

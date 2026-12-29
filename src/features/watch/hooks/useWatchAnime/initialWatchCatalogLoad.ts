@@ -5,6 +5,7 @@ import type { WatchAnimeCatalogLoadParams } from './watchAnimeCatalogLoadTypes';
 import type { WatchCatalogLoadEffectDeps } from './watchCatalogLoadDeps';
 
 export interface InitialWatchCatalogLoadInput {
+  metadata?: Promise<Awaited<ReturnType<typeof getWatchAnimeCatalogMeta>> | null> | null;
   deps: WatchCatalogLoadEffectDeps;
   episodeRemapPass: number;
   setAnimeInfo: WatchAnimeCatalogLoadParams['setAnimeInfo'];
@@ -72,7 +73,9 @@ export function runInitialWatchCatalogLoad(input: InitialWatchCatalogLoadInput):
   const fetchInitial = async () => {
     const settleLoading = { current: true };
     try {
-      const catalogMeta = await getWatchAnimeCatalogMeta(animeId);
+      const streamed = await input.metadata;
+      if (isCancelled()) return;
+      const catalogMeta = streamed ?? await getWatchAnimeCatalogMeta(animeId);
       if (isCancelled()) return;
       if (episodeRemapPass === 0) {
         setNextEpisodeSchedule(catalogMeta.nextEpisodeSchedule);

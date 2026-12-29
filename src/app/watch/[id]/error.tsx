@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 
 export default function WatchSeriesError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -18,7 +17,7 @@ export default function WatchSeriesError({
     <ErrorState
       fullPage
       title={t('watch.titleLoadError')}
-      message={error.message || t('watch.titleLoadHint')}
+      message={t('watch.titleLoadHint')}
       showRetry
       onRetry={() => {
         reset();

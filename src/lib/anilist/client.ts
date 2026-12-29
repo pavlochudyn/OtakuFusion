@@ -15,11 +15,14 @@ function getAnilistGraphqlFetchUrl(): string {
 async function anilistRequestOnce<TData>(
   query: string,
   variables?: Record<string, unknown>,
+  signal?: AbortSignal
 ): Promise<TData> {
   const url = getAnilistGraphqlFetchUrl();
   const isBrowser = typeof window !== 'undefined';
 
+  const deadline = AbortSignal.timeout(6000);
   const response = await fetch(url, {
+    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -53,14 +56,16 @@ function anilistRetryDelayMs(status: number, attempt: number): number {
 export async function anilistRequest<TData>(
   query: string,
   variables?: Record<string, unknown>,
+  signal?: AbortSignal
 ): Promise<TData> {
   const maxAttempts = 3;
   let lastError: unknown;
 
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     try {
-      return await anilistRequestOnce<TData>(query, variables);
+      return await anilistRequestOnce<TData>(query, variables, signal);
     } catch (err) {
+      signal?.throwIfAborted();
       lastError = err;
       const status = err instanceof ApiError ? err.status : 0;
       const delayMs = anilistRetryDelayMs(status, attempt);

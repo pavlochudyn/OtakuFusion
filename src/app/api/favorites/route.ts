@@ -8,7 +8,7 @@ import {
   unauthorizedResponse,
 } from '@/lib/http';
 import { getUserFromRequest } from '@/lib/auth';
-import User from '@/models/User';
+import { prisma } from '@/lib/prisma';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { FavoriteAnimeBodySchema } from '@/shared/schemas/api';
 
@@ -17,7 +17,10 @@ export async function GET() {
     const sessionUser = await getUserFromRequest();
     if (!sessionUser) return unauthorizedResponse();
 
-    const doc = await User.findById(sessionUser._id);
+    const doc = await prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { favoriteAnimeIds: true },
+    });
     if (!doc) return unauthorizedResponse();
 
     const ids = doc.favoriteAnimeIds ?? [];
@@ -25,7 +28,7 @@ export async function GET() {
       ids.map(async (id: string) => {
         const media = await getAniListMediaById(String(id));
         return mapAniListMediaToAnimeInfo(media);
-      }),
+      })
     );
 
     const favorites: AnimeInfo[] = [];
@@ -55,22 +58,34 @@ export async function POST(req: Request) {
     const { animeId } = parsed.data;
     const numericId = Number(animeId);
     if (!Number.isInteger(numericId) || numericId <= 0) {
-      return NextResponse.json({ message: 'Invalid anime id.' }, { status: 400 });
+      return NextResponse.json(
+        { message: 'Invalid anime id.' },
+        { status: 400 }
+      );
     }
 
     try {
       await getAniListMediaById(animeId);
     } catch {
-      return NextResponse.json({ message: 'Anime not found.' }, { status: 404 });
+      return NextResponse.json(
+        { message: 'Anime not found.' },
+        { status: 404 }
+      );
     }
 
-    const doc = await User.findById(sessionUser._id);
+    const doc = await prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { favoriteAnimeIds: true },
+    });
     if (!doc) return unauthorizedResponse();
 
     const current = [...(doc.favoriteAnimeIds ?? [])];
     const without = current.filter((id) => id !== animeId);
     doc.favoriteAnimeIds = [animeId, ...without];
-    await doc.save();
+    await prisma.user.update({
+      where: { id: sessionUser.id },
+      data: { favoriteAnimeIds: doc.favoriteAnimeIds },
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
@@ -85,14 +100,25 @@ export async function DELETE(req: Request) {
 
     const animeId = new URL(req.url).searchParams.get('animeId');
     if (!animeId || animeId.trim() === '') {
-      return NextResponse.json({ message: 'Missing animeId.' }, { status: 400 });
+      return NextResponse.json(
+        { message: 'Missing animeId.' },
+        { status: 400 }
+      );
     }
 
-    const doc = await User.findById(sessionUser._id);
+    const doc = await prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { favoriteAnimeIds: true },
+    });
     if (!doc) return unauthorizedResponse();
 
-    doc.favoriteAnimeIds = (doc.favoriteAnimeIds ?? []).filter((id: string) => id !== animeId);
-    await doc.save();
+    doc.favoriteAnimeIds = (doc.favoriteAnimeIds ?? []).filter(
+      (id: string) => id !== animeId
+    );
+    await prisma.user.update({
+      where: { id: sessionUser.id },
+      data: { favoriteAnimeIds: doc.favoriteAnimeIds },
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

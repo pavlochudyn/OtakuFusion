@@ -43,3 +43,7 @@ CODE_REVIEW.md
 .eslintcache
 
 AGENTS.md
+
+/.catalog-local/
+
+/.way-local/

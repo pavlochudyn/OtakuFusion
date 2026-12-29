@@ -1,4 +1,5 @@
 'use client';
+import { scopeKey } from '@/features/watch/lib/progress-owner';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -25,7 +26,10 @@ export function useWatchCta({
   episodes,
 }: UseWatchCtaParams): WatchCtaModel {
   const [continueList, setContinueList] = useState<ContinueWatchingEntry[]>([]);
-  const [watched] = useLocalStorage<Record<string, boolean>>(`watched-${animeId}`, {});
+  const [watched] = useLocalStorage<Record<string, boolean>>(
+    scopeKey(`watched-${animeId}`),
+    {}
+  );
 
   const refreshContinueList = useCallback(() => {
     setContinueList(readContinueWatchingList());
@@ -39,7 +43,10 @@ export function useWatchCta({
     window.addEventListener('continueWatchingUpdated', refreshContinueList);
     return () => {
       cancelled = true;
-      window.removeEventListener('continueWatchingUpdated', refreshContinueList);
+      window.removeEventListener(
+        'continueWatchingUpdated',
+        refreshContinueList
+      );
     };
   }, [refreshContinueList]);
 
@@ -53,6 +60,6 @@ export function useWatchCta({
         watched,
         episodes,
       }),
-    [animeId, continueList, dataId, episodes, urlEp, watched],
+    [animeId, continueList, dataId, episodes, urlEp, watched]
   );
 }

@@ -17,5 +17,6 @@ export interface ContinueWatchingEntry {
   watchStreamProvider?: 'hikka';
   streamLang?: 'sub' | 'dub';
   /** Last audio the viewer actually played: Ukrainian, Japanese, or English. */
+  subtitle?:string;
   playbackAudio?: 'uk' | 'ja' | 'en';
 }

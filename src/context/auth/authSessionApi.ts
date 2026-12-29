@@ -1,38 +1,28 @@
-import { fetchWithRefresh } from '@/lib/fetchWithRefresh';
-
+import { signIn, signOut } from 'next-auth/react';
 import type { AuthUser, LoginResult } from './authTypes';
-
 export async function fetchAuthMe(): Promise<AuthUser | null> {
-  const res = await fetchWithRefresh('/api/auth/me', { credentials: 'include' });
-  const data = (await res.json()) as { user?: AuthUser | null };
-  if (!res.ok) return null;
-  return data.user ?? null;
+  const res = await fetch('/api/auth/me', { cache: 'no-store' });
+  return res.ok ? (await res.json()).user : null;
 }
-
 export async function loginWithCredentials(
-  email: string,
-  password: string,
+  identifier: string,
+  password: string
 ): Promise<LoginResult & { user?: AuthUser }> {
-  try {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-      credentials: 'include',
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return { ok: false, message: data.message || 'Login failed' };
-    }
-    if (data.user) {
-      return { ok: true, user: data.user as AuthUser };
-    }
-    return { ok: false, message: 'User not found after login' };
-  } catch {
-    return { ok: false, message: 'Something went wrong' };
-  }
+  const result = await signIn('credentials', {
+    identifier,
+    password,
+    redirect: false,
+  });
+  if (!result?.ok || result.error)
+    return {
+      ok: false,
+      message: 'Sign-in failed. Check your details or try again later.',
+    };
+  const user = await fetchAuthMe();
+  return user
+    ? { ok: true, user }
+    : { ok: false, message: 'Could not start a session.' };
 }
-
-export async function logoutSession(): Promise<void> {
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+export async function logoutSession() {
+  await signOut({ redirect: false });
 }

@@ -1,4 +1,4 @@
-import { Play, Star } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { displayCatalogTitle } from '@/i18n/catalog-title';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { truncateText } from '@/shared/utils/truncate-text';
@@ -36,11 +36,7 @@ export function CardHoverPanel({
             {ratingParts.outOfTen ? (
               <span className="font-normal text-zinc-500">{ratingParts.outOfTen}</span>
             ) : null}
-            <Star
-              className="h-2.5 w-2.5 shrink-0 fill-zinc-400 text-zinc-500"
-              strokeWidth={0}
-              aria-hidden
-            />
+            <span className="text-sky-300">AniList</span>
           </p>
         ) : null}
 

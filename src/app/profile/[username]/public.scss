@@ -1,0 +1,64 @@
+.way-public {
+  max-width: 1220px;
+  margin: auto;
+  padding: 20px 0;
+  overflow-wrap: anywhere;
+  > div {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 24px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #30264d, var(--of-surface));
+  }
+  h1 {
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  b,
+  > div a {
+    font-size: 12px;
+    color: #cfbaff;
+    margin-right: 14px;
+  }
+  p {
+    margin: 20px 0;
+    color: #b5c3dc;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0;
+  }
+  nav a {
+    padding: 9px 16px;
+    background: var(--of-surface);
+    border-radius: 13px;
+    border: 1px solid transparent;
+    font-size: 14px;
+  }
+  nav a:is(:hover, [aria-current]) {
+    background: #313956;
+  }
+  > section {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr));
+    gap: 18px;
+  }
+}
+
+.way-public > div b,
+.way-public > div a {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #a287ff20;
+  font-weight: 650;
+}
+.way-public > div a {
+  color: #8edfff;
+  background: #48bcff1c;
+}

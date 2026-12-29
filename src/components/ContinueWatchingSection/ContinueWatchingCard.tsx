@@ -1,4 +1,6 @@
 'use client';
+import { X } from 'lucide-react';
+import { removeFromContinueWatching } from '@/features/player/ui/updateContinueWatching';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -26,65 +28,94 @@ interface ContinueWatchingCardProps {
 export function ContinueWatchingCard({ item }: ContinueWatchingCardProps) {
   const catalogTitle = displayCatalogTitle(item) || 'Anime';
   const epParam = continueWatchingEpisodeParam(item);
-  const progress = continueWatchingProgressRatio(item.positionSeconds, item.durationSeconds);
-  const timeLeft = continueWatchingTimeLeftLabel(item.positionSeconds, item.durationSeconds);
+  const progress = continueWatchingProgressRatio(
+    item.positionSeconds,
+    item.durationSeconds
+  );
+  const timeLeft = continueWatchingTimeLeftLabel(
+    item.positionSeconds,
+    item.durationSeconds
+  );
   const previewUrl = useEpisodePreviewObjectUrl(item.id, epParam);
-  const posterSrc = item.poster ? thumbnailUrl(item.poster, LIST_THUMBNAIL_RES) : FALLBACK_POSTER_SRC;
+  const posterSrc = item.poster
+    ? thumbnailUrl(item.poster, LIST_THUMBNAIL_RES)
+    : FALLBACK_POSTER_SRC;
   const imageSrc = previewUrl ?? posterSrc;
   const isBlobPreview = Boolean(previewUrl);
 
   return (
-    <Link
-      href={watchPlayPath(item.id, epParam)}
-      className="continue-watching-card group block"
-      onClick={() => {
-        if (item.positionSeconds == null || !Number.isFinite(item.positionSeconds)) return;
-        setPendingPlaybackResume(
-          item.id,
-          epParam,
-          item.positionSeconds,
-          item.episodeNum,
-        );
-      }}
-    >
-      <article className="continue-watching-card__inner">
-        <div className="continue-watching-card__thumb">
-          {isBlobPreview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- blob URL from IndexedDB
-            <img
-              src={imageSrc}
-              alt={catalogTitle}
-              className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:brightness-110"
-            />
-          ) : (
-            <Image
-              src={imageSrc}
-              alt={catalogTitle}
-              fill
-              quality={92}
-              onError={(event) => {
-                event.currentTarget.src = FALLBACK_POSTER_SRC;
-              }}
-              className="object-cover object-center transition duration-300 group-hover:brightness-110"
-              sizes="(max-width: 640px) 200px, (max-width: 768px) 220px, 240px"
-            />
-          )}
-          <div className="continue-watching-card__play" aria-hidden>
-            <Play className="h-7 w-7 fill-white text-white" />
+    <div className="way-resume">
+      <Link
+        prefetch
+        href={watchPlayPath(item.id, epParam)}
+        className="continue-watching-card group block"
+        onClick={() => {
+          if (
+            item.positionSeconds == null ||
+            !Number.isFinite(item.positionSeconds)
+          )
+            return;
+          setPendingPlaybackResume(
+            item.id,
+            epParam,
+            item.positionSeconds,
+            item.episodeNum
+          );
+        }}
+      >
+        <article className="continue-watching-card__inner">
+          <div className="continue-watching-card__thumb">
+            {isBlobPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element -- blob URL from IndexedDB
+              <img
+                src={imageSrc}
+                alt={catalogTitle}
+                className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:brightness-110"
+              />
+            ) : (
+              <Image
+                src={imageSrc}
+                alt={catalogTitle}
+                fill
+                quality={92}
+                onError={(event) => {
+                  event.currentTarget.src = FALLBACK_POSTER_SRC;
+                }}
+                className="object-cover object-center transition duration-300 group-hover:brightness-110"
+                sizes="(max-width: 640px) 200px, (max-width: 768px) 220px, 240px"
+              />
+            )}
+            <div className="continue-watching-card__play" aria-hidden>
+              <Play className="h-7 w-7 fill-white text-white" />
+            </div>
+            {progress > 0 ? (
+              <div
+                className="continue-watching-card__progress"
+                style={{ width: `${progress * 100}%` }}
+              />
+            ) : null}
+            {timeLeft ? (
+              <span className="continue-watching-card__time-left">
+                {timeLeft}
+              </span>
+            ) : null}
+            {item.adultContent ? (
+              <div className="continue-watching-card__adult">+18</div>
+            ) : null}
           </div>
-          {progress > 0 ? (
-            <div className="continue-watching-card__progress" style={{ width: `${progress * 100}%` }} />
-          ) : null}
-          {timeLeft ? <span className="continue-watching-card__time-left">{timeLeft}</span> : null}
-          {item.adultContent ? <div className="continue-watching-card__adult">+18</div> : null}
-        </div>
-        <div className="continue-watching-card__meta">
-          <p className="continue-watching-card__series">
-            {catalogTitle}
-          </p>
-          <p className="continue-watching-card__episode">E{epParam}</p>
-        </div>
-      </article>
-    </Link>
+          <div className="continue-watching-card__meta">
+            <p className="continue-watching-card__series">{catalogTitle}</p>
+            <p className="continue-watching-card__episode">E{epParam}</p>
+          </div>
+        </article>
+      </Link>
+      <button
+        type="button"
+        aria-label={`Remove ${catalogTitle} from Continue watching`}
+        onClick={() => removeFromContinueWatching(item.id, item.data_id)}
+      >
+        <X size={16} />
+      </button>
+    </div>
   );
 }
