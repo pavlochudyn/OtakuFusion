@@ -10,6 +10,11 @@
   max-width: 100%;
   > a,
   > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--way-control);
     position: relative;
     isolation: isolate;
     border-radius: 16px;

@@ -188,6 +188,14 @@ test('player resolves, plays and pauses a local episode', async ({
         ' – 00:' +
         String(end).padStart(2, '0')
     );
+    const ring = skip.locator('[data-progress]');
+    await expect
+      .poll(() =>
+        ring.evaluate((el) =>
+          Number((el as SVGCircleElement).style.strokeDashoffset)
+        )
+      )
+      .toBeCloseTo(1 - 1 / (end - start), 2);
     await skip.click();
     await expect
       .poll(() => video.evaluate((el) => (el as HTMLVideoElement).currentTime))
@@ -441,5 +449,27 @@ test('library reserves the grid and displays the first batch independently', asy
   } finally {
     release();
     finish();
+  }
+});
+
+test('guest header controls stay centered at desktop and mobile widths', async ({
+  page,
+}) => {
+  await page.goto('/discover/new');
+  const login = page.locator('.av-login');
+  await expect(login).toBeVisible();
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const search = await page.locator('.av-search-trigger').boundingBox();
+    const sign = await login.boundingBox();
+    expect(search!.height).toBe(sign!.height);
+    expect(search!.y).toBeCloseTo(sign!.y, 0);
+    expect(sign!.x + sign!.width).toBeLessThanOrEqual(width);
+    expect(search!.x + search!.width).toBeLessThan(sign!.x);
+    const icon = await page.locator('.av-search-trigger svg').boundingBox();
+    expect(icon!.y + icon!.height / 2).toBeCloseTo(
+      search!.y + search!.height / 2,
+      0
+    );
   }
 });

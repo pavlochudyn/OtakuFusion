@@ -8,6 +8,7 @@ export function attachSkipIntroOutroOverlay(
   const root = art.layers.skipIntroOutro as HTMLElement;
   const button = root.querySelector<HTMLButtonElement>('[data-skip-segment]')!;
   const label = button.querySelector<HTMLElement>('.of-skip-segment__label')!;
+  const ring = button.querySelector<SVGCircleElement>('[data-progress]')!;
   const times = button.querySelector<HTMLElement>('small')!;
   art.template.$player.appendChild(root);
   let cues: Cue[] = [];
@@ -18,6 +19,11 @@ export function attachSkipIntroOutroOverlay(
   let shown: Cue | undefined;
   const sync = () => {
     const cue = current();
+    if (cue) {
+      ring.style.strokeDashoffset = String(
+        (cue.end - art.video.currentTime) / (cue.end - cue.start)
+      );
+    }
     if (shown === cue) return;
     shown = cue;
     root.style.display = cue ? 'block' : 'none';

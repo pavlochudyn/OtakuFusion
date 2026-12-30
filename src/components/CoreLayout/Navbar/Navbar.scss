@@ -70,10 +70,20 @@
     border: 1px solid var(--of-border-strong);
     color: var(--of-text-secondary);
     width: 215px;
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     kbd {
       margin-left: auto;
       background: var(--of-fill);
-      padding: 1px 6px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      font: 600 12px/1 var(--of-font-sans);
       border-radius: 5px;
     }
   }
@@ -605,7 +615,7 @@ body:has(.av-quick[open]) {
 }
 
 .header .av-nav {
-  --nav-size: calc(var(--way-round-size) + 8px);
+  --nav-size: var(--way-control-lg);
   --nav-glass:
     linear-gradient(
       115deg,
@@ -649,9 +659,19 @@ body:has(.av-quick[open]) {
       background: var(--of-fill);
     }
   }
+  .av-tools {
+    gap: 8px;
+  }
+  .av-login, .av-search-trigger {
+    font: 500 14px/20px var(--of-font-sans);
+    gap: 8px;
+  }
   .av-login {
     width: auto;
     min-width: 86px;
+  }
+  @media (min-width: 641px) {
+    .av-search-trigger { padding-inline: 14px 12px; }
   }
   .av-search-trigger > svg,
   .way-bell > button > svg,

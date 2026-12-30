@@ -374,7 +374,13 @@ body:has(.av-watch) {
   }
   .av-bar-row label,
   .av-bar-row button {
-    height: 44px;
+    height: var(--way-control-lg);
+  }
+  .av-bar-row button:not(.way-select) {
+    width: var(--way-control-lg);
+    padding-inline: 0;
+    flex-shrink: 0;
+    > svg { display: block; }
   }
   .av-bar-collapsed {
     top: 6px;

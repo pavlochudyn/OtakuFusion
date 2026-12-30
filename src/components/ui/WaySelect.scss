@@ -7,7 +7,8 @@ button.way-select,
   max-width: 100%;
   width: auto;
   padding: 0 12px;
-  min-height: 38px;
+  min-height: var(--way-control);
+  line-height: 1.3;
   border-radius: var(--way-radius);
   border: 1px solid var(--of-border-strong);
   background:
@@ -24,6 +25,7 @@ button.way-select,
     box-shadow: 0 0 0 3px #a694ff16;
   }
   > svg {
+    display: block;
     flex: none;
     color: #b5c5e1;
     transition: transform var(--way-menu);

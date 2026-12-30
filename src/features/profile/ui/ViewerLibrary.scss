@@ -199,7 +199,7 @@
       margin: 11px 0 29px;
     }
     span:last-child {
-      height: 38px;
+      height: var(--way-control);
       width: min(118px, 100%);
       border-radius: 10px;
     }

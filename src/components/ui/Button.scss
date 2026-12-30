@@ -10,6 +10,8 @@
   border-radius: var(--way-radius);
   background: var(--of-fill);
   color: var(--of-text);
+  line-height: 1.3;
+  > svg { display: block; flex-shrink: 0; }
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
