@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
 import {
   Play,
@@ -64,7 +64,43 @@ export function Awards({ items, offline }: { items: Items; offline: boolean }) {
   const [filter, setFilter] = useState(-1),
     [query, setQuery] = useState(''),
     [next, setNext] = useState(false),
-    [selected, select] = useState('');
+    [open, setOpen] = useState<{ key: string; side: string } | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const opened = open?.key;
+  useEffect(() => {
+    if (!opened) return;
+    const outside = (e: PointerEvent) => {
+      const cell = root.current?.querySelector('.award-cell:has(.award-card)');
+      if (!cell?.contains(e.target as Node)) setOpen(null);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(null);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [opened]);
+  // The card floats over the page, so pick the side where it has room.
+  function toggle(key: string, button: HTMLElement) {
+    if (opened === key) return setOpen(null);
+    const area = root.current!.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    const middle = box.left + box.width / 2;
+    const x =
+      middle - 148 < area.left
+        ? 'start'
+        : middle + 148 > area.right
+          ? 'end'
+          : 'center';
+    const y =
+      box.bottom + 220 > window.innerHeight && box.top > 300
+        ? 'above'
+        : 'below';
+    setOpen({ key, side: x + ' ' + y });
+  }
   const hidden = (x: Items[number]) => x.group === 3 && !x.level;
   const name = (x: Items[number]) =>
     hidden(x) ? '???' : x.group === 4 ? x.name : tr(x.name);
@@ -90,13 +126,18 @@ export function Awards({ items, offline }: { items: Items; offline: boolean }) {
     const secret = hidden(x);
     const Icon = secret ? HelpCircle : icons[x.id];
     const unknown = offline && ['comments', 'reviews'].includes(x.id);
-    const detail = selected === x.id;
+    const key = (mini ? 'top-' : 'all-') + x.id;
+    const detail = opened === key;
     const limit = x.steps.length;
+    const full = x.level === limit;
+    const unit = secret ? tr(groups[3]) : tr(x.unit);
     const progress = secret
-      ? tr(groups[3])
+      ? '—'
       : unknown
         ? tr('Unavailable|Недоступно|Nicht verfügbar')
-        : tr(x.unit) + ' · ' + x.value + ' / ' + x.goal;
+        : full
+          ? x.value.toLocaleString(lang)
+          : x.value.toLocaleString(lang) + ' / ' + x.goal.toLocaleString(lang);
     const caption =
       mini && !next
         ? new Date(x.date).toLocaleDateString(lang, {
@@ -105,68 +146,86 @@ export function Awards({ items, offline }: { items: Items; offline: boolean }) {
           })
         : progress;
     return (
-      <button
-        key={x.id}
-        type="button"
-        className="award"
-        data-earned={!!x.level}
-        aria-pressed={detail}
-        onClick={() => select(detail ? '' : x.id)}
-      >
-        <span
-          className="medal"
-          style={{
-            background:
-              'conic-gradient(var(--of-accent) ' +
-              (secret ? 0 : x.ratio * 100) +
-              '%,var(--of-border) 0)',
-          }}
+      <div key={x.id} className="award-cell">
+        <button
+          type="button"
+          className="award"
+          data-earned={!!x.level}
+          aria-expanded={detail}
+          onClick={(e) => toggle(key, e.currentTarget)}
         >
-          <span>
-            {Icon ? (
-              <Icon size={mini ? 20 : 24} strokeWidth={1.65} />
-            ) : x.poster ? (
-              <span
-                className="art"
-                style={{
-                  backgroundImage: 'url("' + encodeURI(x.poster) + '")',
-                }}
-              />
-            ) : (
-              <b>
-                {x.name
-                  .split(' ')
-                  .slice(0, 2)
-                  .map((s) => s[0])
-                  .join('')}
-              </b>
-            )}
+          <span
+            className="medal"
+            style={{
+              background:
+                'conic-gradient(var(--of-accent) ' +
+                (secret ? 0 : x.ratio * 100) +
+                '%,var(--of-border) 0)',
+            }}
+          >
+            <span>
+              {Icon ? (
+                <Icon size={mini ? 20 : 24} strokeWidth={1.65} />
+              ) : x.poster ? (
+                <span
+                  className="art"
+                  style={{
+                    backgroundImage: 'url("' + encodeURI(x.poster) + '")',
+                  }}
+                />
+              ) : (
+                <b>
+                  {x.name
+                    .split(' ')
+                    .slice(0, 2)
+                    .map((s) => s[0])
+                    .join('')}
+                </b>
+              )}
+            </span>
+            {!!x.level && <em>{full ? <Check size={12} /> : x.level}</em>}
           </span>
-          {!!x.level && (
-            <em>{x.level === limit ? <Check size={12} /> : x.level}</em>
-          )}
-        </span>
-        <strong>{name(x)}</strong>
-        <small>{caption}</small>
+          <strong title={name(x)}>{name(x)}</strong>
+          <small title={unit}>{unit}</small>
+          <small className="count">{caption}</small>
+        </button>
         {detail && (
-          <small className="steps">
-            {secret
-              ? tr(
+          <div className="award-card" data-side={open?.side} role="status">
+            <strong>{name(x)}</strong>
+            {secret ? (
+              <p>
+                {tr(
                   'Keep exploring Aniway|Продовжуй досліджувати Aniway|Entdecke Aniway weiter'
-                )
-              : tr('Levels|Рівні|Stufen') + ' · ' + x.steps.join(' / ')}
-          </small>
+                )}
+              </p>
+            ) : (
+              <>
+                <p>
+                  {unit} <b>{progress}</b>
+                </p>
+                <small>{tr('Levels|Рівні|Stufen')}</small>
+                <ol>
+                  {x.steps.map((step, i) => (
+                    <li key={step} data-done={i < x.level}>
+                      {i < x.level && <Check size={12} aria-hidden />}
+                      {step.toLocaleString(lang)}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </div>
         )}
-      </button>
+      </div>
     );
   }
   return (
-    <section className="awards">
+    <section className="awards" ref={root}>
       <div className="award-overview">
         <div className="award-total">
           <h2>
             <Trophy size={18} />
-            {tr('Achievements|Досягнення|Erfolge')}
+            {tr('Overall progress|Загальний прогрес|Gesamtfortschritt')}
           </h2>
           <div>
             <strong>{score}</strong> / {total} {tr('levels|рівнів|Stufen')}
@@ -189,7 +248,10 @@ export function Awards({ items, offline }: { items: Items; offline: boolean }) {
                 <button
                   key={s}
                   aria-pressed={next === !!i}
-                  onClick={() => setNext(!!i)}
+                  onClick={() => {
+                    setNext(!!i);
+                    setOpen(null);
+                  }}
                 >
                   {tr(s)}
                 </button>
@@ -235,24 +297,28 @@ export function Awards({ items, offline }: { items: Items; offline: boolean }) {
           />
         </label>
       </div>
-      {!visible.length && (
-        <p role="status">{tr('No matches|Нічого не знайдено|Keine Treffer')}</p>
-      )}
-      {groups.map((g, i) => {
-        const rows = visible.filter((x) => x.group === i);
-        if (!rows.length) return null;
-        return (
-          <section key={g}>
-            <h3>
-              {tr(g)}{' '}
-              <small>
-                {rows.filter((x) => x.level).length} / {rows.length}
-              </small>
-            </h3>
-            <div className="award-grid">{rows.map((x) => tile(x))}</div>
-          </section>
-        );
-      })}
+      <div className="award-list">
+        {!visible.length && (
+          <p role="status">
+            {tr('No matches|Нічого не знайдено|Keine Treffer')}
+          </p>
+        )}
+        {groups.map((g, i) => {
+          const rows = visible.filter((x) => x.group === i);
+          if (!rows.length) return null;
+          return (
+            <section key={g}>
+              <h3>
+                {tr(g)}{' '}
+                <small>
+                  {rows.filter((x) => x.level).length} / {rows.length}
+                </small>
+              </h3>
+              <div className="award-grid">{rows.map((x) => tile(x))}</div>
+            </section>
+          );
+        })}
+      </div>
     </section>
   );
 }

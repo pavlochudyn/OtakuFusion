@@ -1,8 +1,8 @@
 @use '../style/motion' as motion;
 .wi-page {
-  width: min(1120px, 92%);
+  width: min(1120px, 100% - 2 * var(--way-gutter));
   margin: auto;
-  padding: clamp(94px, 10vw, 138px) 0 64px;
+  padding: var(--way-page-top) 0 64px;
   color: var(--of-text);
   font: 400 15px/1.75 var(--of-font-sans);
   :is(header, section)[id] {
@@ -36,7 +36,7 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     transition:
       background-color var(--way-hover),
       color var(--way-hover),
@@ -193,7 +193,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 10px;
-  border-radius: 14px;
+  border-radius: var(--of-radius-lg);
   transition: background-color var(--way-hover);
 }
 .wi-features li:hover {
@@ -262,7 +262,7 @@
 .wi-policy h2 b {
   padding: 8px 10px;
   background: #9977ff19;
-  border-radius: 11px;
+  border-radius: var(--of-radius-md);
 }
 .wi-policy section {
   padding: 28px 0;
@@ -323,7 +323,7 @@
     font-size: 12px;
   }
 }
-@media (max-width: 540px) {
+@media (max-width: 560px) {
   .wi-policy nav {
     grid-template-columns: 1fr;
   }

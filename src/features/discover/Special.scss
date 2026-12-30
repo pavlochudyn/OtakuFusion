@@ -6,7 +6,7 @@
 .av-ranking,
 .av-dates,
 .av-podium > div {
-  width: min(94%, 1500px);
+  width: var(--way-content);
   margin: auto;
 }
 .av-podium {
@@ -65,14 +65,14 @@
     background: white;
     color: #101626;
     padding: 12px 20px;
-    border-radius: 10px;
+    border-radius: var(--of-radius-md);
     font-weight: 700;
   }
   > div .way-poster {
     position: relative;
     overflow: hidden;
     flex: none;
-    border-radius: 16px;
+    border-radius: var(--of-radius-xl);
     object-fit: cover;
     width: min(24vw, 280px);
     aspect-ratio: 2/3;
@@ -93,7 +93,7 @@
     width: 36px;
     height: 40px;
     background: transparent;
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     cursor: pointer;
     i {
       width: 8px;
@@ -140,7 +140,7 @@
     font: 700 12px/1 var(--of-font-sans);
     font-variant-numeric: tabular-nums;
     padding: 6px 8px;
-    border-radius: 7px;
+    border-radius: var(--of-radius-sm);
     z-index: 2;
     pointer-events: none;
   }
@@ -150,8 +150,12 @@
   font-size: 24px;
   font-weight: 700;
 }
+.av-dates h1 {
+  font-size: var(--way-title);
+  line-height: 1.25;
+}
 .av-dates {
-  padding-top: 120px;
+  padding-top: var(--way-page-top);
   text-align: center;
   p,
   small {
@@ -169,7 +173,7 @@
   }
   button {
     background: var(--of-surface-raised);
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     min-width: 48px;
     height: 56px;
     font-weight: bold;
@@ -198,7 +202,7 @@
     align-items: center;
     text-align: left;
     background: var(--of-surface);
-    border-radius: 14px;
+    border-radius: var(--of-radius-lg);
     padding: 10px;
     gap: 12px;
     font-size: 14px;
@@ -213,7 +217,7 @@
       text-overflow: ellipsis;
     }
     img {
-      border-radius: 7px;
+      border-radius: var(--of-radius-sm);
       object-fit: cover;
     }
   }
@@ -248,12 +252,12 @@
     gap: 6px;
     min-height: 34px;
     padding: 0 12px;
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
   }
   .rank-meta strong {
     min-height: 28px;
     padding: 0 10px;
-    border-radius: 9px;
+    border-radius: var(--of-radius-md);
     font: 700 13px/1 var(--of-font-sans);
     font-variant-numeric: tabular-nums;
   }
@@ -322,7 +326,7 @@
     color: #d5d9e3;
     background: #ffffff0d;
     border: 1px solid #ffffff17;
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     font-variant-numeric: tabular-nums;
     &:before {
       content: '';
@@ -380,7 +384,7 @@
       flex: none;
       box-sizing: content-box;
       padding: 10px;
-      border-radius: 13px;
+      border-radius: var(--of-radius-lg);
       color: var(--of-accent);
       background: linear-gradient(120deg, #a487ff21, #88a6ff10);
       box-shadow: inset 0 0 0 1px #cfc0ff1a;
@@ -411,7 +415,7 @@
     }
     span {
       background: var(--of-fill);
-      border-radius: 5px;
+      border-radius: var(--of-radius-sm);
       padding: 2px 6px;
     }
     time {
@@ -428,7 +432,7 @@
   .events a:hover svg {
     color: var(--way-ice);
   }
-  @media (max-width: 540px) {
+  @media (max-width: 560px) {
     .days {
       gap: 2px;
     }
@@ -520,7 +524,7 @@
     top: calc(100% + 10px);
     width: 84%;
     height: 13px;
-    border-radius: 6px;
+    border-radius: var(--of-radius-sm);
     background: var(--of-fill);
     box-shadow: 0 23px var(--of-fill);
   }

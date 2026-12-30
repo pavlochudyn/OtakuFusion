@@ -8,7 +8,7 @@
     min-width: 24px;
     min-height: 26px;
     color: var(--of-accent);
-    border-radius: 8px;
+    border-radius: var(--of-radius-md);
     &:hover {
       background: var(--of-fill-hover);
     }
@@ -35,7 +35,7 @@
   select,
   textarea,
   > a {
-    border-radius: 10px;
+    border-radius: var(--of-radius-md);
     background: var(--of-surface-raised);
     color: var(--of-text-secondary);
     padding: 8px 11px;

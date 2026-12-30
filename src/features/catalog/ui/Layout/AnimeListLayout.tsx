@@ -9,7 +9,7 @@ type props = {
 
 export const AnimeListLayout = ({ children, title }: props) => {
   return (
-    <div className="mx-auto mt-20 flex w-full max-w-[2800px] flex-col gap-8 px-4 md:px-6 lg:px-10">
+    <div className="mx-auto mt-20 flex w-full max-w-[var(--way-page)] flex-col gap-8 px-[var(--way-gutter)]">
       {title && (
         <h1 className="text-center text-3xl font-bold text-foreground md:text-4xl lg:text-5xl">
           {`${titleRefactor(title)} Page`}

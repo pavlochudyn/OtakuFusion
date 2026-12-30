@@ -7,13 +7,14 @@
 
 .av-catalog {
   width: 100%;
-  max-width: 1512px;
+  max-width: var(--way-page);
   margin: auto;
-  padding: 98px 22px 54px;
+  padding: var(--way-page-top) var(--way-gutter) 56px;
   font: 400 14px var(--of-font-sans);
   color: var(--of-text-muted);
   h1 {
-    font-size: clamp(26px, 3vw, 36px);
+    font-size: var(--way-title);
+    line-height: 1.25;
     color: var(--of-text);
     margin: 18px 0;
   }
@@ -30,7 +31,7 @@
   details,
   form {
     padding: 15px;
-    border-radius: 15px;
+    border-radius: var(--of-radius-lg);
     background: var(--of-surface);
     border: 1px solid var(--of-border);
   }
@@ -61,14 +62,14 @@
     color: var(--of-text-secondary);
     border: 1px solid var(--of-border);
     padding: 8px 10px;
-    border-radius: 9px;
+    border-radius: var(--of-radius-md);
     font-size: 13px;
   }
   input {
     width: 100%;
     margin: 7px 0 12px;
     background: var(--of-bg);
-    min-height: 39px;
+    min-height: var(--way-control);
   }
   .years {
     flex-wrap: nowrap;
@@ -97,9 +98,7 @@
   header button.way-select {
     background: var(--of-surface);
     box-shadow: none;
-    min-height: 40px;
     max-width: calc(100% - 126px);
-    border-radius: 12px;
     &[data-state='open'] {
       @include catalog-selected;
     }
@@ -117,10 +116,10 @@
     gap: 2px;
     background: var(--of-surface);
     border: 1px solid var(--of-border);
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     button:not(.av-save) {
       width: 34px;
-      min-height: 32px;
+      min-height: var(--way-control-sm);
       padding: 0;
       background: transparent;
       border-color: transparent;
@@ -159,7 +158,7 @@
     gap: 10px;
     .av-tile {
       background: var(--of-surface);
-      border-radius: 14px;
+      border-radius: var(--of-radius-lg);
       a {
         display: grid;
         grid-template-columns: 92px 1fr;
@@ -190,18 +189,17 @@
     margin-top: 30px;
     gap: 18px;
   }
-  @media (max-width: 1250px) {
+  @media (max-width: 1279px) {
     .av-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  @media (max-width: 1020px) {
+  @media (max-width: 1023px) {
     .av-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  @media (max-width: 810px) {
-    padding: 80px 14px 40px;
+  @media (max-width: 800px) {
     .catalog-layout {
       display: block;
     }
@@ -216,7 +214,7 @@
       }
     }
   }
-  @media (max-width: 580px) {
+  @media (max-width: 560px) {
     .av-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px 10px;
@@ -273,24 +271,24 @@
   }
   aside > button[aria-pressed] {
     background: var(--of-surface);
-    min-height: 40px;
-    border-radius: 12px;
+    min-height: var(--way-control);
   }
   details button:not(.av-save) {
-    border-radius: 10px;
+    border-radius: var(--of-radius-md);
     background: #ffffff06;
     color: var(--of-text-muted);
     font-weight: 600;
     padding: 7px 9px;
     border-color: transparent;
     font-size: 12px;
+    min-height: var(--way-control-sm);
   }
   button:not(.av-save),
   nav a,
   select,
   aside > a {
     cursor: pointer;
-    min-height: 36px;
+    min-height: var(--way-control);
     transition:
       background-color 0.16s,
       border-color 0.16s,
@@ -306,7 +304,7 @@
   .filter-toggle:not(.av-save) {
     display: none;
   }
-  @media (max-width: 810px) {
+  @media (max-width: 800px) {
     .filter-toggle:not(.av-save) {
       display: flex;
     }
@@ -419,7 +417,7 @@
 
 .av-catalog .catalog-filter-placeholder {
   height: 216px;
-  border-radius: 15px;
+  border-radius: var(--of-radius-lg);
   background: var(--of-surface);
 }
 

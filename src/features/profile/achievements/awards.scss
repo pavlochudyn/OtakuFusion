@@ -1,6 +1,6 @@
 .awards {
   color: var(--of-text);
-  padding: 8px 0 40px;
+  padding: 0;
   small {
     color: var(--of-text-muted);
     font: 400 12px/1.45 var(--of-font-sans);
@@ -24,6 +24,9 @@
     letter-spacing: -0.025em;
     margin: 0 0 16px;
   }
+  h2 {
+    min-height: var(--way-control);
+  }
   h2 svg {
     color: var(--of-accent);
   }
@@ -34,8 +37,7 @@
     display: grid;
     grid-template-columns: minmax(260px, 28%) 1fr;
     gap: clamp(24px, 4vw, 70px);
-    align-items: center;
-    min-height: 180px;
+    align-items: start;
   }
   .award-total {
     color: var(--of-text-muted);
@@ -53,7 +55,7 @@
       width: 100%;
       height: 6px;
       border: 0;
-      border-radius: 10px;
+      border-radius: var(--of-radius-md);
       overflow: hidden;
       background: var(--of-fill);
       accent-color: var(--of-accent);
@@ -64,43 +66,57 @@
     }
     progress::-webkit-progress-value {
       background: linear-gradient(90deg, #9876ff, #9ebaff);
-      border-radius: 8px;
+      border-radius: var(--of-radius-md);
     }
   }
   .award-highlights,
   .award-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(158px, 100%), 1fr));
-    gap: 16px 8px;
-    align-items: start;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
   }
   .award-highlights {
-    max-width: 760px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: 6px;
+    margin-top: 8px;
+    min-height: 148px;
     .medal {
       width: 53px;
       height: 53px;
     }
   }
+  .award-cell {
+    position: relative;
+    min-width: 0;
+  }
+  // The size never depends on state, so a click cannot move the page.
   .award {
     display: flex;
     align-items: center;
     flex-direction: column;
-    gap: 5px;
-    min-width: 0;
-    padding: 14px 6px;
-    border-radius: 15px;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    padding: 12px 8px;
+    border-radius: var(--of-radius-lg);
     color: var(--of-text-muted);
-    overflow-wrap: anywhere;
     text-align: center;
+    strong,
+    small {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     strong {
       font: 600 14px/1.35 var(--of-font-sans);
       color: inherit;
-      max-width: 100%;
+    }
+    .count {
+      color: var(--of-text-secondary);
+      font-variant-numeric: tabular-nums;
     }
     &:hover,
-    &[aria-pressed='true'] {
+    &[aria-expanded='true'] {
       background: var(--way-hover-fill);
       color: var(--of-text);
     }
@@ -115,9 +131,79 @@
         );
       }
     }
-    .steps {
-      color: var(--of-accent);
+  }
+  .award-card {
+    position: absolute;
+    z-index: 20;
+    width: 280px;
+    padding: 14px;
+    border: 1px solid var(--of-border-strong);
+    border-radius: var(--of-radius-lg);
+    background: var(--of-surface-raised);
+    box-shadow: var(--of-menu-shadow);
+    font: 400 13px/1.45 var(--of-font-sans);
+    &[data-side~='below'] {
+      top: calc(100% + 6px);
     }
+    &[data-side~='above'] {
+      bottom: calc(100% + 6px);
+    }
+    &[data-side~='start'] {
+      left: 0;
+    }
+    &[data-side~='end'] {
+      right: 0;
+    }
+    &[data-side~='center'] {
+      left: calc(50% - 140px);
+    }
+    strong {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    p {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 12px;
+      font: inherit;
+      color: var(--of-text-muted);
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+    b {
+      color: var(--of-text);
+      white-space: nowrap;
+    }
+    ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: var(--of-radius-pill);
+      background: var(--of-fill);
+      color: var(--of-text-muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      &[data-done='true'] {
+        color: var(--of-accent);
+        background: color-mix(in srgb, var(--of-accent) 15%, transparent);
+      }
+    }
+  }
+  // Filtering must not shorten the page under the pointer.
+  .award-list {
+    min-height: 100svh;
   }
   .medal {
     position: relative;
@@ -178,8 +264,9 @@
     flex-wrap: wrap;
     button {
       font: 600 13px var(--of-font-sans);
-      padding: 10px 13px;
-      border-radius: 10px;
+      min-height: var(--way-control);
+      padding: 0 14px;
+      border-radius: var(--of-radius-md);
       color: var(--of-text-muted);
       &:hover {
         background: var(--way-hover-fill);
@@ -194,14 +281,17 @@
   .award-tools .award-tabs,
   label {
     background: var(--of-surface);
-    padding: 4px;
-    border-radius: 14px;
+    padding: 3px;
+    border-radius: var(--of-radius-lg);
     border: 1px solid var(--of-border);
+  }
+  .award-tools .award-tabs button {
+    min-height: 36px;
   }
   label {
     padding: 0 14px;
     gap: 9px;
-    width: min(100%, 268px);
+    width: min(100%, 280px);
     color: var(--of-text-muted);
     &:focus-within {
       border-color: var(--of-accent);
@@ -215,11 +305,11 @@
     font-size: 13px;
     width: 100%;
     min-width: 0;
-    height: 43px;
+    height: 42px;
   }
-  @media (min-width: 1350px) {
+  @media (max-width: 1279px) {
     .award-grid {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   @media (max-width: 800px) {
@@ -236,7 +326,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .award-tabs button {
-      padding: 9px 10px;
+      padding: 0 10px;
     }
     .award-tools {
       margin-top: 20px;

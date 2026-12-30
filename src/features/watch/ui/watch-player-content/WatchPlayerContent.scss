@@ -49,7 +49,7 @@
     text-align: center;
     background: radial-gradient(ellipse at 50% 40%, #24233c, #0b101e 75%);
     overflow: auto;
-    font-size: 0.875rem;
+    font-size: 14px;
     color: rgb(255 255 255 / 0.9);
     > svg {
       color: #b7a5ff;
@@ -60,7 +60,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      border-radius: 12px;
+      border-radius: var(--of-radius-md);
       padding: 9px 16px;
       background: linear-gradient(120deg, #9876ff40, #6e8eff26);
       border: 1px solid #bcabff55;
@@ -81,7 +81,7 @@
   }
 
   &__error-title {
-    font-size: 1rem;
+    font-size: 16px;
     font-weight: 600;
     color: #fff;
   }

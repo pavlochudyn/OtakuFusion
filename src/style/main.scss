@@ -344,7 +344,7 @@ button[data-way-tip] {
     background: var(--of-surface);
     color: var(--of-text);
     border: 1px solid var(--of-border);
-    border-radius: 8px;
+    border-radius: var(--of-radius-md);
     font: 400 12px/1.4 var(--of-font-sans);
     white-space: normal;
     opacity: 0;

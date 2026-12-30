@@ -8,10 +8,21 @@
   --way-action: linear-gradient(115deg, #6144cc, #5543c1 65%, #3656ac);
   --way-ice: #67d5e8;
   --way-primary: #9274ff;
-  --way-radius: 11px;
+  // Every control uses one of these three heights and one radius.
+  --way-radius: var(--of-radius-md);
+  --way-control-sm: 32px;
   --way-control: 40px;
   --way-control-lg: 44px;
   --way-icon: 16px;
+  // Every page shares the same edges, top offset and heading size.
+  --way-page: 1512px;
+  --way-gutter: 24px;
+  --way-content: min(
+    100% - 2 * var(--way-gutter),
+    var(--way-page) - 2 * var(--way-gutter)
+  );
+  --way-page-top: 104px;
+  --way-title: 32px;
   --way-hover: 160ms;
   --way-hover-fill: rgb(207 221 255 / 5.5%);
   --way-menu: 180ms;
@@ -101,6 +112,14 @@
   --radius-xl: var(--of-radius-xl);
   --radius-pill: var(--of-radius-pill);
   --font-sans: var(--of-font-sans);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --way-gutter: 14px;
+    --way-page-top: 84px;
+    --way-title: 24px;
+  }
 }
 
 [data-theme='midnight'] {

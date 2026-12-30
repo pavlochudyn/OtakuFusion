@@ -22,7 +22,7 @@
 }
 
 .profile-stats__value {
-  font-size: 1.5rem;
+  font-size: 24px;
   font-weight: 700;
   color: var(--stat-color, var(--palette-1));
   line-height: 1;
@@ -31,7 +31,7 @@
 }
 
 .profile-stats__label {
-  font-size: 0.75rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--of-text-muted);
 }
@@ -43,7 +43,7 @@
 .profile-stats__meter-track {
   position: relative;
   height: 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--of-radius-pill);
   overflow: hidden;
   background: var(--of-fill-hover);
 }
@@ -77,7 +77,7 @@
   top: 0;
   left: var(--tick-percent, 0%);
   transform: translateX(-50%);
-  font-size: 0.6875rem;
+  font-size: 12px;
   font-weight: 600;
   color: var(--of-text-muted);
   font-variant-numeric: tabular-nums;
@@ -94,7 +94,7 @@
   justify-content: center;
   gap: 0.4rem 0.55rem;
   margin-top: 0.85rem;
-  font-size: 0.8125rem;
+  font-size: 13px;
   color: var(--of-text-muted);
 }
 
@@ -111,19 +111,19 @@
   gap: 0.125rem;
   min-width: 5.5rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.625rem;
+  border-radius: var(--of-radius-md);
   background: color-mix(in srgb, var(--genre-color) 18%, transparent);
   border: 1px solid color-mix(in srgb, var(--genre-color) 35%, transparent);
 }
 
 .profile-genres__tag-name {
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 700;
   color: var(--of-text);
 }
 
 .profile-genres__tag-count {
-  font-size: 0.6875rem;
+  font-size: 12px;
   color: var(--of-text-secondary);
 }
 
@@ -131,7 +131,7 @@
   display: flex;
   height: 0.45rem;
   margin-top: 1rem;
-  border-radius: 9999px;
+  border-radius: var(--of-radius-pill);
   overflow: hidden;
   background: var(--of-fill);
 }
@@ -184,7 +184,7 @@
   flex-shrink: 0;
   width: 3rem;
   height: 4.25rem;
-  border-radius: 0.375rem;
+  border-radius: var(--of-radius-sm);
   overflow: hidden;
   background: #0a0a0c;
 }
@@ -203,7 +203,7 @@
 
 .profile-activity__text {
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: 14px;
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -223,7 +223,7 @@
 
 .profile-activity__time {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: 12px;
   color: var(--of-text-muted);
   white-space: nowrap;
   align-self: start;

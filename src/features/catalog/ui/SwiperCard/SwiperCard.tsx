@@ -56,7 +56,7 @@ export function SwiperCard({
   }
 
   return (
-    <div className="swiper-card relative overflow-hidden px-4 md:px-6 lg:px-10">
+    <div className="swiper-card relative overflow-hidden px-[var(--way-gutter)]">
       <div className="mb-4 flex items-center justify-between gap-4">
         {title ? (
           <h2 className="text-title text-brand-text-primary">{title}</h2>

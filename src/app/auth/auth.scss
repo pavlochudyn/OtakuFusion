@@ -27,7 +27,7 @@
     font: 600 22px var(--of-font-sans);
   }
   .hero-cta {
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     background: #7137d4;
     color: white;
     &:hover {

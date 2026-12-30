@@ -41,13 +41,15 @@
 }
 
 .genre-browse-page {
-  max-width: 1472px;
+  width: var(--way-content);
+  min-height: 50vh;
   margin-inline: auto;
+  padding: var(--way-page-top) 0 64px;
 }
 .genre-browse-layout__toolbar {
   background: var(--of-surface);
   padding: 18px;
-  border-radius: 16px;
+  border-radius: var(--of-radius-xl);
   border: 1px solid var(--of-border);
   margin-bottom: 20px;
 }

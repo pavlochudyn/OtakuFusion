@@ -44,7 +44,7 @@ export async function GenreHubContent({ slug }: GenreHubContentProps) {
 
   if (!hasAny) {
     return (
-      <div className="mt-[80px]">
+      <div className="mx-auto w-full max-w-[var(--way-page)] pt-20">
         <GenreHubHeader genre={genre} />
         <I18nEmpty
           titleKey="genreHub.noTitles"
@@ -57,7 +57,7 @@ export async function GenreHubContent({ slug }: GenreHubContentProps) {
   }
 
   return (
-    <div className="mt-[80px] pb-16">
+    <div className="mx-auto w-full max-w-[var(--way-page)] pt-20 pb-16">
       <GenreHubHeader genre={genre} />
       <GenreHubFeed genre={genre} sections={sections} />
     </div>

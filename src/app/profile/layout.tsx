@@ -18,7 +18,7 @@ export default function LayoutProfile({ children }: LayoutProfileType) {
   const { user, isLoading } = useAuth();
 
   return (
-    <div className="profile-shell mx-auto mt-[80px] w-full px-4 py-8 sm:px-6 lg:px-10">
+    <div className="profile-shell">
       {isLoading && pane && (
         <div className="profile-bones bones-identity" aria-hidden>
           <i />

@@ -81,7 +81,7 @@
 
 .search-page__kicker {
   margin: 0 0 8px;
-  font-size: 0.6875rem;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -102,7 +102,7 @@
 .search-page__status-message {
   margin: 10px 0 0;
   max-width: 28rem;
-  font-size: 0.9375rem;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--of-text-muted);
 }
@@ -121,13 +121,13 @@
 .search-page__genre {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: var(--way-control-sm);
+  padding: 0 14px;
   border: 1px solid var(--of-border);
-  border-radius: 999px;
+  border-radius: var(--of-radius-pill);
   background: var(--of-fill);
   color: var(--of-text-secondary);
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
   transition:
@@ -152,7 +152,7 @@
   padding: 9px 14px;
   background: var(--of-surface);
   border: 1px solid var(--of-border-strong);
-  border-radius: 16px;
+  border-radius: var(--of-radius-xl);
   &:focus-within {
     border-color: var(--of-accent);
   }
@@ -165,8 +165,9 @@
   margin-bottom: 24px;
   button {
     background: var(--of-surface);
-    padding: 8px 13px;
-    border-radius: 12px;
+    min-height: var(--way-control);
+    padding: 0 14px;
+    border-radius: var(--of-radius-md);
     cursor: pointer;
     font-size: 14px;
     &[aria-pressed='true'] {

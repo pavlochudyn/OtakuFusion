@@ -26,10 +26,8 @@ export default async function DiscoverSectionPage({
   }
 
   return (
-    <div className="mt-[80px] min-h-[50vh] px-4 pb-16 md:px-6 lg:px-10">
-      <div className="genre-browse-page">
-        <DiscoverBrowseContent sectionId={section} />
-      </div>
+    <div className="genre-browse-page">
+      <DiscoverBrowseContent sectionId={section} />
     </div>
   );
 }

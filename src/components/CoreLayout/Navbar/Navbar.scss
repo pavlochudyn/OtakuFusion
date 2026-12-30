@@ -3,8 +3,8 @@
   display: flex;
   align-items: center;
   width: 100%;
-  max-width: 1512px;
-  padding: 0 20px;
+  max-width: var(--way-page);
+  padding: 0 var(--way-gutter);
   margin: auto;
   justify-content: space-between;
   font: 400 14px var(--of-font-sans);
@@ -84,7 +84,7 @@
       width: 20px;
       height: 20px;
       font: 600 12px/1 var(--of-font-sans);
-      border-radius: 5px;
+      border-radius: var(--of-radius-sm);
     }
   }
   .av-login {
@@ -134,7 +134,7 @@
   .av-formats {
     grid-template-columns: repeat(2, 1fr);
     background: var(--of-fill);
-    border-radius: 11px;
+    border-radius: var(--of-radius-md);
   }
   .av-more {
     display: grid;
@@ -155,7 +155,7 @@ body:has(.av-quick[open]) {
   margin: 9dvh auto auto;
   width: min(640px, 95vw);
   max-height: 82dvh;
-  border-radius: 18px;
+  border-radius: var(--of-radius-xl);
   background: var(--of-surface);
   color: var(--of-text);
   border: 1px solid var(--of-border-strong);
@@ -197,7 +197,7 @@ body:has(.av-quick[open]) {
   }
   button {
     background: var(--of-fill);
-    border-radius: 8px;
+    border-radius: var(--of-radius-md);
     padding: 6px 10px;
     font-size: 13px;
     &:hover {
@@ -230,10 +230,10 @@ body:has(.av-quick[open]) {
     }
   }
   [role='option'] {
-    border-radius: 10px;
+    border-radius: var(--of-radius-md);
     padding: 7px 10px;
     img {
-      border-radius: 7px;
+      border-radius: var(--of-radius-sm);
       width: 44px;
       height: 62px;
       object-fit: cover;
@@ -298,7 +298,6 @@ body:has(.av-quick[open]) {
 }
 @media (max-width: 640px) {
   .header .av-nav {
-    padding: 0 10px;
     gap: 5px;
     .av-search-trigger {
       width: 38px;
@@ -462,7 +461,7 @@ body:has(.av-quick[open]) {
     display: grid;
     place-items: center;
     border: 1px solid #adbcff26;
-    border-radius: 13px;
+    border-radius: var(--of-radius-lg);
     background: #9aa8ff12;
     color: #e6eaff;
   }
@@ -473,7 +472,7 @@ body:has(.av-quick[open]) {
   .av-panel {
     max-height: calc(100dvh - 82px);
     padding: 12px;
-    border-radius: 19px;
+    border-radius: var(--of-radius-xl);
     border: 1px solid #b8c3ff26;
     background: linear-gradient(150deg, #242641, #141a29 45%);
     box-shadow: 0 20px 60px #06081788;
@@ -482,7 +481,7 @@ body:has(.av-quick[open]) {
   .av-formats a {
     justify-content: center;
     min-height: 42px;
-    border-radius: 11px;
+    border-radius: var(--of-radius-md);
     background: #acbaff0d;
   }
   .av-formats a[aria-current] {
@@ -492,7 +491,7 @@ body:has(.av-quick[open]) {
   .av-more a,
   .av-more button {
     min-height: 46px;
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
   }
 }
 
@@ -529,7 +528,7 @@ body:has(.av-quick[open]) {
     kbd {
       padding: 2px 6px;
       border: 1px solid var(--of-border);
-      border-radius: 5px;
+      border-radius: var(--of-radius-sm);
       font: inherit;
       background: var(--of-fill);
       &:not(:first-child) {
@@ -644,7 +643,7 @@ body:has(.av-quick[open]) {
   .av-account-pending {
     width: 86px;
     justify-content: center;
-    border-radius: 999px;
+    border-radius: var(--of-radius-pill);
   }
   .av-account-pending {
     display: flex;

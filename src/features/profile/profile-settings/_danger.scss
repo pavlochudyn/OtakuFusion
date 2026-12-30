@@ -17,14 +17,14 @@
 }
 
 .profile-settings__danger-title {
-  font-size: 0.9375rem;
+  font-size: 15px;
   font-weight: 700;
   color: var(--of-danger);
 }
 
 .profile-settings__danger-desc {
   margin-top: 0.35rem;
-  font-size: 0.8125rem;
+  font-size: 13px;
   color: var(--of-text-muted);
   line-height: 1.5;
   max-width: 42rem;
@@ -34,8 +34,8 @@
   align-self: flex-start;
   margin-top: 1rem;
   padding: 0.55rem 1rem;
-  border-radius: 0.625rem;
-  font-size: 0.8125rem;
+  border-radius: var(--of-radius-md);
+  font-size: 13px;
   font-weight: 600;
   color: #fca5a5;
   background: transparent;
@@ -57,7 +57,7 @@
 }
 
 .profile-settings__danger-question {
-  font-size: 0.875rem;
+  font-size: 14px;
   color: var(--of-text);
 }
 

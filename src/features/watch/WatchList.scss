@@ -16,8 +16,8 @@
     justify-content: center;
     gap: 8px;
     width: 100%;
-    min-height: 42px;
-    border-radius: 11px;
+    min-height: var(--way-control);
+    border-radius: var(--of-radius-md);
     background: #9772ff10;
     border: 1px solid #9772ff61;
     color: #eeeaff;

@@ -45,7 +45,7 @@ button.way-select,
   flex: 1;
   &.av-team {
     flex: 1.15;
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
       flex: 1 1 100%;
       order: 2;
       margin: 0;
@@ -61,7 +61,7 @@ button.way-select,
   overflow: hidden;
   padding: 5px;
   border: 1px solid #b1b8ff29;
-  border-radius: 15px;
+  border-radius: var(--of-radius-lg);
   background: #151b2b;
   box-shadow: 0 16px 42px #05081980;
   color: #e8ecfa;
@@ -78,9 +78,9 @@ button.way-select,
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  min-height: 41px;
+  min-height: var(--way-control);
   padding: 8px 11px;
-  border-radius: 10px;
+  border-radius: var(--of-radius-md);
   overflow-wrap: anywhere;
   outline: none;
   .way-item-copy {
@@ -150,7 +150,7 @@ button.way-select,
   flex: none;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--of-radius-md);
   background: #a390ff24;
   color: #c9c1ff;
   font-size: 11px;

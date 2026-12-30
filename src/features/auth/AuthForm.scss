@@ -37,8 +37,8 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border-radius: 12px;
-    min-height: 46px;
+    border-radius: var(--of-radius-md);
+    min-height: var(--way-control-lg);
     padding: 0 14px;
     border: 1px solid #ffffff20;
     background: #ffffff08;
@@ -52,7 +52,7 @@
     height: 24px;
     display: grid;
     place-items: center;
-    border-radius: 7px;
+    border-radius: var(--of-radius-sm);
     background: white;
     color: #3574dd;
     font-size: 16px;

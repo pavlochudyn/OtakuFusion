@@ -67,7 +67,7 @@
     background: #0a1021d9;
     backdrop-filter: blur(8px);
     color: white;
-    border-radius: 8px;
+    border-radius: var(--of-radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -149,7 +149,7 @@
   a:focus-visible h3 {
     color: color-mix(in srgb, var(--way-ice) 42%, #dfceff);
   }
-  @media (hover: hover) and (min-width: 760px) {
+  @media (hover: hover) and (min-width: 768px) {
     a:hover,
     a:focus-visible {
       .av-detail {

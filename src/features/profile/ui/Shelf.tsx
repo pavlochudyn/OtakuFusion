@@ -349,7 +349,7 @@ export function Shelf({
             ) : (
               values.some(Boolean) && (
                 <details
-                  open={window.matchMedia('(min-width: 851px)').matches}
+                  open={window.matchMedia('(min-width: 801px)').matches}
                   key={name}
                 >
                   <summary>{t('browse.' + name)}</summary>

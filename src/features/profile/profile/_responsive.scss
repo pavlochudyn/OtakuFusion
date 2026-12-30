@@ -1,4 +1,4 @@
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .profile-dashboard {
     grid-template-columns: 1fr;
   }
@@ -15,7 +15,7 @@
   }
 
   .profile-hero__name {
-    font-size: 1.25rem;
+    font-size: 20px;
   }
 
   .profile-nav {
@@ -23,16 +23,16 @@
   }
 
   .profile-nav__link {
-    font-size: 0.8125rem;
+    font-size: 13px;
     padding: 0.6rem 0.05rem;
   }
 
   .profile-stats__value {
-    font-size: 1.35rem;
+    font-size: 21px;
   }
 
   .profile-stats__label {
-    font-size: 0.6875rem;
+    font-size: 12px;
   }
 
   .profile-activity__item {

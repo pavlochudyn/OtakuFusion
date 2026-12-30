@@ -68,7 +68,7 @@ export function ContinueWatchingSection() {
   if (!visible) return null;
 
   return (
-    <section className="continue-watching-section w-full px-4 md:px-6 lg:px-10">
+    <section className="continue-watching-section w-full px-[var(--way-gutter)]">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-title text-brand-text-primary">
           {t('home.continueWatching')}

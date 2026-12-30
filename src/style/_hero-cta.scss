@@ -10,7 +10,7 @@
   &--compact {
     min-height: 2.75rem;
     padding-inline: 1.125rem;
-    font-size: 0.875rem;
+    font-size: 14px;
   }
 
   &--secondary {
@@ -30,7 +30,7 @@
   background: var(--of-fill);
   color: var(--of-text);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
   cursor: pointer;

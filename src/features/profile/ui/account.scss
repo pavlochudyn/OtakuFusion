@@ -17,7 +17,7 @@
     min-height: var(--way-control);
     position: relative;
     isolation: isolate;
-    border-radius: 16px;
+    border-radius: var(--of-radius-xl);
     padding: 10px clamp(8px, 1.3vw, 20px);
     font-size: clamp(12px, 1.5vw, 14px);
     font-weight: 600;
@@ -41,7 +41,7 @@
     transform-origin: 0 0;
     pointer-events: none;
     z-index: -1;
-    border-radius: 999px;
+    border-radius: var(--of-radius-pill);
     background: var(--way-action);
   }
 }
@@ -59,7 +59,7 @@
   }
 }
 @mixin selected-glass {
-  border-radius: 10px;
+  border-radius: var(--of-radius-md);
   background: linear-gradient(120deg, #a487ff21, #88a6ff10);
   box-shadow: inset 0 0 0 1px #cfc0ff1a;
 }
@@ -68,7 +68,7 @@ nav.way-switch[data-magnetic] {
   > a {
     border-color: transparent;
     padding-inline: 12px;
-    border-radius: 10px;
+    border-radius: var(--of-radius-md);
   }
   > .way-indicator {
     @include selected-glass;
@@ -120,20 +120,21 @@ nav.way-switch[data-magnetic] {
       background: #8954f5;
       padding: 1px 5px;
       font: 700 10px/15px var(--of-font-sans);
-      border-radius: 12px;
+      border-radius: var(--of-radius-md);
     }
   }
 }
 .way-history {
+  width: 100%;
   max-width: 760px;
-  margin: 110px auto;
-  padding: 0 14px;
+  margin: 0 auto;
+  padding: var(--way-page-top) var(--way-gutter) 64px;
 }
 .way-inbox {
   background: #161c30;
   color: #f5f6ff;
   border: 1px solid #ffffff1a;
-  border-radius: 16px;
+  border-radius: var(--of-radius-xl);
   box-shadow: 0 18px 50px #0005;
   font: 400 13px/1.5 var(--of-font-sans);
   overflow: hidden;
@@ -255,7 +256,7 @@ nav.way-switch[data-magnetic] {
   max-height: 75dvh;
   overflow: auto;
   z-index: 90;
-  @media (max-width: 700px) {
+  @media (max-width: 720px) {
     position: fixed;
     top: 68px;
     right: 3vw;
@@ -282,7 +283,7 @@ nav.way-switch[data-magnetic] {
     margin: 0;
     padding: 10px;
     border: 1px solid var(--of-border);
-    border-radius: 14px;
+    border-radius: var(--of-radius-lg);
     background: var(--of-surface);
   }
   .way-switch {
@@ -298,7 +299,7 @@ nav.way-switch[data-magnetic] {
       font-size: 12px;
       padding: 9px;
       gap: 7px;
-      border-radius: 8px;
+      border-radius: var(--of-radius-md);
       small {
         margin-left: auto;
         font-size: 12px;
@@ -342,8 +343,9 @@ nav.way-switch[data-magnetic] {
     button {
       color: var(--of-text-muted);
       background-color: #ffffff06;
-      border-radius: 10px;
-      padding: 7px 10px;
+      border-radius: var(--of-radius-md);
+      min-height: var(--way-control-sm);
+      padding: 0 10px;
       margin: 3px;
       max-width: calc(100% - 6px);
       overflow-wrap: anywhere;
@@ -361,7 +363,7 @@ nav.way-switch[data-magnetic] {
     min-height: 220px;
     font-size: 14px;
   }
-  @media (max-width: 850px) {
+  @media (max-width: 800px) {
     grid-template-columns: minmax(0, 1fr);
     aside {
       grid-column: 1;
@@ -386,7 +388,7 @@ nav.way-switch[data-magnetic] {
 
 .shelf-grid aside :is(button, summary),
 :is(.way-switch, .av-library nav)[data-magnetic] > :is(button, a) {
-  border-radius: 10px;
+  border-radius: var(--of-radius-md);
   transition:
     color var(--way-hover),
     background-color var(--way-hover);

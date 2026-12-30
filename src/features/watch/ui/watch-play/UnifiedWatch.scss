@@ -63,7 +63,7 @@ body:has(.av-watch) {
     backdrop-filter: blur(1px);
   }
   .av-wrap {
-    width: min(1504px, 94%);
+    width: var(--way-content);
     margin: auto;
   }
   .av-crumb,
@@ -111,7 +111,7 @@ body:has(.av-watch) {
   #player {
     background: #192231;
     border: 1px solid var(--av-line);
-    border-radius: 16px;
+    border-radius: var(--of-radius-xl);
     box-shadow: 0 6px 18px #0000000d;
     padding: clamp(13px, 1.3vw, 20px);
   }
@@ -157,8 +157,8 @@ body:has(.av-watch) {
   .av-actions a,
   .av-actions button,
   .av-disabled {
-    min-height: 40px;
-    border-radius: 10px;
+    min-height: var(--way-control);
+    border-radius: var(--of-radius-md);
     border: 1px solid #ffffff24;
     background: #ffffff06;
     display: flex;
@@ -172,9 +172,9 @@ body:has(.av-watch) {
     > a,
     > button {
       box-sizing: border-box;
-      min-height: 42px;
+      min-height: var(--way-control);
       height: auto;
-      border-radius: 11px;
+      border-radius: var(--of-radius-md);
     }
   }
   .av-actions a {
@@ -182,7 +182,7 @@ body:has(.av-watch) {
     border-color: #946aff75;
   }
   .av-actions button {
-    flex: 0 0 42px;
+    flex: 0 0 var(--way-control);
     width: 42px;
     padding: 0;
   }
@@ -214,13 +214,13 @@ body:has(.av-watch) {
   }
   .av-season {
     padding: 7px;
-    border-radius: 9px;
+    border-radius: var(--of-radius-md);
     font-size: 13px;
   }
   .av-season i {
     width: 38px;
     aspect-ratio: 2/3;
-    border-radius: 6px;
+    border-radius: var(--of-radius-sm);
     flex-shrink: 0;
   }
   .av-season {
@@ -271,7 +271,7 @@ body:has(.av-watch) {
   }
   .av-cast i {
     aspect-ratio: 1;
-    border-radius: 9px;
+    border-radius: var(--of-radius-md);
     background-position: 50% 25%;
     margin-bottom: 5px;
   }
@@ -290,7 +290,7 @@ body:has(.av-watch) {
   .av-genres > * {
     background: #242738a1;
     border: 1px solid var(--av-line);
-    border-radius: 99px;
+    border-radius: var(--of-radius-pill);
     padding: 4px 12px;
     font-size: 13px;
   }
@@ -337,7 +337,7 @@ body:has(.av-watch) {
     aspect-ratio: 16/9;
     flex: none;
     height: auto;
-    border-radius: 11px;
+    border-radius: var(--of-radius-md);
   }
   .av-bar {
     background: none;
@@ -372,7 +372,7 @@ body:has(.av-watch) {
     display: flex;
     width: auto;
     padding: 0 12px;
-    border-radius: 10px;
+    border-radius: var(--of-radius-md);
   }
   .av-bar-row label,
   .av-bar-row button {
@@ -470,7 +470,7 @@ body:has(.av-watch) {
     display: flex;
     align-items: center;
     gap: 6px;
-    border-radius: 99px;
+    border-radius: var(--of-radius-pill);
     background: #202b3b;
     border: 1px solid #ffffff20;
     padding: 3px 9px;
@@ -497,7 +497,7 @@ body:has(.av-watch) {
   .av-gallery {
     aspect-ratio: 16/9;
     width: 100%;
-    border-radius: 11px;
+    border-radius: var(--of-radius-md);
     overflow: hidden;
   }
   .av-teaser,
@@ -508,7 +508,7 @@ body:has(.av-watch) {
   .av-teaser svg {
     width: 60px;
     height: 42px;
-    border-radius: 12px;
+    border-radius: var(--of-radius-md);
     padding: 9px;
     background: #e82030;
   }
@@ -551,7 +551,7 @@ body:has(.av-watch) {
   .av-recs i {
     aspect-ratio: 2/3;
     margin-bottom: 9px;
-    border-radius: 9px;
+    border-radius: var(--of-radius-md);
   }
   .av-recs a:hover,
   .av-crumb a:hover {
@@ -610,7 +610,7 @@ body:has(.av-watch) {
       width: 23%;
       aspect-ratio: 2/3;
       margin: 0 14px 12px 0;
-      border-radius: 10px;
+      border-radius: var(--of-radius-md);
     }
     .av-desc {
       clear: both;
@@ -639,9 +639,6 @@ body:has(.av-watch) {
     }
   }
   @media (max-width: 560px) {
-    .av-wrap {
-      width: 94%;
-    }
     .av-rail,
     .av-extras {
       display: flex;
@@ -689,7 +686,7 @@ body:has(.av-watch) {
 
 .av-watch .way-retry {
   padding: 9px 18px;
-  border-radius: 10px;
+  border-radius: var(--of-radius-md);
   background: var(--way-action);
   color: white;
   font-weight: 600;

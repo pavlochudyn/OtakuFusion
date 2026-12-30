@@ -34,15 +34,13 @@ export default async function GenreBrowsePage({
   const media = parseMedia(sp.media);
 
   return (
-    <div className="mt-[80px] min-h-[50vh] px-4 pb-16 md:px-6 lg:px-10">
-      <div className="genre-browse-page">
-        <Suspense
-          key={`${genre}-${sectionId}-${media}`}
-          fallback={<GenreBrowseSkeleton />}
-        >
-          <GenreBrowseContent genre={genre} sectionId={sectionId} media={media} />
-        </Suspense>
-      </div>
+    <div className="genre-browse-page">
+      <Suspense
+        key={`${genre}-${sectionId}-${media}`}
+        fallback={<GenreBrowseSkeleton />}
+      >
+        <GenreBrowseContent genre={genre} sectionId={sectionId} media={media} />
+      </Suspense>
     </div>
   );
 }

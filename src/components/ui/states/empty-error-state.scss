@@ -35,7 +35,7 @@
   &__message {
     margin: 8px 0 0;
     max-width: 22rem;
-    font-size: 0.9375rem;
+    font-size: 15px;
     line-height: 1.5;
     color: var(--of-text-muted);
   }
@@ -50,7 +50,7 @@
   place-items: center;
   color: var(--of-accent);
   background: var(--of-fill);
-  border-radius: 18px;
+  border-radius: var(--of-radius-xl);
   width: 56px;
   height: 56px;
 }
@@ -58,9 +58,9 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  min-height: 42px;
+  min-height: var(--way-control);
   padding: 0 18px;
-  border-radius: 12px;
+  border-radius: var(--of-radius-md);
   color: white;
   background: var(--way-action);
   cursor: pointer;
