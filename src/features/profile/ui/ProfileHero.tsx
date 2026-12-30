@@ -24,7 +24,7 @@ export function ProfileHero({
 }: ProfileHeroProps) {
   const { t } = useTranslation('common');
   const { user } = useAuth();
-  const [message, set] = useState('Share');
+  const [message, set] = useState('share');
   const path = usePathname();
   const initial = username.trim().charAt(0).toUpperCase() || '?';
 
@@ -53,7 +53,7 @@ export function ProfileHero({
         ) : (
           <Link className="add-bio" href="/profile/manage">
             <Plus size={14} />
-            Add a bio
+            {t('profile.addBio')}
           </Link>
         )}
       </div>
@@ -68,7 +68,7 @@ export function ProfileHero({
         </Link>
         <Link
           aria-current={path === '/profile/preferences' ? 'page' : undefined}
-          aria-label="Settings"
+          aria-label={t('settings.title')}
           href="/profile/preferences"
         >
           <Settings size={15} />
@@ -80,14 +80,14 @@ export function ProfileHero({
               await navigator.clipboard.writeText(
                 location.origin + '/profile/' + encodeURIComponent(username)
               );
-              set('Link copied');
+              set('copied');
             } catch {
-              set('Copy failed');
+              set('copyFailed');
             }
           }}
         >
           <Share2 size={15} />
-          {message}
+          {t('profile.' + message)}
         </button>
       </div>
     </header>

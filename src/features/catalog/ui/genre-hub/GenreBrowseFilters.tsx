@@ -90,7 +90,7 @@ export function GenreBrowseFilters({
           onClick={() => setIsOpen((open) => !open)}
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden />
-          Filter
+          {t('genreHub.filter')}
         </button>
 
         {isOpen ? (
@@ -98,7 +98,7 @@ export function GenreBrowseFilters({
             id={panelId}
             className="genre-browse-filter__panel"
             role="dialog"
-            aria-label="Browse filters"
+            aria-label={t('genreHub.filtersAria')}
           >
             <fieldset className="genre-browse-filter__group">
               <legend className="genre-browse-filter__legend">{t('genreHub.language')}</legend>

@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { bindContinueWatchingSyncLifecycle } from '@/features/watch/lib/continue-watching-sync';
 import { queryKeys } from '@/lib/query/keys';
 
+import { tStatic } from '@/i18n/t';
 import { toast } from '@/lib/toast';
 
 export function AuthQueryBridge() {
@@ -14,7 +15,7 @@ export function AuthQueryBridge() {
 
   useEffect(() => {
     const unbind = bindContinueWatchingSyncLifecycle();
-    const failed = () => toast.error('Progress saved on this device only.');
+    const failed = () => toast.error(tStatic('watch.progressLocal'));
     window.addEventListener('waySyncFailed', failed);
     return () => {
       unbind();

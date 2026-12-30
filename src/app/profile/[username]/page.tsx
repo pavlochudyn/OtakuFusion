@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { statuses, colors, labels } from '@/features/watch/list';
+import { Text } from '@/i18n/Text';
+import { statuses, colors } from '@/features/watch/list';
 import { getAniListMediaById, mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
 import { Card } from '@/features/catalog/ui/Card/Card';
@@ -75,7 +76,7 @@ export default async function PublicProfile({
         </div>
       </div>
       {user.bio && <p>{user.bio}</p>}
-      <nav aria-label="Anime lists">
+      <nav>
         {statuses.map((s) => (
           <Link
             aria-current={status === s ? 'page' : undefined}
@@ -83,20 +84,26 @@ export default async function PublicProfile({
             style={{ borderColor: s === status ? colors[s] : 'transparent' }}
             href={'?status=' + s}
           >
-            {labels[s]}
+            <Text k={'lists.' + s} />
           </Link>
         ))}
       </nav>
       <section>{cards}</section>
-      {!cards.length && <p>No anime in this list yet.</p>}
+      {!cards.length && (
+        <p>
+          <Text k="lists.publicEmpty" />
+        </p>
+      )}
       <nav>
         {page > 1 && (
           <Link href={'?status=' + status + '&page=' + (page - 1)}>
-            ← Previous
+            ← <Text k="actions.previous" />
           </Link>
         )}
         {user.statuses.length > 12 && (
-          <Link href={'?status=' + status + '&page=' + (page + 1)}>Next →</Link>
+          <Link href={'?status=' + status + '&page=' + (page + 1)}>
+            <Text k="actions.next" /> →
+          </Link>
         )}
       </nav>
     </section>

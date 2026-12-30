@@ -1,12 +1,15 @@
 'use client';
 
+import { useTranslation } from '@/i18n/useTranslation';
 import { Toaster } from 'sonner';
 import 'sonner/dist/styles.css';
 import './AppToaster.scss';
 
 export function AppToaster() {
+  const { t } = useTranslation('common');
   return (
     <Toaster
+      containerAriaLabel={t('alerts.title')}
       className="otakufusion-toaster-banner"
       theme="dark"
       richColors

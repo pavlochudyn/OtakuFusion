@@ -15,7 +15,7 @@ export function buildPasswordRules(password: string): PasswordRule[] {
     },
     {
       id: 'size',
-      label: 'Up to 72 bytes',
+      label: tStatic('settings.ruleSize'),
       met:
         password.length > 0 && new TextEncoder().encode(password).length <= 72,
     },

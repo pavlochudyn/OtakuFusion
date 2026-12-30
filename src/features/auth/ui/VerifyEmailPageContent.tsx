@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslation } from '@/i18n/useTranslation';
 import { VerifyEmailForm } from '@/features/auth/ui/VerifyEmailForm';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 export function VerifyEmailPageContent() {
+  const { t } = useTranslation('common');
   const router = useRouter();
   const searchParams = useSearchParams();
   const emailFromUrl = searchParams.get('email')?.trim() ?? '';
@@ -19,12 +21,12 @@ export function VerifyEmailPageContent() {
 
       {!emailFromUrl ? (
         <p className="mt-4 text-center text-xs leading-relaxed text-zinc-500">
-          No email in the link? Enter it above or{' '}
+          {t('auth.noEmailInLink')}{' '}
           <Link
             href="/auth/register"
             className="text-[var(--color-brand-orange)] underline-offset-2 hover:underline"
           >
-            register again
+            {t('auth.registerAgain')}
           </Link>
           .
         </p>
@@ -35,7 +37,7 @@ export function VerifyEmailPageContent() {
           href="/auth/login"
           className="text-[var(--color-brand-orange)] transition hover:text-[var(--color-brand-orange-light)] hover:underline"
         >
-          Back to log in
+          {t('auth.backToLogin')}
         </Link>
         <span className="hidden text-zinc-700 sm:inline" aria-hidden>
           |
@@ -44,7 +46,7 @@ export function VerifyEmailPageContent() {
           href="/auth/register"
           className="text-[var(--color-brand-orange)] transition hover:text-[var(--color-brand-orange-light)] hover:underline"
         >
-          Create account
+          {t('auth.create')}
         </Link>
       </p>
     </>

@@ -44,7 +44,7 @@ export function getArtplayerSkipControls(): ArtplayerControlOption[] {
             ? tStatic('player.speed')
             : name === 'captions'
               ? tStatic('player.subtitles')
-              : 'Playback settings',
+              : tStatic('player.settings'),
         mounted(el) {
           el.dataset.wayMenu = name;
           if (name === 'speed') {
@@ -61,7 +61,7 @@ export function getArtplayerSkipControls(): ArtplayerControlOption[] {
               ? tStatic('player.speed')
               : name === 'captions'
                 ? tStatic('player.subtitles')
-                : 'Playback settings'
+                : tStatic('player.settings')
           );
           el.setAttribute('aria-expanded', 'false');
           el.setAttribute('role', 'button');

@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { Button } from '@/components/ui/Button';
 import { useProviders } from '@/features/auth/useProviders';
 import { useState, type FormEvent } from 'react';
@@ -8,6 +9,7 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { withNextQuery } from './lib/safe-next-path';
+import { localizeMessage } from '@/i18n/localize-message';
 import { register, login } from './way-schema';
 import './AuthForm.scss';
 
@@ -22,6 +24,7 @@ export function AuthForm({
   registerMode?: boolean;
   onDone?: () => void;
 }) {
+  const { t } = useTranslation('common');
   const providers = useProviders();
   const [busy, setBusy] = useState(''),
     [visible, setVisible] = useState(false),
@@ -108,7 +111,9 @@ export function AuthForm({
           {name === 'password' && (
             <button
               type="button"
-              aria-label={visible ? 'Hide password' : 'Show password'}
+              aria-label={t(
+                visible ? 'settings.hidePassword' : 'settings.showPassword'
+              )}
               onClick={() => setVisible(!visible)}
             >
               {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -117,7 +122,7 @@ export function AuthForm({
         </div>
         {errors[name] && (
           <small role="alert" id={'err-' + name}>
-            {errors[name]}
+            {localizeMessage(errors[name])}
           </small>
         )}
       </div>
@@ -131,7 +136,7 @@ export function AuthForm({
       onSubmit={submit}
       aria-busy={!!busy}
     >
-      <h2>{registerMode ? 'Create account' : 'Sign in to Aniway'}</h2>
+      <h2>{t(registerMode ? 'auth.create' : 'auth.signInTitle')}</h2>
       <fieldset disabled={!!busy}>
         {['Google', 'AniList'].map((x) => (
           <button
@@ -141,52 +146,60 @@ export function AuthForm({
             disabled={!providers.enabled(x.toLowerCase())}
             onClick={() => oauth(x.toLowerCase())}
           >
-            <b aria-hidden>{x === 'Google' ? 'G' : 'AL'}</b>Continue with {x}
+            <b aria-hidden>{x === 'Google' ? 'G' : 'AL'}</b>
+            {t('auth.continueWith', { name: x })}
             {!providers.enabled(x.toLowerCase()) && (
               <span className="way-provider-note">{providers.hint}</span>
             )}
             {busy === x.toLowerCase() && <span role="status">…</span>}
           </button>
         ))}
-        <div className="way-or">or</div>
+        <div className="way-or">{t('auth.or')}</div>
         {registerMode ? (
           <>
-            {field('username', 'Username', 'text', 'username')}
-            {field('email', 'Email address', 'email', 'email')}
+            {field('username', t('auth.username'), 'text', 'username')}
+            {field('email', t('auth.emailAddress'), 'email', 'email')}
           </>
         ) : (
-          field('identifier', 'Email or username', 'text', 'username')
+          field('identifier', t('auth.emailOrUsername'), 'text', 'username')
         )}
         {field(
           'password',
-          'Password',
+          t('auth.password'),
           'password',
           registerMode ? 'new-password' : 'current-password'
         )}
         {registerMode &&
-          field('confirm', 'Confirm password', 'password', 'new-password')}
+          field(
+            'confirm',
+            t('auth.confirmPassword'),
+            'password',
+            'new-password'
+          )}
         {registerMode && (
-          <p className="way-auth-note">
-            Password recovery is not available yet. Keep your password safe, or
-            continue with Google or AniList.
-          </p>
+          <p className="way-auth-note">{t('auth.recoveryNote')}</p>
         )}
         {(errors.form || error) && (
           <small role="alert">
-            {errors.form ||
-              (error === 'ProviderUnavailable'
-                ? 'This sign-in method is not configured. Use your email or username instead.'
-                : error === 'OAuthAccountNotLinked'
-                  ? 'Sign in with your original method to link this account.'
-                  : 'Sign-in failed. Please try again.')}
+            {errors.form
+              ? localizeMessage(errors.form)
+              : t(
+                  error === 'ProviderUnavailable'
+                    ? 'auth.providerUnavailable'
+                    : error === 'OAuthAccountNotLinked'
+                      ? 'auth.notLinked'
+                      : 'auth.signInFailed'
+                )}
           </small>
         )}
         <Button tone="primary" type="submit" className="way-submit">
-          {busy === 'form'
-            ? 'Please wait…'
-            : registerMode
-              ? 'Create account'
-              : 'Sign in'}
+          {t(
+            busy === 'form'
+              ? 'auth.wait'
+              : registerMode
+                ? 'auth.create'
+                : 'auth.signIn'
+          )}
         </Button>
       </fieldset>
       <Link
@@ -197,7 +210,7 @@ export function AuthForm({
             : next
         )}
       >
-        {registerMode ? 'Already have an account? Sign in' : 'Create account'}
+        {t(registerMode ? 'auth.haveAccountSignIn' : 'auth.create')}
       </Link>
     </form>
   );

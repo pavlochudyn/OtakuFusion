@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { thumbnailUrl, LIST_THUMBNAIL_RES } from '@/shared/utils/thumbnail-url';
 import { Play } from 'lucide-react';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
+import { localizeGenreName } from '@/i18n/localize-genre';
 import { displayCatalogTitle } from '@/i18n/catalog-title';
 import { FavoriteBookmark } from './FavoriteBookmark';
 import { useCardProgress } from './useCardProgress';
@@ -90,7 +91,10 @@ export const Card = memo(function Card({
           )}
           <span className="av-detail">
             <Play size={22} fill="currentColor" />
-            <b>{anime.genres?.slice(0, 2).join(' · ')}</b>
+            <b>{anime.genres
+                ?.slice(0, 2)
+                .map((genre) => localizeGenreName(genre, t))
+                .join(' · ')}</b>
             <span>{anime.description || anime.japanese_title}</span>
           </span>
           {progress > 0 && (

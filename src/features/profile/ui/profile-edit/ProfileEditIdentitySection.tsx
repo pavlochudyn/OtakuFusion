@@ -1,4 +1,5 @@
 import { Camera } from 'lucide-react';
+import { localizeMessage } from '@/i18n/localize-message';
 import { useTranslation } from '@/i18n/useTranslation';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -91,7 +92,7 @@ export function ProfileEditIdentitySection({
             <>
               <label htmlFor={fileInputId} className="profile-edit__avatar-btn">
                 <Camera aria-hidden size={16} />
-                Upload photo
+                {t('profile.uploadPhoto')}
               </label>
               <input
                 id={fileInputId}
@@ -105,15 +106,13 @@ export function ProfileEditIdentitySection({
               />
             </>
           ) : null}
-          <p className="profile-edit__avatar-hint">
-            JPG, PNG, WebP or GIF · up to 10 MB
-          </p>
+          <p className="profile-edit__avatar-hint">{t('profile.uploadHint')}</p>
         </div>
       </div>
 
       <div className="edit-fields">
         <label className="profile-edit__field">
-          <span className="profile-edit__label">Username</span>
+          <span className="profile-edit__label">{t('auth.username')}</span>
           <input
             className={cn(
               'profile-edit__input',
@@ -126,22 +125,24 @@ export function ProfileEditIdentitySection({
             disabled={isLoading}
           />
           <span className="profile-edit__field-hint">
-            Your public profile link uses this name.
+            {t('profile.usernameHint')}
           </span>
           {usernameError ? (
-            <span className="profile-edit__field-error">{usernameError}</span>
+            <span className="profile-edit__field-error">
+              {localizeMessage(usernameError)}
+            </span>
           ) : null}
         </label>
         <label className="profile-edit__field">
           <span className="profile-edit__label">
-            Bio <small>{bio.length} / 500</small>
+            {t('profile.bio')} <small>{bio.length} / 500</small>
           </span>
           <textarea
             className="profile-edit__input"
             value={bio}
             disabled={isLoading}
             maxLength={500}
-            placeholder="What are you watching lately?"
+            placeholder={t('profile.bioPlaceholder')}
             onChange={(event) => onBioChange(event.target.value)}
           />
         </label>

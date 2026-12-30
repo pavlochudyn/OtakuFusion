@@ -192,7 +192,9 @@ export function Dates({ today }: { today: string }) {
                         <div>
                           <b>{e.title}</b>
                           <small>
-                            <span>EP {e.episode_no}</span>
+                            <span>
+                              {t('watch.epShort', { number: e.episode_no })}
+                            </span>
                             <time>{e.time.slice(0, 5)}</time>
                           </small>
                         </div>

@@ -6,13 +6,6 @@ export const statuses = [
   'DROPPED',
 ] as const;
 export type Status = (typeof statuses)[number];
-export const labels = {
-  WATCHING: 'Watching',
-  COMPLETED: 'Completed',
-  PLANNED: 'Plan to watch',
-  ON_HOLD: 'On hold',
-  DROPPED: 'Dropped',
-};
 export const colors = {
   WATCHING: '#10b981',
   COMPLETED: '#3b82f6',

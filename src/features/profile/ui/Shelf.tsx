@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { RetryButton } from '@/components/ui/RetryButton';
 
 import { PanelSkeleton, ShelfSkeleton, CardBone } from './ProfileSkeleton';
@@ -14,7 +15,8 @@ import Link from 'next/link';
 import { Bookmark, LibraryBig } from 'lucide-react';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import { WaySelect } from '@/components/ui/WaySelect';
-import { colors, labels, statuses, type Status } from '@/features/watch/list';
+import { localizeGenreName } from '@/i18n/localize-genre';
+import { colors, statuses, type Status } from '@/features/watch/list';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import type { ContinueWatchingEntry } from '@/shared/types/ContinueWatchingEntry';
 import { libraryItems } from '../lib/library';
@@ -119,6 +121,7 @@ function MoreCards({ more }: { more: () => void }) {
 }
 
 export function Collection() {
+  const { t } = useTranslation('common');
   const q = useShelf();
   const rows = q.data ?? [];
   const counts = statuses.map((s) => rows.filter((r) => r.status === s).length);
@@ -127,11 +130,12 @@ export function Collection() {
   return (
     <section className="profile-panel list-summary">
       <h2>
-        List status <small>{rows.length} titles</small>
+        {t('lists.status')}{' '}
+        <small>{t('lists.title', { count: rows.length })}</small>
       </h2>
       {q.isError && !q.data ? (
         <RetryButton busy={q.isFetching} retry={q.refetch}>
-          Retry statistics
+          {t('lists.retryStats')}
         </RetryButton>
       ) : !q.data ? (
         <PanelSkeleton />
@@ -145,14 +149,14 @@ export function Collection() {
             }}
           >
             <div>
-              {percent}%<small>Completed</small>
+              {percent}%<small>{t('lists.COMPLETED')}</small>
             </div>
           </div>
           <div>
             {statuses.map((s, i) => (
               <span key={s}>
                 <i style={{ background: colors[s] }} />
-                {labels[s]}
+                {t('lists.' + s)}
                 <b>{counts[i]}</b>
               </span>
             ))}
@@ -163,23 +167,27 @@ export function Collection() {
   );
 }
 export function FavoriteShelf() {
+  const { t } = useTranslation('common');
   const f = useFavoritesQuery(true);
   return (
     <section className="profile-panel board-favorites av-library embedded">
       <h2>
-        Favorites{' '}
-        <Link href="/profile/favorites?tab=favorites">View all →</Link>
+        {t('profile.favorites')}{' '}
+        <Link href="/profile/favorites?tab=favorites">
+          {t('actions.viewAll')} →
+        </Link>
       </h2>
       {f.isError && !f.data ? (
         <RetryButton busy={f.isFetching} retry={f.refetch}>
-          Retry favorites
+          {t('lists.retryFavorites')}
         </RetryButton>
       ) : f.isLoading ? (
         <PanelSkeleton />
       ) : !f.data?.length ? (
         <Link href="/anime" className="empty-fav">
           <Bookmark size={20} />
-          Bookmark your favorite anime<small>Explore catalog →</small>
+          {t('lists.bookmark')}
+          <small>{t('lists.explore')}</small>
         </Link>
       ) : (
         <div className="av-saved-grid">
@@ -192,6 +200,7 @@ export function FavoriteShelf() {
   );
 }
 export function Recommendations() {
+  const { t } = useTranslation('common');
   const rows = useShelf().data ?? [];
   const { user } = useAuth();
   const picks = useQuery({
@@ -212,7 +221,7 @@ export function Recommendations() {
   return (
     <section className="profile-panel board-picks">
       <h2 id="profile-picks-title">
-        For you <small>Based on your watch list</small>
+        {t('lists.forYou')} <small>{t('lists.basedOn')}</small>
       </h2>
       <div
         className="profile-picks"
@@ -237,6 +246,7 @@ export function Shelf({
   query: string;
   alpha: boolean;
 }) {
+  const { t } = useTranslation('common');
   const [limit, show] = useState(30);
   const q = useCards(),
     client = useQueryClient();
@@ -288,7 +298,7 @@ export function Shelf({
   if (q.isError && !q.data)
     return (
       <RetryButton busy={q.isFetching} retry={q.refetch}>
-        Unable to load lists · Retry
+        {t('lists.loadFailed')}
       </RetryButton>
     );
   const data = q.data;
@@ -297,7 +307,11 @@ export function Shelf({
     <>
       <div className="shelf-grid">
         <aside>
-          <div className="way-switch" role="group" aria-label="List status">
+          <div
+            className="way-switch"
+            role="group"
+            aria-label={t('lists.status')}
+          >
             {(['All', ...statuses] as const).map((s) => (
               <button
                 key={s}
@@ -305,7 +319,7 @@ export function Shelf({
                 onClick={() => set(s)}
               >
                 {s !== 'All' && <i style={{ background: colors[s] }} />}
-                {s === 'All' ? s : labels[s]}
+                {t(s === 'All' ? 'lists.all' : 'lists.' + s)}
                 <small>
                   {s === 'All'
                     ? data.length
@@ -317,13 +331,13 @@ export function Shelf({
           {(
             [
               [
-                'Format',
+                'format',
                 format,
                 pickFormat,
                 data.map((r) => r.anime?.tvInfo?.showType || ''),
               ],
               [
-                'Genre',
+                'genre',
                 genre,
                 pickGenre,
                 data.flatMap((r) => r.anime?.genres ?? []),
@@ -338,14 +352,14 @@ export function Shelf({
                   open={window.matchMedia('(min-width: 851px)').matches}
                   key={name}
                 >
-                  <summary>{name}</summary>
+                  <summary>{t('browse.' + name)}</summary>
                   {[...new Set(values.filter(Boolean))].sort().map((v) => (
                     <button
                       key={v}
                       aria-pressed={value === v}
                       onClick={() => pick(value === v ? '' : v)}
                     >
-                      {v}
+                      {name === 'genre' ? localizeGenreName(v, t) : v}
                     </button>
                   ))}
                 </details>
@@ -354,9 +368,7 @@ export function Shelf({
           )}
         </aside>
         <div>
-          {m.isError && (
-            <p role="alert">Could not update your list. Try again.</p>
-          )}
+          {m.isError && <p role="alert">{t('lists.updateFailed')}</p>}
           {!rows.length && q.pending ? (
             <div className="av-saved-grid">
               <CardBone />
@@ -366,12 +378,12 @@ export function Shelf({
               <div className="av-empty">
                 <LibraryBig size={23} />
                 <strong>
-                  {data.length ? 'No matching titles' : 'Your list is empty'}
+                  {t(data.length ? 'lists.noMatch' : 'lists.empty')}
                 </strong>
                 {data.length ? (
-                  <small>Try another search or filter.</small>
+                  <small>{t('lists.tryFilter')}</small>
                 ) : (
-                  <Link href="/anime">Browse anime →</Link>
+                  <Link href="/anime">{t('lists.browse')}</Link>
                 )}
               </div>
             )
@@ -388,30 +400,32 @@ export function Shelf({
                     <Card anime={r.anime} />
                   ) : (
                     <p className="shelf-missing">
-                      {r.title} · Metadata unavailable
+                      {r.title} · {t('lists.noMetadata')}
                     </p>
                   )}
                   <small
                     className="shelf-progress"
                     style={{ color: colors[r.status] }}
                   >
-                    ● {labels[r.status]}{' '}
-                    {r.progress ? ' · Watched ' + r.progress : ''}{' '}
+                    ● {t('lists.' + r.status)}{' '}
+                    {r.progress
+                      ? ' · ' + t('lists.watched', { count: r.progress })
+                      : ''}{' '}
                     {r.score ? ' · ' + r.score / 10 + '/10' : ''}{' '}
-                    {ep ? ' · Ep. ' + ep : ''}
+                    {ep ? ' · ' + t('lists.ep', { number: ep }) : ''}
                   </small>
                   <WaySelect
-                    label="Change status"
+                    label={t('lists.change')}
                     value={r.status}
                     options={[
                       ...statuses.map((s) => ({
                         value: s,
-                        label: labels[s],
+                        label: t('lists.' + s),
                         disabled: m.isPending,
                       })),
                       {
                         value: '',
-                        label: 'Remove from list',
+                        label: t('lists.remove'),
                         disabled: m.isPending,
                       },
                     ]}

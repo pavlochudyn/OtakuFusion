@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useSyncExternalStore } from 'react';
 import { scopeKey } from '@/features/watch/lib/progress-owner';
 
@@ -11,7 +12,6 @@ import { ProfileActivityFeed } from './ProfileActivityFeed';
 import { ProfileGenreOverview } from './ProfileGenreOverview';
 import { ProfileHeatmap } from './ProfileHeatmap';
 import { Flame, MonitorPlay, CalendarDays, Clapperboard } from 'lucide-react';
-import { format } from 'date-fns';
 
 function listenTime(update: () => void) {
   window.addEventListener('continueWatchingUpdated', update);
@@ -22,6 +22,7 @@ function listenTime(update: () => void) {
   };
 }
 export function ProfileDashboard() {
+  const { t, i18n } = useTranslation('common');
   const minutes = useSyncExternalStore(
     listenTime,
     () =>
@@ -42,6 +43,7 @@ export function ProfileDashboard() {
   }
 
   const days = dashboard.heatmap.slice(-7),
+    week = days.reduce((n, d) => n + d.count, 0),
     peak = Math.max(1, ...days.map((d) => d.count)),
     stats = dashboard.stats;
   return (
@@ -49,14 +51,19 @@ export function ProfileDashboard() {
       <div className="way-board">
         <section className="profile-panel watch-summary">
           <h2>
-            Watching activity <small>{minutes} min played</small>
+            {t('profile.watching')}{' '}
+            <small>{t('profile.minutes', { number: minutes })}</small>
           </h2>
           {(
             [
-              [MonitorPlay, 'Anime watched', stats.totalAnime],
-              [Clapperboard, 'Episodes watched', stats.episodesWatched],
-              [CalendarDays, 'Active days', stats.daysWatched],
-              [Flame, 'Day streak', stats.currentStreak],
+              [MonitorPlay, t('profile.animeWatched'), stats.totalAnime],
+              [
+                Clapperboard,
+                t('profile.episodesWatched'),
+                stats.episodesWatched,
+              ],
+              [CalendarDays, t('profile.activeDays'), stats.daysWatched],
+              [Flame, t('profile.dayStreak'), stats.currentStreak],
             ] as const
           ).map(([Icon, label, count]) => (
             <div key={label}>
@@ -68,19 +75,27 @@ export function ProfileDashboard() {
         </section>
         <section className="profile-panel week-summary">
           <h2>
-            Weekly pace <small>Last 7 days</small>
+            {t('profile.weekly')} <small>{t('profile.lastWeek')}</small>
           </h2>
           <strong>
-            {days.reduce((n, d) => n + d.count, 0)} <small>episodes</small>
+            {week}{' '}
+            <small>
+              {t('watch.episode', { count: week }).replace(/^\d+\s*/, '')}
+            </small>
           </strong>
           <div>
             {days.map((d) => (
               <span
                 key={d.dateKey}
-                title={d.dateKey + ' · ' + d.count + ' episodes'}
+                title={
+                  d.dateKey + ' · ' + t('watch.episode', { count: d.count })
+                }
               >
                 <i style={{ height: Math.max(3, (60 * d.count) / peak) }} />
-                {format(new Date(d.dateKey + 'T12:00:00'), 'EEE')}
+                {new Date(d.dateKey + 'T12:00:00').toLocaleDateString(
+                  i18n.language,
+                  { weekday: 'short' }
+                )}
               </span>
             ))}
           </div>

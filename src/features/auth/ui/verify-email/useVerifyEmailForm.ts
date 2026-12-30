@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/context/AuthContext';
+import { localizeMessage } from '@/i18n/localize-message';
 import { tStatic } from '@/i18n/t';
 import { toast } from '@/lib/toast';
 import {
@@ -82,7 +83,7 @@ export function useVerifyEmailForm({
         toast.error(tStatic('auth.noAccount'));
         return;
       }
-      toast.error(message || tStatic('auth.resendFailed'));
+      toast.error(message ? localizeMessage(message) : tStatic('auth.resendFailed'));
     } catch {
       toast.error(tStatic('toast.tryAgain'));
     } finally {

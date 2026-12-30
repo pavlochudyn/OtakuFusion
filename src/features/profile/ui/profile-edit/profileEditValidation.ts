@@ -1,10 +1,11 @@
+import { localizeMessage } from '@/i18n/localize-message';
 import { readApiMessage } from '@/lib/read-api-message';
 
 export const API_ERROR_FALLBACK = 'Something went wrong.';
 export const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
 
-export function messageFromResponse(res: Response): Promise<string> {
-  return readApiMessage(res, API_ERROR_FALLBACK);
+export async function messageFromResponse(res: Response): Promise<string> {
+  return localizeMessage(await readApiMessage(res, API_ERROR_FALLBACK));
 }
 
 export function validateUsername(value: string): string | null {

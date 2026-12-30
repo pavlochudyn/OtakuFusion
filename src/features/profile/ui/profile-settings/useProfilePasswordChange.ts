@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
+import { localizeMessage } from '@/i18n/localize-message';
 import { tStatic } from '@/i18n/t';
 import { toast } from '@/lib/toast';
 
@@ -16,7 +17,7 @@ export function useProfilePasswordChange(userEmail: string | undefined) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const passwordRules = useMemo(() => buildPasswordRules(newPassword), [newPassword]);
+  const passwordRules = buildPasswordRules(newPassword);
 
   const hasPasswordChanges =
     oldPassword.length > 0 || newPassword.length > 0 || confirmPassword.length > 0;
@@ -45,7 +46,9 @@ export function useProfilePasswordChange(userEmail: string | undefined) {
 
       const data = (await res.json()) as { message?: string };
       if (!res.ok) {
-        toast.error(data.message || tStatic('settings.passwordUpdateFailed'));
+        toast.error(data.message
+            ? localizeMessage(data.message)
+            : tStatic('settings.passwordUpdateFailed'));
         return;
       }
 

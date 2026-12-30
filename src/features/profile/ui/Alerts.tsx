@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { RetryButton } from '@/components/ui/RetryButton';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useState, useRef, useEffect } from 'react';
@@ -10,7 +11,7 @@ import {
   BellOff,
 } from 'lucide-react';
 import Link from 'next/link';
-import { formatDistanceToNow } from 'date-fns';
+import { relativeTime } from '@/i18n/relative-time';
 import { useAuth } from '@/context/AuthContext';
 import './account.scss';
 type Notice = {
@@ -59,6 +60,7 @@ function useInbox(before = '') {
   return { q, m, user };
 }
 export function Subscribe({ animeId }: { animeId: number }) {
+  const { t } = useTranslation('common');
   const { q, m, user } = useInbox();
   if (!user) return null;
   const active = q.data?.subscriptions.includes(animeId);
@@ -71,16 +73,17 @@ export function Subscribe({ animeId }: { animeId: number }) {
         onClick={() => m.mutate({ animeId, subscribe: !active })}
       >
         {active ? <BellRing size={16} /> : <Bell size={16} />}{' '}
-        {active ? 'Subscribed' : 'Notify me'}
-        {q.data && !q.data.enabled ? ' · Alerts paused' : ''}
+        {t(active ? 'alerts.subscribed' : 'alerts.notify')}
+        {q.data && !q.data.enabled ? ' · ' + t('alerts.pausedShort') : ''}
       </button>
       {(m.isError || q.isError) && (
-        <small role="alert">Alerts unavailable. Try again.</small>
+        <small role="alert">{t('alerts.unavailable')}</small>
       )}
     </>
   );
 }
 export function Alerts({ history = false }: { history?: boolean }) {
+  const { t, i18n } = useTranslation('common');
   const [settings, show] = useState(false);
   const [pages, setPages] = useState<string[]>([]),
     [open, set] = useState(false);
@@ -112,7 +115,7 @@ export function Alerts({ history = false }: { history?: boolean }) {
     <div ref={ref} className={history ? 'way-history' : 'way-bell'}>
       {!history && (
         <button
-          aria-label={'Notifications, ' + (d?.unread ?? 0) + ' unread'}
+          aria-label={t('alerts.unread', { number: d?.unread ?? 0 })}
           aria-expanded={open}
           onClick={() => set(!open)}
         >
@@ -123,9 +126,13 @@ export function Alerts({ history = false }: { history?: boolean }) {
       {(history || open) && (
         <section className="way-inbox">
           <header>
-            {history ? <h1>Notifications</h1> : <strong>Notifications</strong>}
+            {history ? (
+              <h1>{t('alerts.title')}</h1>
+            ) : (
+              <strong>{t('alerts.title')}</strong>
+            )}
             <button
-              aria-label="Notification preferences"
+              aria-label={t('alerts.preferences')}
               aria-expanded={settings}
               onClick={() => show(!settings)}
             >
@@ -135,20 +142,20 @@ export function Alerts({ history = false }: { history?: boolean }) {
               disabled={m.isPending || !d?.unread}
               onClick={() => m.mutate({ read: 'all' })}
             >
-              Mark all read
+              {t('alerts.readAll')}
             </button>
           </header>
           {q.isError ? (
             <RetryButton busy={q.isFetching} retry={q.refetch}>
-              Could not load · Retry
+              {t('alerts.loadFailed')}
             </RetryButton>
           ) : !d ? (
-            <p>Loading…</p>
+            <p>{t('actions.loading')}</p>
           ) : (
             <>
               {settings && (
                 <label>
-                  Episode alerts
+                  {t('alerts.episodes')}
                   <input
                     type="checkbox"
                     role="switch"
@@ -158,16 +165,14 @@ export function Alerts({ history = false }: { history?: boolean }) {
                   />
                 </label>
               )}
-              {d.delayed && <p>Schedule updates delayed</p>}
-              {m.isError && <p role="alert">Unable to save. Try again.</p>}
+              {d.delayed && <p>{t('alerts.delayed')}</p>}
+              {m.isError && <p role="alert">{t('alerts.saveFailed')}</p>}
               {!d.items.length && (
                 <div className="notice-empty">
                   <BellOff size={21} />
-                  <strong>No notifications yet</strong>
+                  <strong>{t('alerts.empty')}</strong>
                   <small>
-                    {d.enabled
-                      ? 'Choose “Notify me” on an anime page to follow new episodes.'
-                      : 'Episode alerts are paused.'}
+                    {t(d.enabled ? 'alerts.hint' : 'alerts.paused')}
                   </small>
                 </div>
               )}
@@ -182,16 +187,14 @@ export function Alerts({ history = false }: { history?: boolean }) {
                     }}
                   >
                     <strong>{n.title}</strong>
-                    <small>Episode {n.episode} · Scheduled broadcast</small>
+                    <small>{t('alerts.item', { number: n.episode })}</small>
                     <time dateTime={n.airedAt}>
-                      {formatDistanceToNow(new Date(n.airedAt), {
-                        addSuffix: true,
-                      })}
+                      {relativeTime(new Date(n.airedAt), i18n.language)}
                     </time>
                   </Link>
                   {!n.read && (
                     <button
-                      aria-label={'Mark ' + n.title + ' as read'}
+                      aria-label={t('alerts.read', { title: n.title })}
                       disabled={m.isPending}
                       onClick={() => m.mutate({ read: n.id })}
                     >
@@ -204,7 +207,7 @@ export function Alerts({ history = false }: { history?: boolean }) {
                 <div>
                   {pages.length > 0 && (
                     <button onClick={() => setPages(pages.slice(0, -1))}>
-                      Newer
+                      {t('alerts.newer')}
                     </button>
                   )}
                   {d.more && (
@@ -213,13 +216,13 @@ export function Alerts({ history = false }: { history?: boolean }) {
                         setPages([...pages, d.items[d.items.length - 1].id])
                       }
                     >
-                      Older
+                      {t('alerts.older')}
                     </button>
                   )}
                 </div>
               ) : (
                 <Link href="/notifications" onClick={() => set(false)}>
-                  View all notifications →
+                  {t('alerts.viewAll')}
                 </Link>
               )}
             </>

@@ -26,6 +26,7 @@ import { WatchSeriesSaveButton } from '../watch-series/WatchSeriesSaveButton';
 import { useWatchSpotlightArtwork } from '../../hooks/useWatchSpotlightArtwork';
 import { findWatchEpisode } from '../../lib/watch-play-episode-utils';
 import { watchSeriesPath } from '@/shared/utils/watch-routes';
+import { localizeGenreName } from '@/i18n/localize-genre';
 import { RemoteImage } from '@/components/ui/RemoteImage';
 import {
   BANNER_SIZES,
@@ -70,7 +71,11 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
   const facts = [
     [l('year'), info.Premiered || info.Aired],
     [l('format'), a.showType],
-    [l('status'), info.Status],
+    [
+      l('status'),
+      info.Status &&
+        t('watch.statusNames.' + info.Status, { defaultValue: info.Status }),
+    ],
     [t('watch.episodes'), info.tvInfo?.episodeTotal || watch.episodes?.length],
     [l('duration'), info.Duration],
     [l('studio'), info.Studios?.join(', ')],
@@ -216,10 +221,12 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                   <div className="av-audience">
                     <span
                       className="av-score"
-                      title="AniList members watching, rewatching or finished"
+                      title={t('watch.aniMembers')}
                     >
                       <Users size={14} />
-                      {viewers?.toLocaleString('en-US')} viewers
+                      {t('watch.viewers', {
+                        number: viewers?.toLocaleString(i18n.language),
+                      })}
                     </span>
                     {score != null && (
                       <span className="av-score">
@@ -236,7 +243,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
               </p>
               <div className="av-genres">
                 {info.Genres.slice(0, genres ? undefined : 3).map((g) => (
-                  <span key={g}>{g}</span>
+                  <span key={g}>{localizeGenreName(g, t)}</span>
                 ))}
                 {info.Genres.length > 3 && (
                   <button type="button" onClick={() => showGenres(!genres)}>
@@ -255,7 +262,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             </div>
             {score != null && (
               <section className="av-card av-strip">
-                <h4>AniList rating</h4>
+                <h4>{t('watch.aniRating')}</h4>
                 <div className="av-stars" aria-hidden="true">
                   {Array.from({ length: 10 }, (_, i) => (
                     <span key={i}>
@@ -280,8 +287,9 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                   <b>{score.toFixed(1)} / 10</b>
                   {community?.ratings != null &&
                     ' · ' +
-                      community.ratings.toLocaleString('en-US') +
-                      ' ratings'}
+                      t('watch.ratings', {
+                        number: community.ratings.toLocaleString(i18n.language),
+                      })}
                 </small>
               </section>
             )}

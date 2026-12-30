@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/useTranslation';
 import type { Pane } from './ProfileCache';
 import './profile-skeleton.scss';
 function blocks(count: number) {
@@ -10,12 +11,13 @@ export function ProfileSkeleton({
   pane: Pane;
   body?: boolean;
 }) {
+  const { t } = useTranslation('common');
   const cards = pane === 'lists' || pane === 'history' || pane === 'favorites';
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading profile"
+      aria-label={t('profile.loading')}
       className={'profile-bones bones-' + pane}
     >
       {pane === 'stats' ? (
@@ -54,12 +56,13 @@ export function CardBone() {
   );
 }
 export function ShelfSkeleton() {
+  const { t } = useTranslation('common');
   return (
     <div
       className="shelf-grid"
       role="status"
       aria-busy="true"
-      aria-label="Loading library"
+      aria-label={t('lists.loading')}
     >
       <aside aria-hidden="true">
         <div className="status-bone" />

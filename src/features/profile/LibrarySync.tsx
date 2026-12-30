@@ -1,13 +1,15 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { Button } from '@/components/ui/Button';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AutoSync } from './AutoSync';
 import { signIn } from 'next-auth/react';
-import { labels } from '@/features/watch/list';
+import { localizeMessage } from '@/i18n/localize-message';
 import { toWay, type Row } from './sync';
 import './LibrarySync.scss';
 export function LibrarySync() {
+  const { t } = useTranslation('common');
   const client = useQueryClient();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [message, setMessage] = useState('');
@@ -36,7 +38,7 @@ export function LibrarySync() {
       if (!res.ok) {
         setReconnect(res.status === 401);
         setRows(null);
-        setMessage(data.message);
+        setMessage(localizeMessage(data.message ?? ''));
         return;
       }
       if (row) {
@@ -44,9 +46,10 @@ export function LibrarySync() {
           (prev) => prev?.filter((v) => v.animeId !== row.animeId) ?? null
         );
         setMessage(
-          row.title +
-            ' updated on ' +
-            (direction === 'import' ? 'Aniway.' : 'AniList.')
+          t('sync.updated', {
+            title: row.title,
+            site: direction === 'import' ? 'Aniway' : 'AniList',
+          })
         );
         if (direction === 'import') {
           void client.invalidateQueries({ queryKey: ['shelf'] });
@@ -57,10 +60,10 @@ export function LibrarySync() {
       } else {
         setRows(data.rows);
         if (data.skipped)
-          setMessage(data.skipped + ' private or filtered entries skipped.');
+          setMessage(t('sync.private', { number: data.skipped }));
       }
     } catch {
-      setMessage('Could not confirm sync. Refresh the preview.');
+      setMessage(t('messages.syncUnconfirmed'));
       setRows(null);
     } finally {
       setBusy(false);
@@ -68,23 +71,20 @@ export function LibrarySync() {
   }
   return (
     <section className="way-sync">
-      <h4>Library sync</h4>
+      <h4>{t('sync.title')}</h4>
       <AutoSync />
-      <h4>Manual comparison</h4>
-      <p>
-        Compare statuses before syncing. Each button updates one title. No
-        deletions. Imported titles may appear on your public profile.
-      </p>
+      <h4>{t('sync.manual')}</h4>
+      <p>{t('sync.manualHint')}</p>
       {reconnect ? (
         <Button
           type="button"
           onClick={() => signIn('anilist', { redirectTo: '/profile/manage' })}
         >
-          Reconnect AniList
+          {t('sync.reconnect')}
         </Button>
       ) : (
         <Button type="button" disabled={busy} onClick={() => request()}>
-          {busy ? 'Working…' : rows ? 'Refresh preview' : 'Compare libraries'}
+          {t(busy ? 'sync.working' : rows ? 'sync.refresh' : 'sync.compare')}
         </Button>
       )}
       <p role="status">{message}</p>
@@ -92,8 +92,8 @@ export function LibrarySync() {
         <>
           <h4>
             {rows.length
-              ? rows.length + ' differences'
-              : 'No remaining differences'}
+              ? t('sync.differences', { number: rows.length })
+              : t('sync.none')}
           </h4>
           <ul>
             {rows.map((row) => (
@@ -106,11 +106,11 @@ export function LibrarySync() {
                   {row.title} ↗
                 </a>
                 <p>
-                  Aniway · {row.way ? labels[row.way] : '—'} / AniList ·{' '}
+                  Aniway · {row.way ? t('lists.' + row.way) : '—'} / AniList ·{' '}
                   {row.remote === 'REPEATING'
-                    ? 'Rewatching'
+                    ? t('sync.rewatching')
                     : row.remote
-                      ? labels[toWay[row.remote]]
+                      ? t('lists.' + toWay[row.remote])
                       : '—'}
                 </p>
                 {row.remote && (
@@ -119,7 +119,7 @@ export function LibrarySync() {
                     disabled={busy}
                     onClick={() => request(row, 'import')}
                   >
-                    Use on Aniway
+                    {t('sync.use')}
                   </Button>
                 )}
                 {row.way && row.remote !== 'REPEATING' && (
@@ -128,7 +128,7 @@ export function LibrarySync() {
                     disabled={busy}
                     onClick={() => request(row, 'export')}
                   >
-                    Send to AniList
+                    {t('sync.send')}
                   </Button>
                 )}
               </li>

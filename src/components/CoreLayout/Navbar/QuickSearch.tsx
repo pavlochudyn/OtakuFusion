@@ -214,7 +214,7 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
                 {q.length < 2
                   ? t('search.minChars', { count: 2 })
                   : !ready || isPlaceholderData || isPending
-                    ? 'Searching…'
+                    ? t('search.searching')
                     : isError
                       ? t('search.unavailable')
                       : t('search.noMatches')}
@@ -223,7 +223,7 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
           </div>
           {ready && isError && (
             <RetryButton busy={isFetching} retry={refetch}>
-              Retry
+              {t('actions.retry')}
             </RetryButton>
           )}
           <div role="listbox" id="av-hits" aria-label={t('search.aria')}>
@@ -258,7 +258,8 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
                     {[
                       x.tvInfo.showType,
                       x.year,
-                      x.tvInfo.episodeTotal && x.tvInfo.episodeTotal + ' ep',
+                      x.tvInfo.episodeTotal &&
+                        t('search.ep', { number: x.tvInfo.episodeTotal }),
                       x.teams?.length ? t('nav.ua') : null,
                     ]
                       .filter(Boolean)
@@ -278,7 +279,8 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
             <ArrowRight size={16} />
           </Link>
           <div className="way-search-keys">
-            <kbd>↑ ↓</kbd> Navigate <kbd>Enter</kbd> Open <kbd>Esc</kbd> Close
+            <kbd>↑ ↓</kbd> {t('search.navigate')} <kbd>Enter</kbd>{' '}
+            {t('search.open')} <kbd>Esc</kbd> {t('search.close')}
           </div>
         </div>
       </dialog>

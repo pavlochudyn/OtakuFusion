@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from '@/i18n/useTranslation';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -21,6 +22,7 @@ type UserMenuProps = {
 };
 
 export function UserMenu({ user }: UserMenuProps) {
+  const { t } = useTranslation('common');
   const { isOpen, toggle, close, triggerRef, menuRef } = useDropdown<
     HTMLButtonElement,
     HTMLDivElement
@@ -94,7 +96,7 @@ export function UserMenu({ user }: UserMenuProps) {
         ref={triggerRef}
         onClick={toggle}
         aria-expanded={isOpen}
-        aria-label={`Account menu, ${user.username}`}
+        aria-label={t('profile.menu', { name: user.username })}
       >
         {showNavAvatarSkeleton ? (
           <Skeleton className="h-9 min-h-0 w-9 shrink-0 rounded-full" />

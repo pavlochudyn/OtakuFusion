@@ -40,9 +40,7 @@ export function ProfileSettingsAppearanceCard() {
           <h3 id="appearance-heading" className="profile-settings__card-title">
             {t('settings.appearance')}
           </h3>
-          <p className="profile-settings__card-desc">
-            Theme and language changes apply immediately.
-          </p>
+          <p className="profile-settings__card-desc">{t('settings.instant')}</p>
         </div>
       </div>
 

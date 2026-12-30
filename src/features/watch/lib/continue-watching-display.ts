@@ -1,3 +1,4 @@
+import { tStatic } from '@/i18n/t';
 import type { ContinueWatchingEntry } from '@/shared/types/ContinueWatchingEntry';
 import { getEpisodeNumberFromId } from '@/shared/utils/episodeUtils';
 
@@ -38,5 +39,5 @@ export function continueWatchingTimeLeftLabel(
     return null;
   }
   const minutesLeft = Math.max(1, Math.ceil((durationSeconds - positionSeconds) / 60));
-  return `${minutesLeft}m left`;
+  return tStatic('watch.minutesLeft', { number: minutesLeft });
 }

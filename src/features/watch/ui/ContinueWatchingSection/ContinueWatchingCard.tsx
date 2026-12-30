@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { X } from 'lucide-react';
 import { removeFromContinueWatching } from '@/features/player/ui/updateContinueWatching';
 
@@ -26,6 +27,7 @@ interface ContinueWatchingCardProps {
 }
 
 export function ContinueWatchingCard({ item }: ContinueWatchingCardProps) {
+  const { t } = useTranslation('common');
   const catalogTitle = displayCatalogTitle(item) || 'Anime';
   const epParam = continueWatchingEpisodeParam(item);
   const progress = continueWatchingProgressRatio(
@@ -111,7 +113,7 @@ export function ContinueWatchingCard({ item }: ContinueWatchingCardProps) {
       </Link>
       <button
         type="button"
-        aria-label={`Remove ${catalogTitle} from Continue watching`}
+        aria-label={t('watch.resumeRemove', { title: catalogTitle })}
         onClick={() => removeFromContinueWatching(item.id, item.data_id)}
       >
         <X size={16} />

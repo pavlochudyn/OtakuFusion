@@ -27,7 +27,7 @@ export function ProfileEditAccountSection({
 
       <div className="profile-edit__account-row">
         <span className="profile-edit__label">
-          {email ? t('auth.email') : 'Sign-in provider'}
+          {t(email ? 'auth.email' : 'profile.provider')}
         </span>
         <div className="profile-edit__email-value">
           <span>{email}</span>

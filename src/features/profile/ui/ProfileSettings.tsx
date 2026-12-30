@@ -51,11 +51,8 @@ export function ProfileSettings({ hasPassword }: { hasPassword: boolean }) {
             <ProfileSettingsPasswordCard {...password} />
           ) : (
             <section className="profile-panel external-login">
-              <h3>Sign-in security</h3>
-              <p>
-                You sign in through an external account. Manage your password
-                with your sign-in provider.
-              </p>
+              <h3>{t('settings.security')}</h3>
+              <p>{t('settings.external')}</p>
             </section>
           )}
         </div>

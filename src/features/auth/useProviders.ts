@@ -1,7 +1,9 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useQuery } from '@tanstack/react-query';
 import { getProviders } from 'next-auth/react';
 export function useProviders() {
+  const { t } = useTranslation('common');
   const { data, isPending } = useQuery({
     queryKey: ['auth', 'providers'],
     queryFn: async () => {
@@ -13,6 +15,6 @@ export function useProviders() {
   return {
     enabled: (id: string) =>
       id === 'google' ? !!data?.google : !!data?.anilist,
-    hint: isPending ? 'Checking…' : 'Not configured',
+    hint: t(isPending ? 'auth.checking' : 'auth.notConfigured'),
   };
 }

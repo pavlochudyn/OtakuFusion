@@ -106,7 +106,7 @@ export function LibraryPanel({
             aria-current={lists ? 'page' : undefined}
             href={path + '?tab=lists'}
           >
-            My lists
+            {t('lists.mine')}
           </Link>
         )}
         <Link

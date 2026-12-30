@@ -177,10 +177,8 @@ export function useProfileEditForm() {
           ? tStatic('profile.photoUpdated')
           : tStatic('profile.saved')
       );
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Could not save profile.';
-      toast.error(message);
+    } catch {
+      toast.error(tStatic('toast.tryAgain'));
     } finally {
       if (savedText) void refreshUser();
       setIsLoading(false);

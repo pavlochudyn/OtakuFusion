@@ -258,7 +258,7 @@ export function PlaybackBar({
               type="button"
               className="way-theater"
               data-way-tip="center"
-              aria-label="Theater mode"
+              aria-label={t('watch.theater')}
               aria-pressed={wide}
               onClick={(event) => {
                 const player = event.currentTarget.closest('#player');

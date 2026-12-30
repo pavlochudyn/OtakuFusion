@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { RetryButton } from '@/components/ui/RetryButton';
 import { Subscribe } from '@/features/profile/ui/Alerts';
 import { useRef } from 'react';
@@ -7,7 +8,7 @@ import { Plus, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { AuthForm } from '@/features/auth/AuthForm';
 import { WaySelect } from '@/components/ui/WaySelect';
-import { colors, labels, statuses, type Snapshot, type Status } from './list';
+import { colors, statuses, type Snapshot, type Status } from './list';
 import './WatchList.scss';
 
 export function useAniListStats(animeId: string) {
@@ -48,6 +49,7 @@ function dot(s: Status) {
   );
 }
 export function WatchList({ animeId }: { animeId: string }) {
+  const { t, i18n } = useTranslation('common');
   const { user, isLoading } = useAuth();
   const dialog = useRef<HTMLDialogElement>(null);
   const client = useQueryClient();
@@ -120,17 +122,17 @@ export function WatchList({ animeId }: { animeId: string }) {
           disabled={isLoading}
           onClick={() => dialog.current?.showModal()}
         >
-          <Plus size={16} /> Add to list
+          <Plus size={16} /> {t('lists.add')}
         </button>
       ) : (
         <WaySelect
-          label="Add to list"
+          label={t('lists.add')}
           value={q.data?.mine ?? ''}
           icon={<Plus size={16} />}
           options={[
             ...statuses.map((s) => ({
               value: s,
-              label: labels[s],
+              label: t('lists.' + s),
               icon: dot(s),
               disabled: mutation.isPending || !q.data,
             })),
@@ -138,7 +140,7 @@ export function WatchList({ animeId }: { animeId: string }) {
               ? [
                   {
                     value: '',
-                    label: 'Remove from list',
+                    label: t('lists.remove'),
                     disabled: mutation.isPending,
                   },
                 ]
@@ -150,7 +152,7 @@ export function WatchList({ animeId }: { animeId: string }) {
       {user && q.data?.mine && (
         <>
           <WaySelect
-            label="My score"
+            label={t('lists.score')}
             value={String(q.data.score ?? 0)}
             options={Array.from(
               new Set([
@@ -160,28 +162,28 @@ export function WatchList({ animeId }: { animeId: string }) {
               ])
             ).map((score) => ({
               value: String(score),
-              label: score ? 'My score · ' + score / 10 + '/10' : 'No score',
+              label: score
+                ? t('lists.score') + ' · ' + score / 10 + '/10'
+                : t('lists.noScore'),
               disabled: mutation.isPending,
             }))}
             onChange={(v) => mutation.mutate(Number(v))}
           />
           {!!q.data.progress && (
-            <small>Watched · {q.data.progress} episodes</small>
+            <small>{t('lists.watched', { count: q.data.progress })}</small>
           )}
         </>
       )}
       {user && q.isError && !q.data && (
         <RetryButton busy={q.isFetching} retry={q.refetch}>
-          My list unavailable · Retry
+          {t('lists.unavailable')}
         </RetryButton>
       )}
-      {mutation.isError && (
-        <p role="alert">Changes were not saved. Please try again.</p>
-      )}
+      {mutation.isError && <p role="alert">{t('lists.notSaved')}</p>}
       <Subscribe animeId={Number(animeId)} />
       <div className="way-totals" aria-live="polite">
         <div>
-          IN LISTS{' '}
+          {t('lists.inLists').toLocaleUpperCase(i18n.language)}{' '}
           <a
             href={'https://anilist.co/anime/' + animeId}
             target="_blank"
@@ -189,11 +191,11 @@ export function WatchList({ animeId }: { animeId: string }) {
           >
             AniList ↗
           </a>
-          <strong>{counts ? total.toLocaleString('en-US') : '—'}</strong>
+          <strong>{counts ? total.toLocaleString(i18n.language) : '—'}</strong>
         </div>
         {stats.isError && !counts ? (
           <RetryButton busy={stats.isFetching} retry={stats.refetch}>
-            Stats unavailable · Retry
+            {t('lists.statsRetry')}
           </RetryButton>
         ) : (
           <>
@@ -212,9 +214,9 @@ export function WatchList({ animeId }: { animeId: string }) {
             {statuses.map((s) => (
               <div key={s}>
                 {dot(s)}
-                {labels[s]}
+                {t('lists.' + s)}
                 <strong style={{ color: colors[s] }}>
-                  {counts?.[s].toLocaleString('en-US') ?? '—'}
+                  {counts?.[s].toLocaleString(i18n.language) ?? '—'}
                 </strong>
               </div>
             ))}
@@ -222,7 +224,7 @@ export function WatchList({ animeId }: { animeId: string }) {
         )}
       </div>
       <dialog
-        aria-label="Sign in to Aniway"
+        aria-label={t('auth.signInTitle')}
         ref={dialog}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();
@@ -230,7 +232,7 @@ export function WatchList({ animeId }: { animeId: string }) {
       >
         <button
           className="way-close"
-          aria-label="Close"
+          aria-label={t('actions.close')}
           onClick={() => dialog.current?.close()}
         >
           <X size={18} />

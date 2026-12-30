@@ -1,4 +1,5 @@
 'use client';
+import { useTranslation } from '@/i18n/useTranslation';
 import { Button } from '@/components/ui/Button';
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,12 +18,7 @@ async function send(auto: string): Promise<State> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ auto }),
   });
-  if (!res.ok)
-    throw Error(
-      res.status === 401
-        ? 'Reconnect AniList'
-        : 'Sync paused. Retrying in one minute.'
-    );
+  if (!res.ok) throw Error(res.status === 401 ? 'reconnect' : 'paused');
   return res.json();
 }
 function useSync(worker: boolean) {
@@ -84,23 +80,20 @@ export function SyncWorker() {
   return null;
 }
 export function AutoSync() {
+  const { t } = useTranslation('common');
   const { q, m } = useSync(false);
   const enabled = q.data?.enabled;
   const error = m.error || q.error;
+  const reconnect = error?.message === 'reconnect';
   return (
     <div>
-      <p>
-        Two-way sync imports public AniList statuses, progress and scores,
-        replacing matching local entries on first sync. Future edits here are
-        sent while Aniway is open. Imported titles may appear on your public
-        profile. Private entries, rewatches and deletions are skipped.
-      </p>
+      <p>{t('sync.about')}</p>
       <Button
         type="button"
         disabled={m.isPending || q.isFetching || enabled === undefined}
         onClick={() => m.mutate(enabled ? 'disable' : 'enable')}
       >
-        {enabled ? 'Disable' : 'Enable'} automatic sync
+        {t(enabled ? 'sync.disable' : 'sync.enable')}
       </Button>
       {enabled && (
         <Button
@@ -108,27 +101,32 @@ export function AutoSync() {
           disabled={m.isPending || q.isFetching || enabled === undefined}
           onClick={() => m.mutate('pull')}
         >
-          Sync now
+          {t('sync.now')}
         </Button>
       )}
       <p role="status">
-        {error?.message ??
-          (q.data?.deferred
-            ? 'One title will retry in five minutes'
-            : q.data?.skipped
-              ? 'Skipped protected entry'
-              : enabled
-                ? q.data?.more
-                  ? 'Syncing…'
-                  : 'Automatic sync on'
-                : 'Automatic sync off')}
+        {t(
+          error
+            ? reconnect
+              ? 'sync.reconnect'
+              : 'sync.paused'
+            : q.data?.deferred
+              ? 'sync.deferred'
+              : q.data?.skipped
+                ? 'sync.skipped'
+                : enabled
+                  ? q.data?.more
+                    ? 'sync.syncing'
+                    : 'sync.on'
+                  : 'sync.off'
+        )}
       </p>
-      {error?.message === 'Reconnect AniList' && (
+      {reconnect && (
         <Button
           type="button"
           onClick={() => signIn('anilist', { redirectTo: '/profile/manage' })}
         >
-          Reconnect AniList
+          {t('sync.reconnect')}
         </Button>
       )}
     </div>
