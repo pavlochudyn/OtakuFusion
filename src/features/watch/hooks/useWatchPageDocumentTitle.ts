@@ -1,7 +1,4 @@
 import { WEBSITE_NAME } from '@/config/website';
-import {
-  watchDocumentTitleI18nKey,
-} from '@/features/watch/lib/watch-availability';
 import type { AnimeData } from '@/shared/types/animeDetailsTypes';
 import { useEffect } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
@@ -14,14 +11,10 @@ export function useWatchPageDocumentTitle(
 
   useEffect(() => {
     if (animeInfo) {
-      document.title = t(watchDocumentTitleI18nKey(), {
+      document.title = t('watch.documentTitle', {
         title: animeInfo.title,
         site: WEBSITE_NAME,
       });
     }
-
-    return () => {
-      document.title = t('watch.documentTitleHome', { site: WEBSITE_NAME });
-    };
   }, [animeId, animeInfo, t]);
 }

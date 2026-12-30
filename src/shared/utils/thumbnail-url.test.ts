@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   anilistCoverUrl,
   isAniListCdnHost,
-  nextImageProxyUrl,
   thumbnailUrl,
 } from './thumbnail-url';
 
@@ -30,12 +29,5 @@ describe('thumbnail-url', () => {
     const extraLarge =
       'https://s4.anilist.co/file/anilistcdn/media/anime/cover/extraLarge/bx1-x.png';
     expect(anilistCoverUrl(extraLarge, 'medium')).toContain('/cover/medium/');
-  });
-
-  it('builds same-origin proxy URL for accent sampling', () => {
-    const src = 'https://artworks.thetvdb.com/banners/x.jpg';
-    expect(nextImageProxyUrl(src, 48, 40)).toBe(
-      '/_next/image?url=https%3A%2F%2Fartworks.thetvdb.com%2Fbanners%2Fx.jpg&w=48&q=40',
-    );
   });
 });

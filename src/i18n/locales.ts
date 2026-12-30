@@ -19,9 +19,3 @@ export function isAppLocale(value: unknown): value is AppLocale {
 export function parseAppLocale(value: unknown): AppLocale {
   return isAppLocale(value) ? value : DEFAULT_LOCALE;
 }
-
-export function appLocaleToBcp47(locale: string): string {
-  if (locale.startsWith('uk')) return 'uk-UA';
-  if (locale.startsWith('de')) return 'de-DE';
-  return 'en-GB';
-}

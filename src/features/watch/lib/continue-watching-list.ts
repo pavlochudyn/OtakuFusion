@@ -10,10 +10,6 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-export function continueWatchingEntryKey(entry: ContinueWatchingEntry): string {
-  return entry.id || String(entry.data_id);
-}
-
 export function normalizeContinueWatchingEntry(
   item: unknown
 ): ContinueWatchingEntry | null {
@@ -145,24 +141,6 @@ export function parseContinueWatchingEntries(
     if (entry) valid.push(entry);
   }
   return sortContinueWatching(valid).slice(0, MAX_CONTINUE_WATCHING_ENTRIES);
-}
-
-export function mergeContinueWatchingLists(
-  local: ContinueWatchingEntry[],
-  remote: ContinueWatchingEntry[]
-): ContinueWatchingEntry[] {
-  const byKey = new Map<string, ContinueWatchingEntry>();
-  for (const entry of [...remote, ...local]) {
-    const key = continueWatchingEntryKey(entry);
-    const prev = byKey.get(key);
-    if (!prev || (entry.updatedAt ?? 0) >= (prev.updatedAt ?? 0)) {
-      byKey.set(key, entry);
-    }
-  }
-  return sortContinueWatching([...byKey.values()]).slice(
-    0,
-    MAX_CONTINUE_WATCHING_ENTRIES
-  );
 }
 
 function emitContinueWatchingUpdated(): void {

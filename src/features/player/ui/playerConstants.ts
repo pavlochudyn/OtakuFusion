@@ -42,8 +42,5 @@ export const SUBTITLE_DEFAULT_STYLE: Record<string, string> = {
   color: '#fff',
 };
 
-export const LOGO_HIDE_DELAY_MS = 4500;
-export const LOGO_FADE_OUT_MS = 900;
-
 /** Idle delay before chrome (timeline included) hides while the cursor sits still. */
 export const PLAYER_CHROME_IDLE_MS = 2500;

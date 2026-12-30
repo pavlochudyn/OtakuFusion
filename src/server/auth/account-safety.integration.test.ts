@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { PrismaClient, type Prisma } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
+import { sandbox } from '@/server/testing/sandbox';
 import bcrypt from 'bcrypt';
 import { createResetLink, resetPassword } from './password-reset';
 import { DELETE as removeAccount } from '@/app/api/user/delete-account/route';
@@ -43,37 +44,6 @@ const hex = () =>
     Math.floor(Math.random() * 16).toString(16)
   ).join('');
 
-/** Runs against the local PostgreSQL and always rolls back. */
-async function sandbox(run: (tx: Prisma.TransactionClient) => Promise<void>) {
-  if (new URL(process.env.DATABASE_URL!).hostname !== '127.0.0.1')
-    throw Error('Local database required');
-  const db = new PrismaClient();
-  const rollback = new Error('rollback');
-  try {
-    await db
-      .$transaction(
-        async (tx) => {
-          state.db = new Proxy(tx, {
-            get: (target, key) =>
-              key === '$transaction'
-                ? (work: unknown) =>
-                    typeof work === 'function'
-                      ? work(tx)
-                      : Promise.all(work as Promise<unknown>[])
-                : Reflect.get(target, key),
-          });
-          await run(tx);
-          throw rollback;
-        },
-        { timeout: 20000 }
-      )
-      .catch((e) => {
-        if (e !== rollback) throw e;
-      });
-  } finally {
-    await db.$disconnect();
-  }
-}
 const password = 'correct horse battery';
 async function person(tx: Prisma.TransactionClient, data = {}) {
   const username = 'test_' + hex().slice(0, 12);
@@ -108,7 +78,7 @@ afterEach(() => {
 const live = it.skipIf(process.env.WAY_LOCAL_INTEGRATION !== '1');
 
 live('resets a password once, hides the token and signs devices out', () =>
-  sandbox(async (tx) => {
+  sandbox(state, async (tx) => {
     const user = await person(tx);
     const link = new URL((await createResetLink(user.email!))!);
     expect(link.pathname).toBe('/auth/reset-password');
@@ -134,7 +104,7 @@ live('resets a password once, hides the token and signs devices out', () =>
 );
 
 live('refuses expired links, email codes and accounts without a password', () =>
-  sandbox(async (tx) => {
+  sandbox(state, async (tx) => {
     const user = await person(tx);
     const token = new URL((await createResetLink(user.email!))!).hash.slice(1);
     await tx.verificationToken.updateMany({
@@ -159,7 +129,7 @@ live('refuses expired links, email codes and accounts without a password', () =>
 );
 
 live('deletes an account with everything it left behind', () =>
-  sandbox(async (tx) => {
+  sandbox(state, async (tx) => {
     const user = await person(tx);
     const other = await person(tx);
     const mine = await post(tx, user.id);
@@ -200,7 +170,7 @@ live('deletes an account with everything it left behind', () =>
 );
 
 live('asks a passwordless account for its username', () =>
-  sandbox(async (tx) => {
+  sandbox(state, async (tx) => {
     const user = await person(tx, { passwordHash: null });
     state.user = user;
     state.removed.mockRejectedValue(new Error('offline'));
@@ -217,7 +187,7 @@ live('asks a passwordless account for its username', () =>
 );
 
 live('counts one report per person and lets only moderators clear them', () =>
-  sandbox(async (tx) => {
+  sandbox(state, async (tx) => {
     const author = await person(tx);
     const reader = await person(tx);
     const { id } = await post(tx, author.id);

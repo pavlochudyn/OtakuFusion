@@ -4,8 +4,6 @@ const ANILIST_COVER_SEGMENT = /\/cover\/(?:extraLarge|large|medium|small)\//i;
 
 export const LIST_THUMBNAIL_RES = '600x900';
 
-export const HERO_THUMBNAIL_RES = '1200x1800';
-
 function parseResolutionPixels(resolution: string): number {
   const match = /^(\d+)x(\d+)$/i.exec(resolution.trim());
   if (!match) return 0;
@@ -39,30 +37,6 @@ export function anilistCoverUrl(url: string, size: 'medium' | 'large'): string {
   if (u.startsWith('//')) u = `https:${u}`;
   if (!isAniListCdnHost(u) || !ANILIST_COVER_SEGMENT.test(u)) return u;
   return u.replace(ANILIST_COVER_SEGMENT, `/cover/${size}/`);
-}
-
-export function spotlightHeroBackgroundUrl(input: {
-  heroImageUrl?: string;
-  poster: string;
-}): string {
-  const tvdb = input.heroImageUrl?.trim();
-  if (tvdb) return tvdb;
-  return thumbnailUrl(input.poster, HERO_THUMBNAIL_RES);
-}
-
-/** Same-origin optimizer URL for canvas accent sampling (avoids full-size CDN fetch). */
-export function nextImageProxyUrl(
-  src: string,
-  width: number,
-  quality: number,
-): string {
-  if (!src?.trim()) return '';
-  const params = new URLSearchParams({
-    url: src.trim(),
-    w: String(width),
-    q: String(quality),
-  });
-  return `/_next/image?${params.toString()}`;
 }
 
 export function thumbnailUrl(url: string, resolution = LIST_THUMBNAIL_RES): string {

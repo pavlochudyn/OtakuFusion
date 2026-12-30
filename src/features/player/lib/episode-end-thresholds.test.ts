@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  EPISODE_UP_NEXT_BEFORE_END_SEC,
   EPISODE_WATCHED_BEFORE_END_SEC,
   getVideoRemainingSeconds,
   shouldMarkEpisodeWatched,
-  shouldPromptUpNext,
-  shouldShowCreditsSkipFallback,
 } from './episode-end-thresholds';
 
 describe('episode-end-thresholds', () => {
@@ -30,30 +27,5 @@ describe('episode-end-thresholds', () => {
 
     expect(shouldMarkEpisodeWatched(200, duration)).toBe(false);
     expect(shouldMarkEpisodeWatched(255, duration)).toBe(true);
-  });
-
-  it('prompts up next ~3 min before end on normal episodes', () => {
-    const duration = 1440;
-    const threshold = duration - EPISODE_UP_NEXT_BEFORE_END_SEC;
-
-    expect(shouldPromptUpNext(threshold - 1, duration)).toBe(false);
-    expect(shouldPromptUpNext(threshold, duration)).toBe(true);
-  });
-
-  it('prompts up next by progress on short episodes', () => {
-    const duration = 200;
-
-    expect(shouldPromptUpNext(170, duration)).toBe(false);
-    expect(shouldPromptUpNext(180, duration)).toBe(true);
-  });
-
-  it('shows credits skip fallback without outro markers', () => {
-    const duration = 1440;
-    const threshold = duration - EPISODE_UP_NEXT_BEFORE_END_SEC;
-
-    expect(shouldShowCreditsSkipFallback(threshold - 1, duration, false)).toBe(false);
-    expect(shouldShowCreditsSkipFallback(threshold, duration, false)).toBe(true);
-    expect(shouldShowCreditsSkipFallback(duration - 1, duration, false)).toBe(false);
-    expect(shouldShowCreditsSkipFallback(threshold, duration, true)).toBe(false);
   });
 });

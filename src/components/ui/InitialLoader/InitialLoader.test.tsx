@@ -4,9 +4,9 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
-import { InitialLoader, LoaderSpinner } from './InitialLoader';
+import { InitialLoader } from './InitialLoader';
 
-describe('LoaderSpinner', () => {
+describe('InitialLoader', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -27,18 +27,5 @@ describe('LoaderSpinner', () => {
     expect(
       container.querySelector('.loader-wrapper--container .way-progress')
     ).not.toBeNull();
-  });
-  it('renders shared loader class in the DOM', () => {
-    container = document.createElement('div');
-    document.body.appendChild(container);
-    root = createRoot(container);
-
-    act(() => {
-      root.render(<LoaderSpinner className="custom-loader" />);
-    });
-
-    const spinner = container.querySelector('.loader.custom-loader');
-    expect(spinner).not.toBeNull();
-    expect(spinner?.getAttribute('aria-hidden')).toBe('true');
   });
 });

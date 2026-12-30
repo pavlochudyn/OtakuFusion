@@ -39,18 +39,6 @@
   background: linear-gradient(105deg, transparent 20%, #fff, transparent 80%);
   animation: way-glide 1.15s ease-in-out infinite;
 }
-.loader {
-  display:block;
-  width:44px;
-  height:3px;
-  border-radius:3px;
-  background:var(--of-accent);
-  animation:way-breathe 900ms ease-in-out infinite alternate;
-}
-@keyframes way-breathe {
- from {opacity:.4;transform:scaleX(.4)}
- to {opacity:1;transform:scaleX(1)}
-}
 @keyframes way-glide {
   from {
     transform: translateX(-110%);
@@ -60,7 +48,7 @@
   }
 }
 @include motion.disabled {
-  .way-progress, .loader {
+  .way-progress {
     animation: none;
   }
   .way-progress::after {

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { EpisodesTypes } from '@/shared/types/EpisodesListTypes';
-import {
-  findNextWatchEpisode,
-  findPrevWatchEpisode,
-} from './watch-play-episode-utils';
+import { findNextWatchEpisode } from './watch-play-episode-utils';
 
 const episodes: EpisodesTypes[] = [
   {
@@ -26,10 +23,8 @@ const episodes: EpisodesTypes[] = [
 ];
 
 describe('watch-play-episode-utils', () => {
-  it('finds next and previous episodes by episode number', () => {
+  it('finds the next episode by episode number', () => {
     expect(findNextWatchEpisode(episodes, episodes[0]!)?.episode_no).toBe(2);
-    expect(findPrevWatchEpisode(episodes, episodes[1]!)?.episode_no).toBe(1);
-    expect(findPrevWatchEpisode(episodes, episodes[0]!)).toBeNull();
     expect(findNextWatchEpisode(episodes, episodes[1]!)).toBeNull();
   });
 });

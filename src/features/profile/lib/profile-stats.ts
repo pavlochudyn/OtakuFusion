@@ -63,37 +63,6 @@ const FALLBACK_GENRE_COLORS = [
 
 const HEATMAP_WEEKS = 20;
 
-const MILESTONE_LADDERS: number[][] = [
-  [10, 25, 50],
-  [50, 100, 150],
-  [100, 150, 200],
-  [200, 350, 500],
-  [500, 750, 1000],
-  [1000, 2500, 5000],
-  [2500, 5000, 7500],
-  [5000, 7500, 10000],
-];
-
-export interface MilestoneScale {
-  ticks: number[];
-  max: number;
-  percent: number;
-}
-
-export function milestoneScale(value: number): MilestoneScale {
-  const safeValue = Math.max(0, value);
-  const ticks =
-    MILESTONE_LADDERS.find((ladder) => (ladder.at(-1) ?? 0) > safeValue) ??
-    MILESTONE_LADDERS[MILESTONE_LADDERS.length - 1];
-  const max = ticks.at(-1) ?? 50;
-
-  return {
-    ticks,
-    max,
-    percent: max === 0 ? 0 : Math.min(100, (safeValue / max) * 100),
-  };
-}
-
 function dateKeyLocal(date: Date): string {
   return format(date, 'yyyy-MM-dd');
 }
@@ -104,15 +73,6 @@ export function countToHeatLevel(count: number): HeatmapLevel {
   if (count <= 3) return 2;
   if (count <= 6) return 3;
   if (count <= 10) return 4;
-  return 5;
-}
-
-export function countToStatLevel(count: number): HeatmapLevel {
-  if (count <= 0) return 0;
-  if (count < 10) return 1;
-  if (count < 25) return 2;
-  if (count < 50) return 3;
-  if (count < 100) return 4;
   return 5;
 }
 
