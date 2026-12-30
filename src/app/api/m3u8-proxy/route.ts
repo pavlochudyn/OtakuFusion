@@ -11,6 +11,7 @@ import {
   tryRewritePlaylistResponse,
   upstreamFetchUrl,
 } from '@/server/m3u8-proxy/m3u8Rewrite';
+import { mediaProxyEnabled } from '@/server/m3u8-proxy/access';
 import { isTargetUrlAllowed } from '@/server/m3u8-proxy/targetUrlPolicy';
 
 /** Local proxy for HLS (.m3u8 + segments) — no dependency on external services like m3u8proxy.fly.dev. */
@@ -80,6 +81,8 @@ async function proxyMedia(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  if (!mediaProxyEnabled())
+    return Response.json({ error: 'not_found' }, { status: 404 });
   try {
     const result = await proxyMedia(req);
     const headers = new Headers(result.headers);

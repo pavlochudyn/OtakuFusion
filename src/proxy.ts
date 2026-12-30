@@ -27,7 +27,7 @@ export const config = {
     '/api/library',
     '/api/user/:path*',
     '/api/favorites',
-    '/api/discussion',
+    '/api/discussion/:path*',
     '/api/progress',
     '/api/anilist/graphql',
   ],

@@ -1,25 +1,41 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
-import { toast } from '@/lib/toast';
 
 interface ProfileSettingsDangerZoneProps {
-  onDeleteAccount: () => Promise<void>;
+  hasPassword: boolean;
+  username: string;
+  /** Resolves to an error message, or null when the account is gone. */
+  onDeleteAccount: (confirm: string) => Promise<string | null>;
 }
 
-export function ProfileSettingsDangerZone({ onDeleteAccount }: ProfileSettingsDangerZoneProps) {
+export function ProfileSettingsDangerZone({
+  hasPassword,
+  username,
+  onDeleteAccount,
+}: ProfileSettingsDangerZoneProps) {
   const { t } = useTranslation('common');
   const [deleteStep, setDeleteStep] = useState<'idle' | 'confirm'>('idle');
   const [isDeleting, setIsDeleting] = useState(false);
 
-  async function handleDeleteAccount() {
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const ready = hasPassword
+    ? confirm.length > 0
+    : confirm.trim().toLowerCase() === username.toLowerCase();
+
+  async function handleDeleteAccount(event: FormEvent) {
+    event.preventDefault();
+    if (!ready || isDeleting) return;
     setIsDeleting(true);
+    setError('');
     try {
-      await onDeleteAccount();
+      const message = await onDeleteAccount(confirm);
+      if (message) setError(message);
     } catch {
-      toast.error(t('toast.generic'));
+      setError(t('toast.generic'));
     } finally {
       setIsDeleting(false);
     }
@@ -31,9 +47,16 @@ export function ProfileSettingsDangerZone({ onDeleteAccount }: ProfileSettingsDa
       aria-labelledby="profile-danger-heading"
     >
       <div className="profile-settings__danger-head">
-        <AlertTriangle aria-hidden size={20} className="profile-settings__danger-icon" />
+        <AlertTriangle
+          aria-hidden
+          size={20}
+          className="profile-settings__danger-icon"
+        />
         <div>
-          <h3 id="profile-danger-heading" className="profile-settings__danger-title">
+          <h3
+            id="profile-danger-heading"
+            className="profile-settings__danger-title"
+          >
             {t('settings.dangerTitle')}
           </h3>
           <p className="profile-settings__danger-desc">
@@ -51,27 +74,58 @@ export function ProfileSettingsDangerZone({ onDeleteAccount }: ProfileSettingsDa
           {t('settings.deleteAccount')}
         </button>
       ) : (
-        <div className="profile-settings__danger-confirm" role="region" aria-live="polite">
-          <p className="profile-settings__danger-question">{t('settings.deleteConfirm')}</p>
+        <form
+          className="profile-settings__danger-confirm"
+          onSubmit={handleDeleteAccount}
+        >
+          <p className="profile-settings__danger-question">
+            {t('settings.deleteConfirm')}
+          </p>
+          <label className="profile-settings__danger-field">
+            {hasPassword
+              ? t('settings.currentPassword')
+              : t('settings.typeUsername', { name: username })}
+            <span className="profile-settings__input-wrap">
+              <input
+                className="profile-settings__input"
+                type={hasPassword ? 'password' : 'text'}
+                autoComplete={hasPassword ? 'current-password' : 'off'}
+                maxLength={72}
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                disabled={isDeleting}
+                aria-invalid={!!error}
+                autoFocus
+              />
+            </span>
+          </label>
+          {error && (
+            <p className="profile-settings__danger-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="profile-settings__danger-actions">
             <button
               type="button"
               className="profile-settings__btn profile-settings__btn--ghost"
-              onClick={() => setDeleteStep('idle')}
+              onClick={() => {
+                setDeleteStep('idle');
+                setConfirm('');
+                setError('');
+              }}
               disabled={isDeleting}
             >
               {t('actions.cancel')}
             </button>
             <button
-              type="button"
+              type="submit"
               className="profile-settings__btn profile-settings__btn--danger"
-              onClick={handleDeleteAccount}
-              disabled={isDeleting}
+              disabled={isDeleting || !ready}
             >
               {isDeleting ? t('settings.deleting') : t('settings.yesDelete')}
             </button>
           </div>
-        </div>
+        </form>
       )}
     </section>
   );

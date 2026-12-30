@@ -65,6 +65,7 @@
     "db:backup:watch": "node scripts/local-backup.mjs watch",
     "db:backup": "node scripts/local-backup.mjs",
     "db:verify": "node scripts/local-backup.mjs verify",
+    "user:role": "node scripts/set-role.mjs",
     "db:local": "node scripts/local-postgres.mjs",
     "dev": "cross-env NODE_OPTIONS=--use-system-ca next dev --turbopack -H 127.0.0.1 -p 3001",
     "dev:webpack": "cross-env NODE_OPTIONS=--use-system-ca next dev --webpack -H 127.0.0.1 -p 3001",

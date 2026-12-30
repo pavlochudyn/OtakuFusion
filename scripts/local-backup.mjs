@@ -13,7 +13,7 @@ nextEnv.loadEnvConfig(process.cwd(), true);
 const dir = '.way-local/backups',
   keyPath = '.way-local/accounts.key';
 const tables =
-  'User Account Session VerificationToken UserAnimeStatus AnimeSubscription EpisodeNotice EpisodeProgress AchievementLevel ProgressReceipt Discussion'.split(
+  'User Account Session VerificationToken UserAnimeStatus AnimeSubscription EpisodeNotice EpisodeProgress AchievementLevel ProgressReceipt Discussion DiscussionReport'.split(
     ' '
   );
 const migrations = readdirSync('prisma/migrations')
@@ -112,7 +112,9 @@ async function run() {
         ).replace('CREATE SCHEMA IF NOT EXISTS "public";', '')
       );
     }
-    for (const table of tables) {
+    // A snapshot made before a table was added has no rows for it.
+    const saved = tables.filter((table) => table in snapshot.data);
+    for (const table of saved) {
       const rows = snapshot.data[table];
       await client.query(
         'INSERT INTO "' +
@@ -126,7 +128,7 @@ async function run() {
     }
     await client.query('ROLLBACK');
     if (mode !== 'verify') renameSync(path, path.replace(/\.pending$/, ''));
-    console.log('Verified isolated restore of ' + tables.length + ' tables');
+    console.log('Verified isolated restore of ' + saved.length + ' tables');
   } finally {
     await client.end();
   }

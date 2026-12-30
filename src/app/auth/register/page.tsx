@@ -1,4 +1,5 @@
 import { AuthForm } from '@/features/auth/AuthForm';
+import { emailEnabled } from '@/server/auth/email-enabled';
 import { sanitizeNextPath } from '@/features/auth/lib/safe-next-path';
 export default async function Page({
   searchParams,
@@ -9,6 +10,7 @@ export default async function Page({
   return (
     <AuthForm
       registerMode
+      recovery={emailEnabled()}
       next={sanitizeNextPath(query.next)}
       error={typeof query.error === 'string' ? query.error : undefined}
     />

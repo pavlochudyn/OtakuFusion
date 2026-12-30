@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Pencil, Settings, Share2, Plus } from 'lucide-react';
+import { Flag, Pencil, Settings, Share2, Plus } from 'lucide-react';
+import { canModerate } from '@/features/community/contracts';
 import { useTranslation } from '@/i18n/useTranslation';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -73,6 +74,11 @@ export function ProfileHero({
         >
           <Settings size={15} />
         </Link>
+        {canModerate(user?.role) && (
+          <Link aria-label={t('community.reports')} href="/moderation">
+            <Flag size={15} />
+          </Link>
+        )}
         <button
           className="text-violet-300"
           onClick={async () => {

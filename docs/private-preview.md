@@ -14,5 +14,7 @@ In AniVey-API use `npm run backup:verify -- <archive>` for an existing catalog a
 
 - Run `npm run ops:check -- --production` with both database URLs in a private operator environment. Use separate PostgreSQL databases with verified TLS, tested off-host backups, retention and recovery drills. Only the API needs CATALOG_DATABASE_URL at runtime.
 - Configure HTTPS and trusted host filtering at the reverse proxy. Restrict direct API access. Register /api/auth/callback/google and /api/auth/callback/anilist on the final AUTH_URL and test both sign-in flows. The check only verifies configuration.
+- The media proxy /api/m3u8-proxy is closed unless AUTH_URL points to localhost. Keep it closed on a public address, because it fetches any public URL.
+- Give one account the MODERATOR role with `npm run user:role -- <username> MODERATOR`. Reported comments appear at /moderation.
 - Review data retention, deletion, analytics, processor disclosures and contact details. Document permissions for each media source, territory and use before opening access.
 - Verify each authorized video source from the target host, including playlists, audio switching, subtitles and seeking. Configure external alerts and test downtime notification.

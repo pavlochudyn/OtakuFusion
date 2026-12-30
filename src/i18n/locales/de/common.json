@@ -126,7 +126,15 @@
     "notConfigured": "Nicht eingerichtet",
     "noEmailInLink": "Keine E-Mail im Link? Gib sie oben ein oder",
     "registerAgain": "registriere dich erneut",
-    "backToLogin": "Zurück zur Anmeldung"
+    "backToLogin": "Zurück zur Anmeldung",
+    "forgot": "Passwort vergessen?",
+    "forgotTitle": "Passwort zurücksetzen",
+    "forgotHint": "Gib die E-Mail deines Kontos ein. Wir schicken dir einen Link für ein neues Passwort.",
+    "sendResetLink": "Link senden",
+    "resetSent": "Wenn zu dieser E-Mail ein Konto mit Passwort gehört, ist der Link unterwegs. Sieh auch im Spam nach. Der Link gilt 30 Minuten.",
+    "resetTitle": "Neues Passwort wählen",
+    "resetDone": "Passwort geändert. Alle Geräte wurden abgemeldet, melde dich also neu an.",
+    "newLink": "Neuen Link senden"
   },
   "search": {
     "kicker": "Suche",
@@ -400,7 +408,7 @@
     "tipVerify": "E-Mail bestätigen, um den Zugang später wiederherstellen zu können.",
     "editProfileAvatar": "Profil & Avatar bearbeiten",
     "dangerTitle": "Gefahrenzone",
-    "dangerDesc": "Konto, Favoriten und lokale Watch-Daten dieses Profils dauerhaft löschen.",
+    "dangerDesc": "Konto mit Listen, Verlauf, Kommentaren, Stimmen und hochgeladenen Avataren dauerhaft löschen.",
     "deleteAccount": "Mein Konto löschen",
     "deleteConfirm": "Das kann nicht rückgängig gemacht werden. Sicher?",
     "deleting": "Löschen…",
@@ -411,7 +419,8 @@
     "security": "Sicherheit der Anmeldung",
     "external": "Du meldest dich über ein externes Konto an. Verwalte dein Passwort beim jeweiligen Anbieter.",
     "instant": "Design und Sprache ändern sich sofort.",
-    "ruleSize": "Höchstens 72 Byte"
+    "ruleSize": "Höchstens 72 Byte",
+    "typeUsername": "Zum Bestätigen {{name}} eingeben"
   },
   "unified": {
     "anime": "Anime",
@@ -597,7 +606,7 @@
     "s1i2": "Keine Garantie für Verfügbarkeit, Metadaten-Genauigkeit oder Eignung für einen bestimmten Zweck.",
     "s1i3": "Streaming oder Drittintegrationen, falls aktiv, sind technische Demos; Anbieter haben eigene Bedingungen und Richtlinien.",
     "s2Title": "2. Welche Daten wir erfassen können",
-    "s2i1": "Im privaten Test speichern wir Konto- und Anmeldedaten, Bibliothekseinträge, Bewertungen, Wiedergabefortschritt, Erfolge und Kommentare. Lokale Sicherungen können diese Daten enthalten.",
+    "s2i1": "Im privaten Test speichern wir Konto- und Anmeldedaten, Bibliothekseinträge, Bewertungen, Wiedergabefortschritt, Erfolge und Kommentare. Lokale Sicherungen können diese Daten enthalten. Beim Löschen des Kontos werden diese Daten und hochgeladene Avatare von der Seite entfernt. Wenn du einen Kommentar meldest, speichern wir dein Konto, den Kommentar und den Grund.",
     "s2i2": "Anonyme oder aggregierte Analytics (Seitenaufrufe, Gerät oder Browser), falls Analytics aktiv sind.",
     "s2i3": "Cookies oder ähnliche Technologien für Sitzung, Einstellungen oder Analytics.",
     "s3Title": "3. Wie wir Daten nutzen",
@@ -684,7 +693,20 @@
     "up": "Gefällt mir",
     "down": "Gefällt mir nicht",
     "delete": "Löschen",
-    "confirm": "Diesen Beitrag löschen?"
+    "confirm": "Diesen Beitrag löschen?",
+    "report": "Melden",
+    "reported": "Gemeldet. Danke.",
+    "why": "Was stimmt nicht?",
+    "reason": {
+      "spam": "Spam",
+      "abuse": "Beleidigung oder Hass",
+      "spoiler": "Spoiler ohne Hinweis",
+      "other": "Etwas anderes"
+    },
+    "reports": "Meldungen",
+    "noReports": "Keine Meldungen.",
+    "openPost": "Diskussion öffnen",
+    "keep": "Beitrag behalten"
   },
   "audit": {
     "catalog": "Nach Genre und Jahr suchen",
@@ -732,7 +754,9 @@
     "libraryLarge": "Die Bibliothek ist für einen vollständigen Vergleich zu groß.",
     "entryBlocked": "Dieser Eintrag kann nicht synchronisiert werden.",
     "libraryChanged": "Die Bibliothek hat sich geändert. Aktualisiere den Vergleich.",
-    "syncUnconfirmed": "Synchronisierung nicht bestätigt. Aktualisiere den Vergleich."
+    "syncUnconfirmed": "Synchronisierung nicht bestätigt. Aktualisiere den Vergleich.",
+    "linkInvalid": "Der Link ist ungültig oder abgelaufen.",
+    "usernameMismatch": "Der Benutzername stimmt nicht überein."
   },
   "lists": {
     "WATCHING": "Schaue ich",

@@ -126,7 +126,15 @@
     "notConfigured": "Not configured",
     "noEmailInLink": "No email in the link? Enter it above or",
     "registerAgain": "register again",
-    "backToLogin": "Back to sign in"
+    "backToLogin": "Back to sign in",
+    "forgot": "Forgot your password?",
+    "forgotTitle": "Password recovery",
+    "forgotHint": "Enter the email of your account. We will send a link to choose a new password.",
+    "sendResetLink": "Send link",
+    "resetSent": "If an account with a password uses this email, the link is on its way. Check your spam folder too. The link works for 30 minutes.",
+    "resetTitle": "Choose a new password",
+    "resetDone": "Password changed. Every device has been signed out, so sign in again.",
+    "newLink": "Send a new link"
   },
   "search": {
     "kicker": "Search",
@@ -400,7 +408,7 @@
     "tipVerify": "Verify your email so you can recover access later.",
     "editProfileAvatar": "Edit profile & avatar",
     "dangerTitle": "Danger zone",
-    "dangerDesc": "Permanently delete your account, favorites, and local watch data linked to this profile.",
+    "dangerDesc": "Permanently delete your account with its lists, watch history, comments, votes and uploaded avatars.",
     "deleteAccount": "Delete my account",
     "deleteConfirm": "This cannot be undone. Are you sure?",
     "deleting": "Deleting…",
@@ -411,7 +419,8 @@
     "security": "Sign-in security",
     "external": "You sign in through an external account. Manage your password with your sign-in provider.",
     "instant": "Theme and language changes apply immediately.",
-    "ruleSize": "Up to 72 bytes"
+    "ruleSize": "Up to 72 bytes",
+    "typeUsername": "Type {{name}} to confirm"
   },
   "unified": {
     "anime": "Anime",
@@ -597,7 +606,7 @@
     "s1i2": "No guarantee of availability, accuracy of metadata, or fitness for any particular purpose.",
     "s1i3": "Streaming or third-party integrations, if enabled, are technical demonstrations; their providers have their own terms and privacy policies.",
     "s2Title": "2. Information we may collect",
-    "s2i1": "During private testing we store account and authentication data, library entries, scores, viewing progress, achievements and comments. Local backups may retain these records.",
+    "s2i1": "During private testing we store account and authentication data, library entries, scores, viewing progress, achievements and comments. Local backups may retain these records. Deleting your account removes these records and your uploaded avatars from the live site. If you report a comment, we store your account, the comment and the reason.",
     "s2i2": "Anonymous or aggregated analytics (e.g. pages viewed, device or browser type) if analytics are enabled.",
     "s2i3": "Cookies or similar technologies needed for sessions, preferences, or analytics.",
     "s3Title": "3. How we use information",
@@ -684,7 +693,20 @@
     "up": "Upvote",
     "down": "Downvote",
     "delete": "Delete",
-    "confirm": "Delete this post?"
+    "confirm": "Delete this post?",
+    "report": "Report",
+    "reported": "Reported. Thank you.",
+    "why": "What is wrong?",
+    "reason": {
+      "spam": "Spam",
+      "abuse": "Insult or hate",
+      "spoiler": "Unmarked spoiler",
+      "other": "Something else"
+    },
+    "reports": "Reports",
+    "noReports": "No reports. All clear.",
+    "openPost": "Open discussion",
+    "keep": "Keep post"
   },
   "audit": {
     "catalog": "Find anime by genre and year",
@@ -732,7 +754,9 @@
     "libraryLarge": "Library too large for a complete preview.",
     "entryBlocked": "This entry cannot be synced.",
     "libraryChanged": "Library changed. Refresh the preview.",
-    "syncUnconfirmed": "Could not confirm sync. Refresh the preview."
+    "syncUnconfirmed": "Could not confirm sync. Refresh the preview.",
+    "linkInvalid": "This link is invalid or has expired.",
+    "usernameMismatch": "The username does not match."
   },
   "lists": {
     "WATCHING": "Watching",

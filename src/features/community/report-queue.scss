@@ -1,0 +1,62 @@
+.report-queue {
+  width: min(860px, 100% - 2 * var(--way-gutter));
+  min-height: 75vh;
+  margin: 0 auto;
+  padding: var(--way-page-top) 0 64px;
+  font: 400 14px/1.6 var(--of-font-sans);
+  h1,
+  header,
+  footer,
+  ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  h1 {
+    margin-bottom: 20px;
+    font: 700 var(--way-title) / 1.25 var(--of-font-sans);
+    svg {
+      color: var(--of-accent);
+    }
+    small {
+      color: var(--of-text-muted);
+      font-size: 14px;
+      font-weight: 400;
+    }
+  }
+  article {
+    margin-bottom: 14px;
+    padding: 18px;
+    border: 1px solid var(--of-border);
+    border-radius: var(--of-radius-xl);
+    background: var(--of-surface);
+  }
+  time {
+    color: var(--of-text-muted);
+    font-size: 13px;
+  }
+  header a {
+    margin-left: auto;
+    color: var(--of-accent);
+    font-size: 13px;
+  }
+  p {
+    margin: 10px 0;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  ul {
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 3px 10px;
+    border-radius: var(--of-radius-pill);
+    background: var(--of-fill);
+    color: var(--of-text-secondary);
+    font-size: 12px;
+  }
+}

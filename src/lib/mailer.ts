@@ -128,13 +128,73 @@ export function buildVerificationEmailHtml(code: string) {
 `;
 }
 
-export async function sendVerificationEmail(email: string, code: string) {
+const RESET_TEXT = {
+  en: {
+    subject: 'Reset your Aniway password',
+    title: 'Reset your password',
+    text: 'Open the link to choose a new password. It works once, for 30 minutes.',
+    button: 'Choose a new password',
+    ignore: 'If you did not ask for this, ignore this email. Your password stays the same.',
+  },
+  uk: {
+    subject: 'Відновлення пароля Aniway',
+    title: 'Відновлення пароля',
+    text: 'Відкрий посилання, щоб вибрати новий пароль. Воно діє один раз, 30 хвилин.',
+    button: 'Вибрати новий пароль',
+    ignore: 'Якщо це був не ти, просто не зважай на лист. Пароль залишиться тим самим.',
+  },
+  de: {
+    subject: 'Aniway-Passwort zurücksetzen',
+    title: 'Passwort zurücksetzen',
+    text: 'Öffne den Link, um ein neues Passwort zu wählen. Er gilt einmal, 30 Minuten lang.',
+    button: 'Neues Passwort wählen',
+    ignore: 'Wenn du das nicht warst, ignoriere diese E-Mail. Dein Passwort bleibt gleich.',
+  },
+};
+export type MailLanguage = keyof typeof RESET_TEXT;
+
+export function buildPasswordResetEmail(link: string, lang: MailLanguage) {
+  const x = RESET_TEXT[lang];
+  return {
+    subject: x.subject,
+    text: [x.title, x.text, link, x.ignore].join('\n\n'),
+    html: `
+  <div style="background:#0b0e18;padding:40px 16px;font-family:Inter,Arial,sans-serif;">
+    <div style="max-width:480px;margin:0 auto;background:#151b2b;border-radius:14px;padding:32px;color:#f2f4ff;text-align:center;">
+      <p style="font-size:20px;font-weight:700;margin:0 0 20px;color:#b9acff;">Aniway</p>
+      <h2 style="font-size:22px;margin:0 0 12px;">${x.title}</h2>
+      <p style="font-size:15px;line-height:1.6;color:#c8d0e3;margin:0 0 24px;">${x.text}</p>
+      <a href="${link}" style="display:inline-block;background:#6144cc;color:#ffffff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:10px;">${x.button}</a>
+      <p style="font-size:13px;line-height:1.5;color:#a1abc2;margin:28px 0 0;">${x.ignore}</p>
+    </div>
+  </div>`,
+  };
+}
+
+export function sendPasswordResetEmail(
+  email: string,
+  link: string,
+  lang: MailLanguage
+) {
+  return send(email, buildPasswordResetEmail(link, lang));
+}
+
+export function sendVerificationEmail(email: string, code: string) {
+  return send(email, {
+    subject: 'Your Aniway verification code',
+    html: buildVerificationEmailHtml(code),
+  });
+}
+
+async function send(
+  email: string,
+  content: { subject: string; html: string; text?: string }
+) {
   const smtp = await ensureTransporterReady();
   const mail = {
     from: `"Aniway" <${env.SMTP_USER}>`,
     to: email,
-    subject: 'Your Aniway verification code',
-    html: buildVerificationEmailHtml(code),
+    ...content,
   };
 
   let lastError: unknown;

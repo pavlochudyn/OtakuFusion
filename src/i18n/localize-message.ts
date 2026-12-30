@@ -22,6 +22,8 @@ const KEYS: Record<string, string> = {
   'Please wait a minute': 'tooMany',
   'This email or username is already in use.': 'accountExists',
   'Registration is temporarily unavailable.': 'registrationDown',
+  'This link is invalid or has expired.': 'linkInvalid',
+  'Username does not match.': 'usernameMismatch',
   'Old password is incorrect.': 'oldPassword',
   'Invalid old password.': 'oldPassword',
   'File too large': 'fileLarge',

@@ -17,11 +17,14 @@ export function AuthForm({
   next = null,
   error,
   registerMode = false,
+  recovery = false,
   onDone,
 }: {
   next?: string | null;
   error?: string;
   registerMode?: boolean;
+  /** True when the server can send password reset emails. */
+  recovery?: boolean;
   onDone?: () => void;
 }) {
   const { t } = useTranslation('common');
@@ -176,7 +179,7 @@ export function AuthForm({
             'password',
             'new-password'
           )}
-        {registerMode && (
+        {registerMode && !recovery && (
           <p className="way-auth-note">{t('auth.recoveryNote')}</p>
         )}
         {(errors.form || error) && (
@@ -202,6 +205,9 @@ export function AuthForm({
           )}
         </Button>
       </fieldset>
+      {!registerMode && recovery && (
+        <Link href="/auth/forgot-password">{t('auth.forgot')}</Link>
+      )}
       <Link
         href={withNextQuery(
           registerMode ? '/auth/login' : '/auth/register',

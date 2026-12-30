@@ -48,6 +48,7 @@ model User {
   notices          EpisodeNotice[]
   progress         EpisodeProgress[]
   receipts ProgressReceipt[]
+  reports          DiscussionReport[]
 }
 
 model Account {
@@ -171,6 +172,18 @@ model RateLimit {
   @@index([resetAt])
 }
 
+model DiscussionReport {
+  discussionId String
+  userId       String
+  reason       String
+  createdAt    DateTime   @default(now())
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([discussionId, userId])
+  @@index([userId])
+}
+
 model Discussion {
   id String @id
   animeId String
@@ -181,6 +194,7 @@ model Discussion {
   rating Int?
   created DateTime @default(now())
   votes Json @default("{}")
+  reports DiscussionReport[]
   @@index([animeId, created, id])
   @@index([owner, created])
   @@index([spoiler, created])

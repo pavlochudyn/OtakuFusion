@@ -1,7 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { clientIp, limited, limitedVisitor } from '@/server/auth/limit';
+import { overSharedLimit } from '@/server/auth/shared-limit';
 
 const ANILIST_GRAPHQL_URL = 'https://graphql.anilist.co';
-const MAX_BODY_BYTES = 200_000;
+const MAX_BODY_BYTES = 20_000;
+/** AniList allows about 90 requests a minute for the whole server. Keep some for our own pages. */
+const PER_VISITOR = 30;
+const TOTAL = 60;
+
+async function overLimit(req: Request) {
+  const ip = clientIp(req);
+  if (
+    limitedVisitor(req, 'anilist', PER_VISITOR) ||
+    limited(new Request(req.url), 'anilist-total', TOTAL)
+  )
+    return true;
+  return (
+    (!!ip && (await overSharedLimit('anilist', ip, PER_VISITOR))) ||
+    overSharedLimit('anilist-total', 'all', TOTAL)
+  );
+}
 
 /**
  * AniList GraphQL proxy for client: browser `fetch` to graphql.anilist.co is blocked by CORS.
@@ -13,9 +31,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'payload_too_large' }, { status: 413 });
   }
 
+  if (await overLimit(req)) {
+    return NextResponse.json(
+      { error: 'too_many_requests' },
+      { status: 429, headers: { 'Retry-After': '60' } }
+    );
+  }
+
   let body: unknown;
   try {
-    body = await req.json();
+    const text = await req.text();
+    if (text.length > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'payload_too_large' }, { status: 413 });
+    }
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
@@ -36,6 +65,7 @@ export async function POST(req: NextRequest) {
   try {
     upstream = await fetch(ANILIST_GRAPHQL_URL, {
       method: 'POST',
+      signal: AbortSignal.timeout(8000),
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',

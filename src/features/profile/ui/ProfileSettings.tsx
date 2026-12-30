@@ -3,7 +3,7 @@ import { clearProgress } from '@/features/watch/lib/progress-owner';
 
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { toast } from '@/lib/toast';
+import { localizeMessage } from '@/i18n/localize-message';
 
 import { useTranslation } from '@/i18n/useTranslation';
 
@@ -20,20 +20,25 @@ export function ProfileSettings({ hasPassword }: { hasPassword: boolean }) {
   const { user, logout } = useAuth();
   const password = useProfilePasswordChange(user?.email || user?.username);
 
-  async function handleDeleteAccount() {
+  async function handleDeleteAccount(confirm: string) {
     const res = await fetch('/api/user/delete-account', {
       method: 'DELETE',
       credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ confirm }),
     });
 
     if (!res.ok) {
-      toast.error(t('settings.deleteFailed'));
-      throw new Error('delete_failed');
+      const message = (await res.json().catch(() => null))?.message;
+      return message && res.status < 500
+        ? localizeMessage(message)
+        : t('settings.deleteFailed');
     }
 
     clearProgress();
     await logout();
     router.replace('/');
+    return null;
   }
 
   if (!user) return null;
@@ -58,7 +63,11 @@ export function ProfileSettings({ hasPassword }: { hasPassword: boolean }) {
         </div>
         <div>
           <ProfileSettingsSecurityAside />
-          <ProfileSettingsDangerZone onDeleteAccount={handleDeleteAccount} />
+          <ProfileSettingsDangerZone
+            hasPassword={hasPassword}
+            username={user.username}
+            onDeleteAccount={handleDeleteAccount}
+          />
         </div>
       </div>
     </div>

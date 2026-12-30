@@ -69,3 +69,18 @@
   margin-top: 0.875rem;
 }
 
+
+.profile-settings__danger-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--of-text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.profile-settings__danger-error {
+  margin-top: 8px;
+  color: #fca5a5;
+  font-size: 13px;
+}

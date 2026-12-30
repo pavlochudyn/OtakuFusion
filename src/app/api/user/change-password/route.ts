@@ -4,6 +4,7 @@ import { password } from '@/features/auth/way-schema';
 
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';
+import { resetIdentifier } from '@/server/auth/password-reset';
 import { ChangePasswordBodySchema } from '@/shared/schemas/api';
 import {
   handleRouteError,
@@ -41,10 +42,16 @@ export async function PATCH(req: NextRequest) {
       return jsonMessage('Old password is incorrect.', 400);
     }
     const hashed = await bcrypt.hash(newPassword, 12);
-    await prisma.user.update({
-      where: { id: user.id, passwordHash: user.passwordHash },
-      data: { passwordHash: hashed, sessionVersion: { increment: 1 } },
-    });
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: user.id, passwordHash: user.passwordHash },
+        data: { passwordHash: hashed, sessionVersion: { increment: 1 } },
+      }),
+      // An old reset link must not undo this change.
+      prisma.verificationToken.deleteMany({
+        where: { identifier: resetIdentifier(user.id) },
+      }),
+    ]);
 
     return NextResponse.json({ success: true });
   } catch (err) {

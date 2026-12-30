@@ -14,6 +14,14 @@ export const actionSchema = z.strictObject({ id: objectId, animeId: animeKey });
 export const voteSchema = actionSchema.extend({
   value: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
 });
+export const reportReasons = ['spam', 'abuse', 'spoiler', 'other'] as const;
+export const reportSchema = z.strictObject({
+  id: objectId,
+  reason: z.enum(reportReasons),
+});
+export const dismissSchema = z.strictObject({ id: objectId });
+export const canModerate = (role?: string | null) =>
+  role === 'ADMIN' || role === 'MODERATOR';
 export const discussionQuery = z.object({
   animeId: animeKey,
   tab: z.enum(['all', 'comments', 'reviews']).default('all'),

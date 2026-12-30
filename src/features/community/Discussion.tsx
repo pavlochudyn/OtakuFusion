@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useTranslation } from '@/i18n/useTranslation';
-import { ArrowUp, ArrowDown, Trash2, MessageCircle } from 'lucide-react';
+import { ArrowUp, ArrowDown, Flag, Trash2, MessageCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { withNextQuery } from '@/features/auth/lib/safe-next-path';
 import { fetchWithRefresh } from '@/lib/fetchWithRefresh';
-import type { Thread, Entry } from './contracts';
+import { reportReasons, type Thread, type Entry } from './contracts';
 import './discussion.scss';
 
 export function Discussion({ animeId }: { animeId: string }) {
@@ -21,7 +21,9 @@ export function Discussion({ animeId }: { animeId: string }) {
     [rating, rate] = useState(''),
     [spoiler, hide] = useState(false),
     [busy, wait] = useState(false),
-    [error, warn] = useState('');
+    [error, warn] = useState(''),
+    [reporting, setReporting] = useState(''),
+    [reported, setReported] = useState<string[]>([]);
   const params = new URLSearchParams({ animeId, tab, page: String(page) });
   const { data, isError, isPending, isFetching, refetch } = useQuery<Thread>({
     queryKey: ['discussion', animeId, tab, page, user?.username ?? null],
@@ -71,6 +73,26 @@ export function Discussion({ animeId }: { animeId: string }) {
       if (method === 'DELETE' && data?.items.length === 1 && page > 1)
         go(page - 1);
       await refetch();
+    } catch {
+      warn('unavailable');
+    } finally {
+      wait(false);
+    }
+  }
+  async function report(id: string, reason: string) {
+    if (busy) return;
+    wait(true);
+    warn('');
+    try {
+      const res = await fetchWithRefresh('/api/discussion/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, reason }),
+      });
+      if (res.ok) {
+        setReported((old) => [...old, id]);
+        setReporting('');
+      } else warn(res.status === 401 ? 'login' : 'unavailable');
     } catch {
       warn('unavailable');
     } finally {
@@ -203,7 +225,35 @@ export function Discussion({ animeId }: { animeId: string }) {
                   <Trash2 size={15} />
                 </button>
               )}
+              {user && !x.own && !reported.includes(x.id) && (
+                <button
+                  disabled={busy}
+                  aria-label={t('community.report')}
+                  aria-expanded={reporting === x.id}
+                  onClick={() => setReporting(reporting === x.id ? '' : x.id)}
+                >
+                  <Flag size={15} />
+                </button>
+              )}
+              {reported.includes(x.id) && (
+                <span role="status">{t('community.reported')}</span>
+              )}
             </footer>
+            {reporting === x.id && (
+              <footer role="group" aria-label={t('community.why')}>
+                {t('community.why')}
+                {reportReasons.map((r) => (
+                  <button
+                    key={r}
+                    className="report-reason"
+                    disabled={busy}
+                    onClick={() => report(x.id, r)}
+                  >
+                    {t('community.reason.' + r)}
+                  </button>
+                ))}
+              </footer>
+            )}
           </article>
         ))
       )}
