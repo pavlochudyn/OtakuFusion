@@ -97,6 +97,9 @@ export function WatchPlayShell({
       (!streamOverlayMessage &&
         !showErrorBlock &&
         (!streamUrl || readyUrl !== streamUrl)));
+  // The still stays up until the first frame, so a press never leads to a black screen.
+  const [covered, uncover] = useState(true);
+  if (covered && started && !loading) uncover(false);
   const capture = useCallback(() => {
     const canvas = frame.current;
     const video = stage.current?.querySelector('video');
@@ -263,32 +266,34 @@ export function WatchPlayShell({
             report('failed');
         }}
       >
+        {launchArt && covered && (
+          <RemoteImage
+            key={launchArt}
+            src={launchArt}
+            priority
+            onError={() =>
+              setCover(launchArt === posterUrl ? undefined : posterUrl)
+            }
+            sizes={BANNER_SIZES}
+            fill
+            alt=""
+            className="way-launch-art"
+            data-started={started || undefined}
+            onLoad={({ currentTarget }) => {
+              currentTarget.dataset.ready = 'true';
+            }}
+          />
+        )}
         {!started ? (
           <button
             className="av-launch"
             type="button"
             onFocus={warmPlayer}
+            onPointerEnter={warmPlayer}
             onPointerDown={warmPlayer}
             onClick={() => start(true)}
             aria-label={t('watch.watchTitle', { title: seriesTitle })}
           >
-            {launchArt && (
-              <RemoteImage
-                key={launchArt}
-                src={launchArt}
-                priority
-                onError={() =>
-                  setCover(launchArt === posterUrl ? undefined : posterUrl)
-                }
-                sizes={BANNER_SIZES}
-                fill
-                alt=""
-                className="way-launch-art"
-                onLoad={({ currentTarget }) => {
-                  currentTarget.dataset.ready = 'true';
-                }}
-              />
-            )}
             <span>
               <Play
                 aria-hidden

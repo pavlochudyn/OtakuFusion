@@ -9,6 +9,7 @@ import { attachSubtitleMenu } from './attachSubtitleMenu';
 import { attachMobileSeekGestures } from './attachMobileSeekGestures';
 import { attachPreviewThumbnail } from './attachPreviewThumbnail';
 import { attachIdleChromeHide } from './attachIdleChromeHide';
+import { attachFullscreen } from './attachFullscreen';
 import { attachNetflixTracksPanel } from '../netflix-tracks/attachNetflixTracksPanel';
 import { attachPlaybackQualityTracks } from '../netflix-tracks/attachPlaybackQualityTracks';
 import { bindSafePictureInPicture } from '../player-pip/safePictureInPicture';
@@ -42,6 +43,7 @@ export function setupPlayerReady(
   );
   const clearIdleChromeHide = attachIdleChromeHide(art);
   attachMobileSeekGestures(art);
+  const clearFullscreen = attachFullscreen(art);
 
   const onKeydown = (event: KeyboardEvent) => {
     handlePlayerKeydown(event, art);
@@ -54,5 +56,6 @@ export function setupPlayerReady(
     clearTracksPanel();
     clearQualityTracks();
     clearIdleChromeHide();
+    clearFullscreen();
   });
 }

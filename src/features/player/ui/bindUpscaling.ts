@@ -20,7 +20,9 @@ export function bindUpscaling(video: HTMLVideoElement, layer: HTMLElement) {
   handle.setAttribute('aria-label', tStatic('player.compare'));
   handle.setAttribute('aria-valuemin', '5');
   handle.setAttribute('aria-valuemax', '95');
-  handle.textContent = '↔';
+  // A drawn icon: the text arrow sits below the middle in most fonts.
+  handle.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg>';
   divider.append(handle);
   let percent = 50;
   function move(value: number) {
@@ -93,16 +95,19 @@ export function bindUpscaling(video: HTMLVideoElement, layer: HTMLElement) {
           return upscale(
             video,
             run.signal,
-            () => {
+            ({ width, height, level }) => {
               clearTimeout(timeout);
+              divider.dataset.enhanced =
+                'Anime4K ×' + Math.round(width / video.videoWidth);
               compare.hidden = false;
               report(
                 video.videoHeight +
                   'p → ' +
-                  video.videoWidth * 2 +
+                  width +
                   ' × ' +
-                  video.videoHeight * 2 +
-                  ' · Anime4K'
+                  height +
+                  ' · Anime4K' +
+                  (level === 2 ? ' · Max' : '')
               );
             },
             fail

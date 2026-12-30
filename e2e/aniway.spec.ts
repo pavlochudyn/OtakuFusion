@@ -211,13 +211,14 @@ test('player resolves, plays and pauses a local episode', async ({
   const upscale = page.locator('[data-upscale]');
   await expect(upscale).toHaveCount(0);
   if (process.env.WAY_GPU_TEST) {
+    const factor = w <= 960 ? 4 : 2;
     await expect(page.locator('[data-upscale-note]')).toContainText(
-      w * 2 + ' × ' + h * 2
+      w * factor + ' × ' + h * factor
     );
     const canvas = page.locator('canvas.way-upscale');
     await expect(canvas).toBeVisible();
-    await expect(canvas).toHaveAttribute('width', String(w * 2));
-    await expect(canvas).toHaveAttribute('height', String(h * 2));
+    await expect(canvas).toHaveAttribute('width', String(w * factor));
+    await expect(canvas).toHaveAttribute('height', String(h * factor));
     expect(
       await canvas.evaluate((el) => {
         const rect = el.getBoundingClientRect();
@@ -354,7 +355,7 @@ test('catalog bookmarks hydrate and respond to guest input', async ({
   expect(issues).toEqual([]);
 });
 
-test('motion stays enabled without card entrances or a menu switch', async ({
+test('cards rise in and motion has no menu switch', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -365,8 +366,14 @@ test('motion stays enabled without card entrances or a menu switch', async ({
   await expect(page.locator('.av-tile button.av-save').first()).toBeEnabled();
   await expect(page.locator('.av-tile').first()).toHaveCSS(
     'animation-name',
-    'none'
+    'way-card-in'
   );
+  // A card below the fold waits, then becomes fully visible once reached.
+  const last = page.locator('.av-tile').last();
+  await expect(last).toHaveAttribute('data-wait', '');
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).not.toHaveAttribute('data-wait');
+  await expect(last).toHaveCSS('opacity', '1');
   await expect(page.locator('.av-tile img').first()).toHaveCSS(
     'animation-name',
     'none'

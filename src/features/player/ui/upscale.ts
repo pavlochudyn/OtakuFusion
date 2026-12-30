@@ -1,34 +1,16 @@
 /// <reference types="@webgpu/types" />
-import { CNNx2M } from 'anime4k-webgpu';
-
-// Present the model output at its native 2x resolution. CSS handles letterboxing.
-const present = `
-@group(0) @binding(0) var outputImage: texture_2d<f32>;
-@vertex fn vertex(@builtin(vertex_index) n:u32) -> @builtin(position) vec4f {
-  let x = f32((n << 1u) & 2u);
-  let y = f32(n & 2u);
-  return vec4f(x * 2.0 - 1.0, y * 2.0 - 1.0, 0.0, 1.0);
-}
-@fragment fn fragment(@builtin(position) p:vec4f) -> @location(0) vec4f {
-  let q = vec2i(p.xy);
-  let edge = vec2i(textureDimensions(outputImage)) - vec2i(1);
-  let center = textureLoad(outputImage,q,0).rgb;
-  let left = textureLoad(outputImage,max(q-vec2i(1,0),vec2i(0)),0).rgb;
-  let right = textureLoad(outputImage,min(q+vec2i(1,0),edge),0).rgb;
-  let up = textureLoad(outputImage,max(q-vec2i(0,1),vec2i(0)),0).rgb;
-  let down = textureLoad(outputImage,min(q+vec2i(0,1),edge),0).rgb;
-  // Enhance luma around line art, limiting ringing and ignoring flat areas.
-  let luma = vec3f(0.2126,0.7152,0.0722);
-  let detail = dot(center - 0.25*(left+right+up+down),luma);
-  let gain = smoothstep(0.003,0.025,abs(detail));
-  let sharpen = clamp(detail*1.3,-0.065,0.065)*gain;
-  return vec4f(center+vec3f(sharpen),1.0);
-}`;
+import {
+  buildChain,
+  pickChain,
+  type UpscaleChain,
+  type UpscaleLevel,
+} from './upscaleModels';
+import { CINEMA, presentShader } from './upscalePresent';
 
 export async function upscale(
   video: HTMLVideoElement,
   signal: AbortSignal,
-  ready: () => void,
+  ready: (size: { width: number; height: number; level: number }) => void,
   fail: (slow?: boolean) => void
 ) {
   const { videoWidth: width, videoHeight: height } = video;
@@ -72,23 +54,41 @@ export async function upscale(
       GPUTextureUsage.TEXTURE_BINDING |
       GPUTextureUsage.RENDER_ATTACHMENT,
   });
-  const model = new CNNx2M({ device, inputTexture });
-  const output = model.getOutputTexture();
-  canvas.width = output.width;
-  canvas.height = output.height;
+  const picked = await pickChain(device, inputTexture);
+  signal.throwIfAborted();
+  let level: UpscaleLevel = picked.level;
+  let chain: UpscaleChain = picked.chain;
+  canvas.width = chain.output.width;
+  canvas.height = chain.output.height;
   const format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: 'opaque' });
-  const shader = device.createShaderModule({ code: present });
+  const shader = device.createShaderModule({ code: presentShader });
   const pipeline = await device.createRenderPipelineAsync({
     layout: 'auto',
     vertex: { module: shader, entryPoint: 'vertex' },
     fragment: { module: shader, entryPoint: 'fragment', targets: [{ format }] },
   });
   if (signal.aborted) return;
-  const group = device.createBindGroup({
-    layout: pipeline.getBindGroupLayout(0),
-    entries: [{ binding: 0, resource: output.createView() }],
+  const settings = device.createBuffer({
+    size: 16,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
+  // Bands are as wide as the source blocks, so the reach follows the enlargement.
+  const reach = canvas.width / width;
+  device.queue.writeBuffer(
+    settings,
+    0,
+    new Float32Array([CINEMA.shadows, CINEMA.contrast, CINEMA.vibrance, reach])
+  );
+  const bind = () =>
+    device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: chain.output.createView() },
+        { binding: 1, resource: { buffer: settings } },
+      ],
+    });
+  let group = bind();
   video.after(canvas);
   let missed = 0,
     busy = false,
@@ -105,7 +105,18 @@ export async function upscale(
     if (busy) {
       // Fall back when the GPU repeatedly misses the frame budget.
       missed += 2;
-      if (++skipped >= 6 || missed >= 20) fail(true);
+      if (++skipped < 6 && missed < 20) return;
+      if (!level) {
+        fail(true);
+        return;
+      }
+      // Step down to lighter models before giving up. The output size stays the same.
+      level = (level - 1) as UpscaleLevel;
+      chain = buildChain(device, inputTexture, level);
+      group = bind();
+      missed = 0;
+      // Building the models takes a moment and must not count against them.
+      skipped = -24;
       return;
     }
     missed = Math.max(0, missed - 1);
@@ -117,7 +128,7 @@ export async function upscale(
         [width, height]
       );
       const encoder = device.createCommandEncoder();
-      model.pass(encoder);
+      for (const stage of chain.stages) stage.pass(encoder);
       const pass = encoder.beginRenderPass({
         colorAttachments: [
           {
@@ -148,7 +159,7 @@ export async function upscale(
           canvas.hidden = false;
           if (first) {
             first = false;
-            ready();
+            ready({ width: canvas.width, height: canvas.height, level });
           }
         })
         .catch(failure);

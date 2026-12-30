@@ -375,6 +375,26 @@
   background: #fff;
 }
 
+// The page behind must not keep room for its scrollbar.
+html:has(.art-video-player:fullscreen, .art-video-player.way-window-full) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+.art-video-player.way-window-full {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
 .art-video-player.art-fullscreen {
   --art-bottom-height: 110px;
 }
@@ -1128,6 +1148,10 @@
 
 }
 
+// The cinema look while the enhanced canvas is off. The comparison shows the untouched video.
+.art-video-player:not(.way-split) video.art-video {
+  filter: contrast(1.16) saturate(1.12);
+}
 .art-video-player canvas.way-upscale {
   // Match Artplayer video stacking, below controls and subtitles.
   z-index: 10;
@@ -1182,13 +1206,25 @@
       cursor: ew-resize;
       display: grid;
       place-items: center;
-      height: 38px;
-      width: 38px;
+      // An odd size keeps the 1px line exactly in the middle.
+      height: 39px;
+      width: 39px;
+      padding: 0;
       border-radius: 50%;
       background: #15192edb;
       color: white;
       border: 1px solid #ffffff80;
-      font-size: 21px;
+      svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
     }
     width: 1px;
     z-index: 55;
@@ -1210,7 +1246,7 @@
       right: 10px;
     }
     &::after {
-      content: 'Anime4K ×2';
+      content: attr(data-enhanced);
       left: 10px;
       background: #5037a3df;
     }

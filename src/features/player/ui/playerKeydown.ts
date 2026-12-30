@@ -1,5 +1,9 @@
 import type Artplayer from 'artplayer';
 import { KEY_CODES, PLAYER_SKIP_SECONDS } from './playerConstants';
+import {
+  isFullscreen,
+  toggleFullscreen,
+} from './player-ready/attachFullscreen';
 import { skipPlaybackBy } from './player-skip/skipPlaybackBy';
 
 type KeyHandler = (event: KeyboardEvent, art: Artplayer) => void;
@@ -21,8 +25,8 @@ const KEY_HANDLERS: Record<string, KeyHandler> = {
   [KEY_CODES.M]: (_, art) => {
     art.muted = !art.muted;
   },
-  [KEY_CODES.F]: withPreventDefault((_, art) => {
-    art.fullscreen = !art.fullscreen;
+  [KEY_CODES.F]: withPreventDefault((event, art) => {
+    if (!event.repeat) toggleFullscreen(art);
   }),
   [KEY_CODES.V]: withPreventDefault((_, art) => {
     art.subtitle.show = !art.subtitle.show;
@@ -49,9 +53,16 @@ const KEY_HANDLERS: Record<string, KeyHandler> = {
     skipPlaybackBy(art, -PLAYER_SKIP_SECONDS);
   }),
   [KEY_CODES.ESCAPE]: withPreventDefault((_, art) => {
-    if (art.fullscreen) art.fullscreen = false;
+    if (isFullscreen(art)) toggleFullscreen(art);
   }),
 };
+
+/** Letter keys go by position, so they also work with a Ukrainian layout. */
+function readKey(event: KeyboardEvent): string {
+  const letter = /^Key([A-Z])$/.exec(event.code ?? '')?.[1];
+  const latin = /^[a-z]$/i.test(event.key);
+  return (letter && !latin ? letter : event.key).toLowerCase();
+}
 
 export function handlePlayerKeydown(
   event: KeyboardEvent,
@@ -65,17 +76,26 @@ export function handlePlayerKeydown(
     event.ctrlKey
   )
     return;
+  const key = readKey(event);
+  const target = event.target instanceof Element ? event.target : null;
   if (
-    event.target instanceof Element &&
-    event.target.closest(
-      'button,a,select,[role="button"],[role="listbox"],[role="dialog"],[contenteditable="true"]'
+    target?.closest(
+      'select,[role="listbox"],[role="menu"],[role="dialog"],[contenteditable="true"]'
     )
   )
     return;
+  // A clicked button keeps the focus. Letters mean nothing to it, so they still reach the player.
+  const control = target?.closest('button,a,[role="button"]');
+  if (control?.matches('div.art-control')) {
+    if (key === KEY_CODES.ENTER) {
+      event.preventDefault();
+      (control as HTMLElement).click();
+      return;
+    }
+  } else if (control && !/^[a-z]$/.test(key)) return;
   const tagName = (event.target as HTMLElement)?.tagName?.toLowerCase() ?? '';
   if (tagName === 'input' || tagName === 'textarea') return;
 
-  const key = event.key.toLowerCase();
   const handler = KEY_HANDLERS[key];
   if (handler) handler(event, art);
 }

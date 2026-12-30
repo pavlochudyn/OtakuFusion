@@ -35,6 +35,14 @@
 .way-launch-art {
   object-fit: cover;
   opacity: 0;
+  pointer-events: none;
+  // Above the player while it starts, below the loading indicator.
+  &[data-started] {
+    z-index: 11;
+  }
+}
+.watch-play-shell__stage .way-launch-art ~ .av-launch {
+  background: none;
 }
 .way-launch-art[data-ready] {
   opacity: 1;
@@ -71,7 +79,7 @@
     display: none !important;
   }
   &:has(.watch-player-content__error)
-    :is(.way-player-loading, .way-last-frame) {
+    :is(.way-player-loading, .way-last-frame, .way-launch-art) {
     display: none;
   }
 }
