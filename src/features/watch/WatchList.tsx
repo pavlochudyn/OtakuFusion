@@ -1,4 +1,5 @@
 'use client';
+import { RetryButton } from '@/components/ui/RetryButton';
 import { Subscribe } from '@/features/profile/ui/Alerts';
 import { useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -170,7 +171,9 @@ export function WatchList({ animeId }: { animeId: string }) {
         </>
       )}
       {user && q.isError && !q.data && (
-        <button onClick={() => q.refetch()}>My list unavailable · Retry</button>
+        <RetryButton busy={q.isFetching} retry={q.refetch}>
+          My list unavailable · Retry
+        </RetryButton>
       )}
       {mutation.isError && (
         <p role="alert">Changes were not saved. Please try again.</p>
@@ -189,9 +192,9 @@ export function WatchList({ animeId }: { animeId: string }) {
           <strong>{counts ? total.toLocaleString('en-US') : '—'}</strong>
         </div>
         {stats.isError && !counts ? (
-          <button onClick={() => stats.refetch()}>
+          <RetryButton busy={stats.isFetching} retry={stats.refetch}>
             Stats unavailable · Retry
-          </button>
+          </RetryButton>
         ) : (
           <>
             <div className="way-segments" aria-hidden>

@@ -5,11 +5,7 @@ hosting policies, production accounts and database were outside this review.
 
 ## Decisions and regression checks
 
-- The only in-tree caller of the embedded catalog was the prototype developer
-  page. Both moved to src/server/catalog-v1. The standalone Developers app
-  is unchanged. Check external consumers before deploying this route removal.
-  Keep pg in devDependencies for the legacy CLI. Never run two writers on one
-  PGlite directory.
+- The embedded catalog prototype and its CLI were removed. Offline catalog tooling lives in AniVey-API.
 - Search validates query cardinality, lengths, numeric IDs, catalog size and
   AniList data before genre filtering. Malformed results use a non-cacheable
   fallback. Existing success TTL is private, 60 seconds. Catalog fetches and

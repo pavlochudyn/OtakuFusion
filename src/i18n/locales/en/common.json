@@ -51,7 +51,6 @@
     "support": "Support on Patreon"
   },
   "actions": {
-    "motion": "Menu and banner animations",
     "save": "Save changes",
     "saving": "Saving…",
     "discard": "Discard",
@@ -462,6 +461,11 @@
     "missing": "Unavailable",
     "ready": "Ready",
     "speed": "Speed",
+    "compare": "Compare",
+    "originalVideo": "Original",
+    "upscaleSlow": "GPU too slow for this video. Playing the original.",
+    "upscaleStarting": "Processing first frame…",
+    "upscaleUnavailable": "Unavailable for this video or device. Playing the original.",
     "autoplay": "Autoplay",
     "size": "Subtitle size",
     "color": "Subtitle color",
@@ -478,6 +482,9 @@
     "auto": "Auto",
     "off": "Off",
     "qualityMode": "Quality",
+    "intro": "Intro",
+    "outro": "Outro",
+    "skipOutro": "Skip Outro",
     "skipIntro": "Skip Intro",
     "nextEpisode": "Next Episode",
     "nextEpisodeFallback": "Next episode"

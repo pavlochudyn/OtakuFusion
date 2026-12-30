@@ -1,11 +1,18 @@
 'use client';
-import { PanelSkeleton, ProfileSkeleton } from './ProfileSkeleton';
-import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { RetryButton } from '@/components/ui/RetryButton';
+
+import { PanelSkeleton, ShelfSkeleton, CardBone } from './ProfileSkeleton';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import {
+  useQueries,
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 import { Bookmark, LibraryBig } from 'lucide-react';
-import { Card } from '@/components/Card/Card';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import { WaySelect } from '@/components/ui/WaySelect';
 import { colors, labels, statuses, type Status } from '@/features/watch/list';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
@@ -20,14 +27,14 @@ type Row = {
   status: Status;
   anime?: AnimeInfo | null;
 };
-function useShelf(cards: boolean) {
+function useShelf() {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ['shelf', user?.id, cards],
+    queryKey: ['shelf', user?.id, false],
     enabled: !!user,
     staleTime: 30000,
     queryFn: async ({ signal }): Promise<Row[]> => {
-      const r = await fetch('/api/library' + (cards ? '?cards' : ''), {
+      const r = await fetch('/api/library', {
         signal,
       });
       if (!r.ok) throw Error();
@@ -35,8 +42,84 @@ function useShelf(cards: boolean) {
     },
   });
 }
+// Two independent lanes keep the first screen responsive without bursting AniList.
+function createQueue() {
+  const lanes = [Promise.resolve(), Promise.resolve()];
+  let next = 0;
+  return (load: () => Promise<Row[]>) => {
+    const index = next++ % lanes.length;
+    const task = lanes[index].then(load);
+    lanes[index] = task.then(
+      () => {},
+      () => {}
+    );
+    return task;
+  };
+}
+
+function useCards() {
+  const shelf = useShelf();
+  const { user } = useAuth();
+  const enqueue = useMemo(() => createQueue(), []);
+  const batches = useMemo(() => {
+    const ids = (shelf.data ?? []).map((row) => row.animeId);
+    return Array.from({ length: Math.ceil(ids.length / 50) }, (_, i) =>
+      ids.slice(i * 50, i * 50 + 50)
+    );
+  }, [shelf.data]);
+  const cards = useQueries({
+    queries: batches.map((ids) => ({
+      queryKey: ['library-cards', user?.id, ids],
+      staleTime: (query: { state: { data: Row[] | undefined } }) =>
+        query.state.data?.some((row) => !row.anime) ? 0 : 300000,
+      retry: false,
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        enqueue(async (): Promise<Row[]> => {
+          signal.throwIfAborted();
+          const res = await fetch('/api/library?cards&ids=' + ids.join(','), {
+            signal,
+          });
+          if (!res.ok) throw Error('Library cards unavailable');
+          return res.json();
+        }),
+    })),
+  });
+  const metadata = new Map<number, AnimeInfo | null>();
+  for (const batch of cards)
+    for (const row of batch.data ?? [])
+      metadata.set(row.animeId, row.anime ?? null);
+  const data = shelf.data?.flatMap((row, i) => {
+    const batch = cards[Math.floor(i / 50)];
+    // A successful batch omits titles excluded by the content policy.
+    if (batch.data && !metadata.has(row.animeId)) return [];
+    return [
+      {
+        ...row,
+        anime:
+          metadata.get(row.animeId) ?? (batch.isPending ? undefined : null),
+      },
+    ];
+  });
+  return { ...shelf, data, pending: cards.some((b) => b.isPending) };
+}
+
+function MoreCards({ more }: { more: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) more();
+      },
+      { rootMargin: '900px' }
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, [more]);
+  return <div ref={ref} aria-hidden="true" />;
+}
+
 export function Collection() {
-  const q = useShelf(false);
+  const q = useShelf();
   const rows = q.data ?? [];
   const counts = statuses.map((s) => rows.filter((r) => r.status === s).length);
 
@@ -47,7 +130,9 @@ export function Collection() {
         List status <small>{rows.length} titles</small>
       </h2>
       {q.isError && !q.data ? (
-        <button onClick={() => q.refetch()}>Retry statistics</button>
+        <RetryButton busy={q.isFetching} retry={q.refetch}>
+          Retry statistics
+        </RetryButton>
       ) : !q.data ? (
         <PanelSkeleton />
       ) : (
@@ -86,7 +171,9 @@ export function FavoriteShelf() {
         <Link href="/profile/favorites?tab=favorites">View all →</Link>
       </h2>
       {f.isError && !f.data ? (
-        <button onClick={() => f.refetch()}>Retry favorites</button>
+        <RetryButton busy={f.isFetching} retry={f.refetch}>
+          Retry favorites
+        </RetryButton>
       ) : f.isLoading ? (
         <PanelSkeleton />
       ) : !f.data?.length ? (
@@ -105,7 +192,7 @@ export function FavoriteShelf() {
   );
 }
 export function Recommendations() {
-  const rows = useShelf(false).data ?? [];
+  const rows = useShelf().data ?? [];
   const { user } = useAuth();
   const picks = useQuery({
     queryKey: ['shelf', user?.id, 'picks'],
@@ -150,7 +237,8 @@ export function Shelf({
   query: string;
   alpha: boolean;
 }) {
-  const q = useShelf(true),
+  const [limit, show] = useState(30);
+  const q = useCards(),
     client = useQueryClient();
   const [genre, pickGenre] = useState(''),
     [format, pickFormat] = useState('');
@@ -171,7 +259,10 @@ export function Shelf({
       if (!r.ok) throw Error();
     },
     onSuccess: async (_, v) => {
-      window.dispatchEvent(new Event('way-list-change'));
+      void client.invalidateQueries(
+        { queryKey: ['ani-sync'] },
+        { cancelRefetch: false }
+      );
       await Promise.all([
         client.invalidateQueries({ queryKey: ['shelf'] }),
         client.invalidateQueries({ queryKey: ['status', String(v.animeId)] }),
@@ -196,9 +287,12 @@ export function Shelf({
   );
   if (q.isError && !q.data)
     return (
-      <button onClick={() => q.refetch()}>Unable to load lists · Retry</button>
+      <RetryButton busy={q.isFetching} retry={q.refetch}>
+        Unable to load lists · Retry
+      </RetryButton>
     );
-  if (!q.data) return <ProfileSkeleton pane="lists" body />;
+  const data = q.data;
+  if (!data) return <ShelfSkeleton />;
   return (
     <>
       <div className="shelf-grid">
@@ -214,8 +308,8 @@ export function Shelf({
                 {s === 'All' ? s : labels[s]}
                 <small>
                   {s === 'All'
-                    ? q.data.length
-                    : q.data.filter((r) => r.status === s).length}
+                    ? data.length
+                    : data.filter((r) => r.status === s).length}
                 </small>
               </button>
             ))}
@@ -226,19 +320,24 @@ export function Shelf({
                 'Format',
                 format,
                 pickFormat,
-                q.data.map((r) => r.anime?.tvInfo?.showType || ''),
+                data.map((r) => r.anime?.tvInfo?.showType || ''),
               ],
               [
                 'Genre',
                 genre,
                 pickGenre,
-                q.data.flatMap((r) => r.anime?.genres ?? []),
+                data.flatMap((r) => r.anime?.genres ?? []),
               ],
             ] as const
-          ).map(
-            ([name, value, pick, values]) =>
+          ).map(([name, value, pick, values]) =>
+            !values.some(Boolean) && q.pending ? (
+              <div key={name} className="facet-bone" />
+            ) : (
               values.some(Boolean) && (
-                <details open key={name}>
+                <details
+                  open={window.matchMedia('(min-width: 851px)').matches}
+                  key={name}
+                >
                   <summary>{name}</summary>
                   {[...new Set(values.filter(Boolean))].sort().map((v) => (
                     <button
@@ -251,39 +350,49 @@ export function Shelf({
                   ))}
                 </details>
               )
+            )
           )}
         </aside>
         <div>
           {m.isError && (
             <p role="alert">Could not update your list. Try again.</p>
           )}
-          {!rows.length && (
-            <div className="av-empty">
-              <LibraryBig size={23} />
-              <strong>
-                {q.data.length ? 'No matching titles' : 'Your list is empty'}
-              </strong>
-              {q.data.length ? (
-                <small>Try another search or filter.</small>
-              ) : (
-                <Link href="/anime">Browse anime →</Link>
-              )}
+          {!rows.length && q.pending ? (
+            <div className="av-saved-grid">
+              <CardBone />
             </div>
+          ) : (
+            !rows.length && (
+              <div className="av-empty">
+                <LibraryBig size={23} />
+                <strong>
+                  {data.length ? 'No matching titles' : 'Your list is empty'}
+                </strong>
+                {data.length ? (
+                  <small>Try another search or filter.</small>
+                ) : (
+                  <Link href="/anime">Browse anime →</Link>
+                )}
+              </div>
+            )
           )}
           <div className="av-saved-grid">
-            {rows.map((r) => {
+            {rows.slice(0, limit).map((r) => {
+              if (r.anime === undefined) return <CardBone key={r.animeId} />;
               const ep = history.find(
                 (e) => e.id === String(r.animeId) || e.data_id === r.animeId
               )?.episodeNum;
               return (
-                <div key={r.animeId} className="min-w-0">
+                <div key={r.animeId} className="shelf-item">
                   {r.anime ? (
                     <Card anime={r.anime} />
                   ) : (
-                    <p>{r.title} · Metadata unavailable</p>
+                    <p className="shelf-missing">
+                      {r.title} · Metadata unavailable
+                    </p>
                   )}
                   <small
-                    className="my-2 block"
+                    className="shelf-progress"
                     style={{ color: colors[r.status] }}
                   >
                     ● {labels[r.status]}{' '}
@@ -314,6 +423,9 @@ export function Shelf({
               );
             })}
           </div>
+          {rows.length > limit && (
+            <MoreCards more={() => show((n) => n + 30)} />
+          )}
         </div>
       </div>
     </>

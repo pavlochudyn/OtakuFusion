@@ -1,6 +1,6 @@
 import { getGenreBrowsePage } from '@/lib/api/genre-hub';
-import { GenreBrowseFilters } from '@/components/genre-hub/GenreBrowseFilters';
-import { GenreBrowseLoadMore } from '@/components/genre-hub/GenreBrowseLoadMore';
+import { GenreBrowseFilters } from '@/features/catalog/ui/genre-hub/GenreBrowseFilters';
+import { GenreBrowseLoadMore } from '@/features/catalog/ui/genre-hub/GenreBrowseLoadMore';
 import { I18nEmpty } from '@/components/ui/states/I18nEmpty';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 import {

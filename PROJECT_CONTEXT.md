@@ -33,7 +33,7 @@ Way — вебзастосунок для пошуку аніме, перегл�
 
 - БД і сесія — `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`.
 - Провайдери — `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ANILIST_CLIENT_ID`, `ANILIST_CLIENT_SECRET`.
-- Інші параметри залежать від функції. У зразку є `NEXT_PUBLIC_SITE_URL`, `TRUST_PROXY_IP`, `SMTP_*` і `MONGODB_URI`. Окремий клієнт MongoDB є у `src/lib/db.ts`. Prisma використовує PostgreSQL.
+- Інші параметри залежать від функції. У зразку є `NEXT_PUBLIC_SITE_URL`, `TRUST_PROXY_IP`, `SMTP_*`. Застосунок використовує PostgreSQL. MONGODB_URI потрібна лише для імпорту старих даних.
 
 ## Карта застосунку
 
@@ -41,7 +41,7 @@ Way — вебзастосунок для пошуку аніме, перегл�
 | --- | --- |
 | Спільна оболонка, навігація, футер | `src/app/layout.tsx`, `src/components/CoreLayout/` |
 | Головна, каталог, добірки, пошук | `src/app/(home)/`, `src/app/anime/`, `src/app/discover/[section]/`, `src/app/search/` |
-| Картки та швидкий пошук | `src/components/Card/`, `src/components/CoreLayout/Navbar/QuickSearch.tsx` |
+| Картки та швидкий пошук | `src/features/catalog/ui/Card/`, `src/components/CoreLayout/Navbar/QuickSearch.tsx` |
 | Сторінка тайтлу та окремий перегляд | `/watch/[id]`, `/watch/[id]/play`, `src/features/watch/ui/watch-play/` |
 | Відео й елементи керування | `src/features/player/`, `src/features/watch/` |
 | Профіль, редагування, налаштування | `/profile/[username]`, `/profile/manage`, `/profile/preferences`, `src/features/profile/` |
@@ -59,7 +59,7 @@ Way — вебзастосунок для пошуку аніме, перегл�
 
 **Бібліотека.** `/api/library` і `/api/list/[id]` обслуговують статуси WATCHING, COMPLETED, PLANNED, ON_HOLD, DROPPED. Закладки мають окремий `/api/favorites`. Для AniList уже існує `/api/anilist/sync` з попереднім переглядом, імпортом, експортом і перевіркою конфліктів. Це окрема операція від входу через AniList.
 
-**Прогрес і сповіщення.** У коді є браузерна історія, серверний `/api/progress`, `/api/continue-watching` та модель EpisodeProgress. Наскрізну синхронізацію між пристроями під час останньої перевірки не тестували. `/api/notifications` обслуговує підписки та прочитані сповіщення. За документацією, нагадування спираються на розклад виходу серій і не підтверджують доступність озвучки.
+**Прогрес і сповіщення.** У коді є браузерна історія, серверний `/api/progress` та модель EpisodeProgress. Наскрізну синхронізацію між пристроями під час останньої перевірки не тестували. `/api/notifications` обслуговує підписки та прочитані сповіщення. За документацією, нагадування спираються на розклад виходу серій і не підтверджують доступність озвучки.
 
 ## Візуальні домовленості й останні зміни
 
@@ -80,3 +80,9 @@ Way — вебзастосунок для пошуку аніме, перегл�
 Додаткові матеріали — `docs/architecture-v2.md`, `docs/way-auth.md`, `docs/profile-alerts.md`, `docs/web-audit-v2.md`. Частина README описує попередню версію продукту. Для поточної поведінки пріоритет мають реалізація й перевірка в браузері.
 
 [Аудит навігації, кешування та пріоритети](docs/navigation-performance.md)
+
+## Синхронізація та спільнота
+
+Міграція PostgreSQL, повтори прогресу, кеш профілю й перевірки описані в [docs/sync-community.md](docs/sync-community.md).
+
+[Модулі, UI, браузерні тести й заміри Core Web Vitals](docs/quality.md)

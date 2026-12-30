@@ -1,16 +1,12 @@
 import { useMemo } from 'react';
-import type { EpisodesTypes } from '@/shared/types/EpisodesListTypes';
 
 interface UseWatchStreamOverlayInput {
   playerShellPending: boolean;
   streamBuffering: boolean;
   streamUrl: string | null;
   streamResolveAttempted: boolean;
-  streamHardExhausted: boolean;
   catalogError: string | null | undefined;
   streamError: string | null | undefined;
-  episodes: EpisodesTypes[] | null;
-  totalEpisodes: number;
 }
 
 export function useWatchStreamOverlay({
@@ -18,13 +14,10 @@ export function useWatchStreamOverlay({
   streamBuffering,
   streamUrl,
   streamResolveAttempted,
-  streamHardExhausted,
   catalogError,
   streamError,
-  episodes,
-  totalEpisodes,
 }: UseWatchStreamOverlayInput) {
-  const streamOverlayMessage = useMemo((): { title: string; subtitle: string } | null => {
+  return useMemo((): { title: string; subtitle: string } | null => {
     if (playerShellPending || streamBuffering || streamUrl) return null;
 
     const catalogErr = catalogError?.trim();
@@ -36,14 +29,6 @@ export function useWatchStreamOverlay({
     }
 
     if (!streamResolveAttempted) return null;
-
-    if (streamHardExhausted) {
-      return {
-        title: 'Playback could not be started.',
-        subtitle:
-          'You may have hit a temporary rate limit from switching stream sources, or the streaming server is unavailable. Please wait and try again, or pick another episode.',
-      };
-    }
 
     const resolveErr = streamError?.trim();
     if (resolveErr) {
@@ -63,13 +48,7 @@ export function useWatchStreamOverlay({
     streamBuffering,
     streamUrl,
     streamResolveAttempted,
-    streamHardExhausted,
     catalogError,
     streamError,
   ]);
-
-  const episodesForUi = streamHardExhausted ? [] : episodes;
-  const totalEpisodesForUi = streamHardExhausted ? 0 : totalEpisodes;
-
-  return { streamOverlayMessage, episodesForUi, totalEpisodesForUi };
 }

@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/Button';
 
 import { CloudOff, RotateCw } from 'lucide-react';
 import { useTransition, type ReactNode } from 'react';
@@ -47,7 +48,7 @@ export function ErrorState({
         {message ?? t('empty.errorMessage')}
       </p>
       {showRetry ? (
-        <button
+        <Button
           type="button"
           onClick={handleRetry}
           disabled={pending}
@@ -55,7 +56,7 @@ export function ErrorState({
         >
           <RotateCw size={16} />
           {t(pending ? 'actions.loading' : 'actions.retry')}
-        </button>
+        </Button>
       ) : null}
     </div>
   );

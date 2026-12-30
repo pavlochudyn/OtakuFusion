@@ -9,13 +9,13 @@ function setup(reduced = false) {
   const el = document.createElement('div');
   const root = createRoot(el);
   function Test() {
-    const { selected, index, select } = useHeroSlide(3);
+    const { index, select } = useHeroSlide(3);
     return (
       <>
         {[0, 1, 2].map((n) => (
           <button key={n} onClick={() => select(n)} />
         ))}
-        {selected}:{index}
+        {index}
       </>
     );
   }
@@ -30,23 +30,23 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-it('updates the selection immediately and skips intermediate slides', () => {
+it('updates the selection immediately and keeps the most recent slide', () => {
   const { el, click, close } = setup();
   click(1);
-  expect(el.textContent).toBe('1:0');
+  expect(el.textContent).toBe('1');
   act(() => vi.advanceTimersByTime(95));
   click(2);
   act(() => vi.advanceTimersByTime(55));
-  expect(el.textContent).toBe('2:2');
+  expect(el.textContent).toBe('2');
   click(1);
   click(2);
   act(() => vi.advanceTimersByTime(200));
-  expect(el.textContent).toBe('2:2');
+  expect(el.textContent).toBe('2');
   close();
 });
 it('switches immediately with reduced motion', () => {
   const { el, click, close } = setup(true);
   click(2);
-  expect(el.textContent).toBe('2:2');
+  expect(el.textContent).toBe('2');
   close();
 });

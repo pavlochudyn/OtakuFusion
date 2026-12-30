@@ -16,7 +16,7 @@ import {
   List,
   Rows3,
 } from 'lucide-react';
-import { Card } from '@/components/Card/Card';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { localizeGenreName } from '@/i18n/localize-genre';
 import { choices, catalogUrl, parseCatalog, localOnly } from './filters';
@@ -226,7 +226,12 @@ function Cards({ params, results }: CatalogProps) {
     <>
       <div className={'av-grid ' + (mode ?? 'grid')}>
         {items.map((anime, i) => (
-          <Card key={anime.id} anime={anime} priority={i < 4} />
+          <Card
+            key={anime.id}
+            anime={anime}
+            priority={i < 2}
+            posterEager={i < 6}
+          />
         ))}
       </div>
       {failed ? (

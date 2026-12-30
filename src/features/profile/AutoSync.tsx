@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/Button';
 import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
@@ -8,6 +9,7 @@ type State = {
   more?: boolean;
   changed?: boolean;
   skipped?: boolean;
+  deferred?: boolean;
 };
 async function send(auto: string): Promise<State> {
   const res = await fetch('/api/anilist/sync', {
@@ -93,39 +95,41 @@ export function AutoSync() {
         sent while Aniway is open. Imported titles may appear on your public
         profile. Private entries, rewatches and deletions are skipped.
       </p>
-      <button
+      <Button
         type="button"
         disabled={m.isPending || q.isFetching || enabled === undefined}
         onClick={() => m.mutate(enabled ? 'disable' : 'enable')}
       >
         {enabled ? 'Disable' : 'Enable'} automatic sync
-      </button>
+      </Button>
       {enabled && (
-        <button
+        <Button
           type="button"
           disabled={m.isPending || q.isFetching || enabled === undefined}
           onClick={() => m.mutate('pull')}
         >
           Sync now
-        </button>
+        </Button>
       )}
       <p role="status">
         {error?.message ??
-          (q.data?.skipped
-            ? 'Skipped protected entry'
-            : enabled
-              ? q.data?.more
-                ? 'Syncing…'
-                : 'Automatic sync on'
-              : 'Automatic sync off')}
+          (q.data?.deferred
+            ? 'One title will retry in five minutes'
+            : q.data?.skipped
+              ? 'Skipped protected entry'
+              : enabled
+                ? q.data?.more
+                  ? 'Syncing…'
+                  : 'Automatic sync on'
+                : 'Automatic sync off')}
       </p>
       {error?.message === 'Reconnect AniList' && (
-        <button
+        <Button
           type="button"
           onClick={() => signIn('anilist', { redirectTo: '/profile/manage' })}
         >
           Reconnect AniList
-        </button>
+        </Button>
       )}
     </div>
   );

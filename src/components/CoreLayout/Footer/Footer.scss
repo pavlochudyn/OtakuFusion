@@ -1,3 +1,4 @@
+@use '../../../style/motion' as motion;
 .footer {
   --ink: color-mix(in srgb, var(--of-accent) 70%, var(--of-text));
   padding: 44px max(5%, 18px) 24px;
@@ -25,10 +26,10 @@
     display: inline-block;
     font-size: 28px;
     letter-spacing: -1.3px;
-    font-weight: 850;
+    font-weight: 700;
     margin-bottom: 16px;
     span {
-      font-weight: 500;
+      font-weight: 400;
       color: var(--ink);
     }
   }
@@ -112,7 +113,7 @@
     &__contacts .footer__link:hover {
       background: #9671ff24;
     }
-    @media (prefers-reduced-motion: no-preference) {
+    @include motion.enabled {
       &__content > div:not(.footer__contacts) .footer__link:hover {
         transform: translateX(4px);
       }

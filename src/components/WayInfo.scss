@@ -1,9 +1,10 @@
+@use '../style/motion' as motion;
 .wi-page {
   width: min(1120px, 92%);
   margin: auto;
   padding: clamp(94px, 10vw, 138px) 0 64px;
   color: var(--of-text);
-  font: 500 15px/1.75 var(--of-font-sans);
+  font: 400 15px/1.75 var(--of-font-sans);
   :is(header, section)[id] {
     scroll-margin-top: 94px;
   }
@@ -33,7 +34,7 @@
   }
   a {
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.4;
     border-radius: 12px;
     transition:
@@ -92,7 +93,7 @@
   }
   h1 {
     font-size: clamp(38px, 5.6vw, 68px);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.055em;
     line-height: 1.08;
     margin: 26px 0 16px;
@@ -255,7 +256,7 @@
 }
 .wi-policy b {
   color: var(--of-accent);
-  font: 650 13px/1.4 var(--of-font-sans);
+  font: 600 13px/1.4 var(--of-font-sans);
   font-variant-numeric: tabular-nums;
 }
 .wi-policy h2 b {
@@ -339,7 +340,7 @@
     display: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@include motion.enabled {
   .wi-hero > div:first-child,
   .wi-story,
   .wi-policy {

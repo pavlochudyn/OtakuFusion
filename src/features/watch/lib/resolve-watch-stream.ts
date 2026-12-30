@@ -89,9 +89,11 @@ function normalizeKeyword(value: string): string {
 
 export async function resolveWatchStream(
   params: WatchResolveParams,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  availability = false
 ): Promise<WatchResolveResponse> {
   const query = new URLSearchParams();
+  if (availability) query.set('availability', '1');
   if (params.anilistId != null)
     query.set('anilist_id', String(params.anilistId));
   if (params.malId != null) query.set('mal_id', String(params.malId));

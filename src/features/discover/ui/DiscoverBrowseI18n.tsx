@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { DiscoverBrowseHeader } from '@/components/discover/DiscoverBrowseHeader';
+import { DiscoverBrowseHeader } from '@/features/discover/ui/browse/DiscoverBrowseHeader';
 import { EmptyState } from '@/components/ui/states/EmptyState';
 
 interface DiscoverBrowseI18nProps {

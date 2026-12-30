@@ -1,4 +1,5 @@
 'use client';
+import { RetryButton } from '@/components/ui/RetryButton';
 import { matchesKind } from '@/shared/search/filter-kind';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -22,7 +23,7 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
   const q = query.trim(),
     term = useDebounce(q, 180),
     ready = term.length >= ANIME_SEARCH_MIN_QUERY_LENGTH && q === term;
-  const { data, isPlaceholderData, isPending, isError, refetch } =
+  const { data, isPlaceholderData, isPending, isError, isFetching, refetch } =
     useAnimeSearchQuery(term, {
       enabled: ready,
     });
@@ -221,9 +222,9 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
             )}
           </div>
           {ready && isError && (
-            <button type="button" onClick={() => void refetch()}>
+            <RetryButton busy={isFetching} retry={refetch}>
               Retry
-            </button>
+            </RetryButton>
           )}
           <div role="listbox" id="av-hits" aria-label={t('search.aria')}>
             {items.map((x, i) => (

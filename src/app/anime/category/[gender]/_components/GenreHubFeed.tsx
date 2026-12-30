@@ -14,7 +14,7 @@ import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { genreBrowsePath } from '@/shared/utils/genre-slug';
 
 const SwiperCard = dynamic(
-  () => import('@/components/SwiperCard/SwiperCard').then((m) => m.SwiperCard),
+  () => import('@/features/catalog/ui/SwiperCard/SwiperCard').then((m) => m.SwiperCard),
   {
     ssr: false,
     loading: () => <div aria-busy="true" style={{minHeight:180}}/>,

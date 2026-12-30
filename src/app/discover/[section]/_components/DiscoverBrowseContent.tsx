@@ -1,10 +1,10 @@
-import { DiscoverBrowseLoadMore } from '@/components/discover/DiscoverBrowseLoadMore';
+import { DiscoverBrowseLoadMore } from '@/features/discover/ui/browse/DiscoverBrowseLoadMore';
 import { isRefresh } from '@/server/public-media';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 import { DiscoverBrowseI18n } from '@/features/discover/ui/DiscoverBrowseI18n';
 import { getDiscoverBrowsePage } from '@/lib/api/discover';
 import { getDiscoverSection } from '@/shared/data/discover-nav';
-import '@/components/genre-hub/genre-browse-layout.scss';
+import '@/features/catalog/ui/genre-hub/genre-browse-layout.scss';
 
 interface DiscoverBrowseContentProps {
   sectionId: string;

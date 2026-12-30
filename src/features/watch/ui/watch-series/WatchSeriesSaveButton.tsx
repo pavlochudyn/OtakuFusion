@@ -1,6 +1,6 @@
 'use client';
 
-import { FavoriteBookmark } from '@/components/Card/FavoriteBookmark';
+import { FavoriteBookmark } from '@/features/catalog/ui/Card/FavoriteBookmark';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import './WatchSeriesSaveButton.scss';
 

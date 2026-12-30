@@ -4,34 +4,12 @@ import { continueWatchingEpisodeParam as episode } from './continue-watching-dis
 import { writeContinueWatchingList } from './continue-watching-list';
 import { scopeKey, currentOwner, switchOwner } from './progress-owner';
 
+import { queueProgress, flushProgress, hasPending } from './progress-outbox';
 let revision = 0;
-const dirty = new Set<string>();
-let lastWarning = 0;
-let writes = Promise.resolve();
 function send(data: unknown) {
-  const owner = currentOwner();
-  if (!owner) return;
+  if (!currentOwner()) return;
   revision++;
-  writes = writes
-    .then(async () => {
-      if (owner !== currentOwner()) return;
-      const response = await fetch('/api/progress', {
-        method: 'POST',
-        keepalive: true,
-        headers: { 'Content-Type': 'application/json', 'x-way-owner': owner },
-        body: JSON.stringify(data),
-      });
-      if (!response.ok) throw Error('Progress sync failed');
-      if ((data as { type: string }).type === 'complete')
-        window.dispatchEvent(new Event('way-list-change'));
-    })
-    .catch(() => {
-      dirty.add(owner);
-      if (owner === currentOwner() && Date.now() - lastWarning > 60000) {
-        lastWarning = Date.now();
-        window.dispatchEvent(new Event('waySyncFailed'));
-      }
-    });
+  queueProgress(data);
 }
 function episodes(): Entry[] {
   try {
@@ -72,8 +50,8 @@ export async function hydrateContinueWatchingFromServer() {
   if (!owner) return;
   const start = revision;
   try {
-    await writes;
-    if (dirty.has(owner)) return;
+    await flushProgress();
+    if (owner !== currentOwner() || hasPending()) return;
     const res = await fetch('/api/progress', {
       cache: 'no-store',
       signal: AbortSignal.timeout(4500),
@@ -85,7 +63,12 @@ export async function hydrateContinueWatchingFromServer() {
       seconds: number;
       rows: { entry: Entry | null; completion: WatchActivityEntry | null }[];
     } = await res.json();
-    if (start !== revision || owner !== currentOwner() || data.owner !== owner)
+    if (
+      hasPending() ||
+      start !== revision ||
+      owner !== currentOwner() ||
+      data.owner !== owner
+    )
       return;
     const activity = data.rows.flatMap((row) =>
       row.completion ? [row.completion] : []

@@ -25,6 +25,8 @@ export function createTracksPanelLayer() {
           <section data-pane="quality">
             <h3 class="${TRACKS_PANEL_CLASS}__heading">${tStatic('player.quality')}</h3>
             <ul class="${TRACKS_PANEL_CLASS}__list" data-tracks-quality></ul>
+            <button type="button" aria-pressed="false" hidden data-compare>${tStatic('player.compare')} · A/B</button>
+            <small data-upscale-note role="status" hidden></small>
             <button type="button" role="switch" aria-checked="true" data-autoplay>${tStatic('player.autoplay')}</button>
           </section>
         </div>

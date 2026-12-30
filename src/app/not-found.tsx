@@ -20,7 +20,9 @@ export default function NotFoundPage() {
         <div className="animate-float">
           <Image
             width={400}
-            height={200}
+            height={400}
+            loading="eager"
+            style={{height:"auto"}}
             src="/sukuna-404.png"
             alt={t('notFound.alt')}
             sizes="(max-width: 768px) min(90vw, 400px), 400px"

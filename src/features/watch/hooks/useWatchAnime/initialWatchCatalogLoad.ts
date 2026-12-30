@@ -40,7 +40,6 @@ export function runInitialWatchCatalogLoad(input: InitialWatchCatalogLoadInput):
   const {
     animeId,
     isAborted,
-    signal,
     runPipeline,
     setError,
     setHikkaLanguageMenuEligible: setHikkaEligible,

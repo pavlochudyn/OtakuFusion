@@ -1,9 +1,4 @@
 'use client';
-import {
-  restoreMotion,
-  toggleMotion,
-  useMotionEnabled,
-} from '@/components/ui/motionPreference';
 import { MagneticGroup } from '@/features/profile/ui/Indicator';
 import { WayLogo } from '@/components/WayLogo';
 import Link, { useLinkStatus } from 'next/link';
@@ -11,7 +6,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Sparkles,
   ChevronDown,
   Menu,
   Shuffle,
@@ -34,8 +28,6 @@ function Pending() {
 }
 export function Navbar() {
   const { t } = useTranslation('common');
-  const animate = useMotionEnabled();
-  useEffect(restoreMotion, []);
   const path = usePathname(),
     router = useRouter();
   const [open, set] = useState<'anime' | 'more' | 'mobile' | null>(null);
@@ -161,16 +153,6 @@ export function Navbar() {
           <Pending />
         </Link>
       ))}
-      <button
-        type="button"
-        className="way-motion-toggle"
-        role="switch"
-        aria-checked={animate}
-        onClick={toggleMotion}
-      >
-        <Sparkles size={16} /> <span>{t('actions.motion')}</span>
-        <i aria-hidden="true" />
-      </button>
     </div>
   );
   function warmCatalog() {
@@ -246,7 +228,7 @@ export function Navbar() {
       </MagneticGroup>
       <div className="av-tools">
         <QuickSearch onOpen={() => set(null)} />
-        <Suspense fallback={<div aria-busy="true" style={{ width: 75 }} />}>
+        <Suspense fallback={<div aria-busy="true" className="av-account-pending" />}>
           <NavbarList />
         </Suspense>
       </div>

@@ -19,7 +19,7 @@ const Register = createContext<
   (pane: Pane, owner: string, content: ReactNode) => void
 >(() => {});
 
-// Only the five profile panels can be retained. Route layouts and router state
+// Keep the three most recently visited panels. Route layouts and router state
 // stay with Next, while each panel keeps a stable React tree and DOM container.
 export function ProfileCache({ children }: { children: ReactNode }) {
   const owner = useAuth().user?.id;
@@ -31,16 +31,30 @@ export function ProfileCache({ children }: { children: ReactNode }) {
   const register = useCallback(
     (pane: Pane, id: string, content: ReactNode) => {
       if (!owner || id !== owner) return;
-      const host = document.createElement('div');
+
       save((old) => {
+        if (old.owner !== id) return old;
         const entry = old.entries[pane];
-        if (entry && (pane !== 'awards' || entry.content === content))
+        const keys = Object.keys(old.entries) as Pane[];
+        const latest = keys.at(-1) === pane;
+        if (latest && entry && (pane !== 'awards' || entry.content === content))
           return old;
         return {
           owner,
           entries: {
-            ...old.entries,
-            [pane]: { host: entry?.host ?? host, content },
+            ...Object.fromEntries(
+              keys
+                .filter((k) => k !== pane)
+                .slice(-2)
+                .map((k) => [k, old.entries[k]])
+            ),
+            [pane]:
+              entry && pane !== 'awards'
+                ? entry
+                : {
+                    host: entry?.host ?? document.createElement('div'),
+                    content,
+                  },
           },
         };
       });

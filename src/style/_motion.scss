@@ -1,11 +1,34 @@
-// Allow a user to explicitly opt in or out without changing the OS.
-@mixin enabled {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-way-motion='off']) {
+// Explicit site preferences override the OS without modifying system settings.
+@mixin scope($root) {
+  @if & {
+    #{$root} & {
+      @content;
+    }
+  } @else {
+    #{$root} {
       @content;
     }
   }
-  :root[data-way-motion='on'] {
+}
+
+@mixin enabled {
+  @media (prefers-reduced-motion: no-preference) {
+    @include scope(':where(:root:not([data-way-motion]))') {
+      @content;
+    }
+  }
+  @include scope(":where(:root[data-way-motion='on'])") {
+    @content;
+  }
+}
+
+@mixin disabled {
+  @media (prefers-reduced-motion: reduce) {
+    @include scope(':root:not([data-way-motion])') {
+      @content;
+    }
+  }
+  @include scope(":root[data-way-motion='off']") {
     @content;
   }
 }

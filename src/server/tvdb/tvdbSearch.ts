@@ -1,6 +1,5 @@
 import {
   parseSeasonNumberFromText,
-  stripSeasonFromTitle,
   titleMentionsSeason,
 } from '@/shared/utils/resolveAnimeSeasonLabel';
 
@@ -65,7 +64,9 @@ function hitTitleCandidates(hit: TvdbSearchHit): string[] {
 }
 
 export function hitMentionsSeason(hit: TvdbSearchHit, season: number): boolean {
-  return hitTitleCandidates(hit).some((candidate) => titleMentionsSeason(candidate, season));
+  return hitTitleCandidates(hit).some((candidate) =>
+    titleMentionsSeason(candidate, season)
+  );
 }
 
 function tokenizeForMatch(value: string): string[] {
@@ -78,9 +79,11 @@ function tokenizeForMatch(value: string): string[] {
 function scoreHitTitleMatch(
   query: string,
   franchiseBase: string | undefined,
-  hit: TvdbSearchHit,
+  hit: TvdbSearchHit
 ): number {
-  const queries = [query, franchiseBase].filter((q): q is string => Boolean(q?.trim()));
+  const queries = [query, franchiseBase].filter((q): q is string =>
+    Boolean(q?.trim())
+  );
   const candidates = hitTitleCandidates(hit);
   let best = 0;
 
@@ -93,7 +96,10 @@ function scoreHitTitleMatch(
       for (const token of tokens) {
         if (candidate.includes(token)) score += 12;
       }
-      if (tokens.length >= 2 && tokens.every((token) => candidate.includes(token))) {
+      if (
+        tokens.length >= 2 &&
+        tokens.every((token) => candidate.includes(token))
+      ) {
         score += 24;
       }
       best = Math.max(best, score);
@@ -107,7 +113,7 @@ export function pickBestSeriesHit(
   hits: TvdbSearchHit[],
   query: string,
   preferSeason?: number | null,
-  franchiseBase?: string,
+  franchiseBase?: string
 ): TvdbSearchHit | null {
   const series = hits.filter(hitIsSeries);
   if (!series.length) return null;
@@ -118,14 +124,18 @@ export function pickBestSeriesHit(
   const rank = (hit: TvdbSearchHit) => {
     const titleScore = scoreHitTitleMatch(query, franchiseBase, hit);
     const seasonMatch =
-      preferSeason && preferSeason >= 1 ? hitMentionsSeason(hit, preferSeason) : false;
+      preferSeason && preferSeason >= 1
+        ? hitMentionsSeason(hit, preferSeason)
+        : false;
     const exact =
       hitTitleCandidates(hit).includes(want) ||
       (base.length > 0 && hitTitleCandidates(hit).includes(base));
     return { hit, titleScore, seasonMatch, exact };
   };
 
-  const ranked = series.map(rank).filter((r) => r.titleScore >= MIN_TVDB_TITLE_SCORE);
+  const ranked = series
+    .map(rank)
+    .filter((r) => r.titleScore >= MIN_TVDB_TITLE_SCORE);
 
   if (!ranked.length) return null;
 
@@ -149,7 +159,7 @@ export async function searchTvdbSeriesHit(
   token: string,
   query: string,
   preferSeason?: number | null,
-  franchiseBase?: string,
+  franchiseBase?: string
 ): Promise<TvdbSearchHit | null> {
   const q = query.trim();
   if (!q) return null;
@@ -157,7 +167,12 @@ export async function searchTvdbSeriesHit(
   const searchJson = await tvdbFetchJson<{ data?: TvdbSearchHit[] }>(
     tvdbSearchUrl(q),
     token,
-    60 * 60 * 24,
+    60 * 60 * 24
   );
-  return pickBestSeriesHit(searchJson?.data ?? [], query, preferSeason, franchiseBase);
+  return pickBestSeriesHit(
+    searchJson?.data ?? [],
+    query,
+    preferSeason,
+    franchiseBase
+  );
 }

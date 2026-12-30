@@ -8,6 +8,7 @@
   --way-action: linear-gradient(115deg, #6144cc, #5543c1 65%, #3656ac);
   --way-ice: #67d5e8;
   --way-primary: #9274ff;
+  --way-radius: 11px;
   --way-control: 40px;
   --way-icon: 16px;
   --way-hover: 160ms;
@@ -81,7 +82,7 @@
 
   --of-font-sans:
     var(--av-font, system-ui), system-ui, -apple-system, sans-serif;
-  --of-font-display: var(--av-font, system-ui), sans-serif;
+  --of-font-display: var(--of-font-sans);
 
   --color-brand-orange: var(--of-accent);
   --color-brand-orange-light: var(--of-accent-hover);

@@ -5,6 +5,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   globalIgnores([
     '.next/**',
+    'test-results/**',
+    'playwright-report/**',
     'out/**',
     'build/**',
     'dist/**',

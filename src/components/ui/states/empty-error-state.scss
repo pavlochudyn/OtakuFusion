@@ -1,3 +1,4 @@
+@use '../../../style/motion' as motion;
 .of-feedback {
   display: flex;
   flex-direction: column;
@@ -67,7 +68,7 @@
     outline: 2px solid var(--of-accent);
     outline-offset: 4px;
   }
-  @media (prefers-reduced-motion: no-preference) {
+  @include motion.enabled {
     transition: transform var(--way-menu);
     &:enabled:hover {
       transform: translateY(-2px);

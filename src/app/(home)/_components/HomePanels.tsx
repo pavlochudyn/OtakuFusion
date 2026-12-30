@@ -3,6 +3,7 @@ import { Suspense, use, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { PanelBone, TalkBones } from './HomeSkeleton';
 import { SlideArt } from '@/components/ui/SlideArt';
 import Image from 'next/image';
 import { Shuffle, ArrowRight, MessageSquare, CalendarDays } from 'lucide-react';
@@ -48,7 +49,7 @@ function RandomPick({ source }: Props) {
       </header>
       <Link className="av-random" href={'/watch/' + pick.id}>
         {(pick.heroImageUrl || pick.poster) && (
-          <SlideArt src={pick.heroImageUrl || pick.poster} />
+          <SlideArt priority src={pick.heroImageUrl || pick.poster} />
         )}
         <b key={pick.id}>
           {pick.title} <ArrowRight size={17} />
@@ -93,7 +94,7 @@ export function HomePanels({ source }: Props) {
   return (
     <>
       <div className="av-duo">
-        <Suspense fallback={<section aria-busy />}>
+        <Suspense fallback={<PanelBone />}>
           <RandomPick source={source} />
         </Suspense>
         <section>
@@ -101,7 +102,9 @@ export function HomePanels({ source }: Props) {
             <h2>{t('audit.latest')}</h2>
             <MessageSquare size={18} />
           </header>
-          {comments?.length ? (
+          {!comments && !isError ? (
+            <TalkBones />
+          ) : comments?.length ? (
             <div className="av-latest">
               {comments.map((c) => (
                 <Link key={c.id} href={'/watch/' + c.animeId + '#discussion'}>
@@ -118,13 +121,9 @@ export function HomePanels({ source }: Props) {
           ) : (
             <>
               <p>
-                {isError
-                  ? t('community.unavailable')
-                  : comments
-                    ? t('community.empty')
-                    : '…'}
+                {isError ? t('community.unavailable') : t('community.empty')}
               </p>
-              <Suspense fallback={null}>
+              <Suspense fallback={<TalkBones />}>
                 <TalkLinks source={source} />
               </Suspense>
             </>

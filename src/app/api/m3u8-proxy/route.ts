@@ -55,9 +55,15 @@ async function proxyMedia(req: NextRequest) {
   const buf = await upstreamResponse.arrayBuffer();
 
   if (!upstreamResponse.ok) {
+    const headers = new Headers({
+      'Content-Type': contentTypeRaw,
+      'Cache-Control': 'no-store',
+    });
+    const retryAfter = upstreamResponse.headers.get('retry-after');
+    if (retryAfter) headers.set('Retry-After', retryAfter);
     return new Response(buf, {
       status: upstreamResponse.status,
-      headers: { 'Content-Type': contentTypeRaw },
+      headers,
     });
   }
 

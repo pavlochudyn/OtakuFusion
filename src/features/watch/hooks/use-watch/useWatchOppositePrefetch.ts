@@ -1,10 +1,8 @@
 import { useEffect } from 'react';
 
-import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
 
 interface UseWatchOppositePrefetchInput {
   animeId: string;
-  watchStreamProvider: WatchStreamProvider;
   animeInfo: unknown;
   animeInfoLoading: boolean;
   streamUrl: string | null;
@@ -13,7 +11,6 @@ interface UseWatchOppositePrefetchInput {
 
 export function useWatchOppositePrefetch({
   animeId,
-  watchStreamProvider,
   animeInfo,
   animeInfoLoading,
   streamUrl,

@@ -78,7 +78,6 @@ export function WatchPlayShell({
     ja: boolean;
     en: boolean;
   } | null>(null);
-  const audioWarm = useRef('');
   const lastWarm = useRef({ key: '', at: 0 });
   function embedded(lang: 'ja' | 'en', apply: boolean) {
     if (buffering || !streamUrl || playbackAudio === 'uk') return false;
@@ -170,7 +169,6 @@ export function WatchPlayShell({
   return (
     <div className="watch-play-shell">
       <PlaybackBar
-        loading={loading}
         embeddedAvailable={
           available && available.url === streamUrl
             ? available
@@ -253,17 +251,6 @@ export function WatchPlayShell({
           ) {
             ready(streamUrl);
             report('playing');
-            if (audioWarm.current !== sourceKey) {
-              audioWarm.current = sourceKey;
-              const alternate = playbackAudio === 'ja' ? 'en' : 'ja';
-              if (
-                (alternate === 'en'
-                  ? anikotoEnglishEligible
-                  : anikotoJapaneseEligible) &&
-                !embedded(alternate, false)
-              )
-                watch.prepareAudio(alternate);
-            }
           }
         }}
         onErrorCapture={(event) => {
@@ -302,7 +289,12 @@ export function WatchPlayShell({
               />
             )}
             <span>
-              <Play fill="currentColor" size={32} />
+              <Play
+                aria-hidden
+                fill="currentColor"
+                strokeWidth={1.5}
+                size={29}
+              />
             </span>
           </button>
         ) : (

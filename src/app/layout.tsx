@@ -84,6 +84,7 @@ export default function RootLayout({
       className={inter.variable}
       lang="en"
       data-theme="dark"
+      data-way-motion="on"
       suppressHydrationWarning
     >
       <head>

@@ -36,10 +36,7 @@ function pickSource(watch: HikkaWatchV2Response): HikkaWatchSource | null {
   return null;
 }
 
-function pickTeam(
-  source: HikkaWatchSource,
-  block: HikkaWatchTeamIframeSource
-): string | null {
+function pickTeam(block: HikkaWatchTeamIframeSource): string | null {
   const teams = block.teams ?? {};
   const names = Object.keys(teams).filter((n) => !isSubtitleTeamName(n));
   if (!names.length) return null;
@@ -80,7 +77,7 @@ export function pickDefaultHikkaCatalog(
   if (!source) return null;
   const block = watch[source];
   if (!block) return null;
-  const team = pickTeam(source, block);
+  const team = pickTeam(block);
   if (!team) return null;
 
   const availableTeams: HikkaCatalogPick['availableTeams'] = [];

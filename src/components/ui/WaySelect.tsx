@@ -22,6 +22,7 @@ type Props = {
   onOpen?: () => void;
   onPreview?: (value: string) => void;
   previewScope?: string;
+  fallbackLabel?: string;
   icon?: ReactNode;
   className?: string;
   optionsClassName?: string;
@@ -36,6 +37,7 @@ export function WaySelect({
   onOpen,
   onPreview,
   previewScope,
+  fallbackLabel,
   icon,
   className = '',
   optionsClassName,
@@ -55,6 +57,27 @@ export function WaySelect({
   const current = options.find((item) => item.value === value);
   // Radix reserves the empty string for clearing the selection.
   const encode = (key: string) => 'v:' + key;
+  const optionContent = (item: Choice, text: ReactNode) => (
+    <>
+      {item.icon}
+      <span className="way-item-copy">
+        {text}
+        {(item.note || item.detail) && (
+          <span className="way-meta">
+            {item.detail}
+            {item.note && <small>{item.note}</small>}
+          </span>
+        )}
+      </span>
+    </>
+  );
+  const classes = [
+    'way-options',
+    className === 'av-team' && 'way-audio',
+    optionsClassName,
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <Select.Root
       name={name}
@@ -75,7 +98,9 @@ export function WaySelect({
         data-health={current?.state}
       >
         {current?.icon ?? icon}
-        <span className="way-choice">{current?.label ?? label}</span>
+        <span className="way-choice">
+          {current?.label ?? fallbackLabel ?? label}
+        </span>
         {current?.note && <small title={current.note}>{current.note}</small>}
         <Select.Icon asChild>
           <ChevronDown size={16} />
@@ -86,13 +111,7 @@ export function WaySelect({
           position="popper"
           sideOffset={7}
           collisionPadding={10}
-          className={[
-            'way-options',
-            className === 'av-team' && 'way-audio',
-            optionsClassName,
-          ]
-            .filter(Boolean)
-            .join(' ')}
+          className={classes}
         >
           <Select.Viewport>
             {options.map((item) => (
@@ -110,16 +129,10 @@ export function WaySelect({
                 onBlur={cancelPreview}
                 data-health={item.state}
               >
-                {item.icon}
-                <span className="way-item-copy">
+                {optionContent(
+                  item,
                   <Select.ItemText>{item.label}</Select.ItemText>
-                  {(item.note || item.detail) && (
-                    <span className="way-meta">
-                      {item.detail}
-                      {item.note && <small>{item.note}</small>}
-                    </span>
-                  )}
-                </span>
+                )}
                 <Select.ItemIndicator>
                   <Check size={16} />
                 </Select.ItemIndicator>

@@ -8,7 +8,7 @@ import {
   resolveReturnPath,
   withNextQuery,
 } from '@/features/auth/lib/safe-next-path';
-import { UserMenu } from '@/components/UserMenu/user-menu';
+import { UserMenu } from '@/features/profile/ui/UserMenu/user-menu';
 
 export const NavbarList = () => {
   const { t } = useTranslation('common');
@@ -22,7 +22,7 @@ export const NavbarList = () => {
       searchParams.toString() ? `?${searchParams.toString()}` : ''
     )
   );
-  if (isLoading) return <div aria-busy="true" style={{ width: 75 }} />;
+  if (isLoading) return <div aria-busy="true" className="av-account-pending" />;
   return (
     <div className="flex h-full items-center">
       {isAuth && user ? (

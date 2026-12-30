@@ -34,14 +34,10 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "src/app/watch/[id]/page.tsx",
-    "src/features/player/ui/artplayerPluginUploadSubtitle.ts",
-    "src/features/player/ui/pluginChapterStyle.ts",
-    "src/config/logoTitle.ts",
-    "src/config/website.ts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    "test-results",
     "node_modules"
   ]
 }

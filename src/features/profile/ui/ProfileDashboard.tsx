@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { scopeKey } from '@/features/watch/lib/progress-owner';
 
 import { Collection, FavoriteShelf, Recommendations } from './Shelf';
-import { ContinueWatchingSection } from '@/components/ContinueWatchingSection/ContinueWatchingSection';
+import { ContinueWatchingSection } from '@/features/watch/ui/ContinueWatchingSection/ContinueWatchingSection';
 import { ProfileSkeleton } from './ProfileSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { useProfileDashboard } from '../hooks/useProfileDashboard';

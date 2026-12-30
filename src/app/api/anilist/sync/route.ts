@@ -1,4 +1,4 @@
-import { automatic } from './automatic';
+import { automatic, SyncUnavailable } from './automatic';
 import { getToken } from 'next-auth/jwt';
 import { sessionCookieName } from '@/auth';
 import { getUserFromRequest } from '@/lib/auth';
@@ -26,8 +26,8 @@ const entry = z.object({
 const fields = 'id genres title { userPreferred }';
 const response = (message: string, status: number) =>
   Response.json({ message }, { status });
-class Reconnect extends Error {}
-class Busy extends Error {}
+class Reconnect extends SyncUnavailable {}
+class Busy extends SyncUnavailable {}
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return response('Invalid origin', 403);
   const user = await getUserFromRequest();
@@ -87,9 +87,12 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({ query, variables }),
       signal: AbortSignal.timeout(10000),
+    }).catch(() => {
+      throw new SyncUnavailable();
     });
     if (result.status === 401) throw new Reconnect();
     if (result.status === 429) throw new Busy();
+    if (result.status >= 500) throw new SyncUnavailable();
     if (!result.ok) throw Error();
     const json = await result.json();
     if (json.errors?.length || !json.data) throw Error();

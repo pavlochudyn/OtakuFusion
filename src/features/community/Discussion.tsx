@@ -1,4 +1,5 @@
 'use client';
+import { RetryButton } from '@/components/ui/RetryButton';
 import { WaySelect } from '@/components/ui/WaySelect';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +23,7 @@ export function Discussion({ animeId }: { animeId: string }) {
     [busy, wait] = useState(false),
     [error, warn] = useState('');
   const params = new URLSearchParams({ animeId, tab, page: String(page) });
-  const { data, isError, isPending, refetch } = useQuery<Thread>({
+  const { data, isError, isPending, isFetching, refetch } = useQuery<Thread>({
     queryKey: ['discussion', animeId, tab, page, user?.username ?? null],
     queryFn: async ({ signal }) => {
       const res = await fetch('/api/discussion?' + params, {
@@ -161,7 +162,9 @@ export function Discussion({ animeId }: { animeId: string }) {
       ) : isError ? (
         <p role="alert">
           {t('community.unavailable')}{' '}
-          <button onClick={() => refetch()}>{t('browse.retry')}</button>
+          <RetryButton busy={isFetching} retry={refetch}>
+            {t('browse.retry')}
+          </RetryButton>
         </p>
       ) : !data?.items.length ? (
         <p>{t('community.empty')}</p>

@@ -116,6 +116,7 @@ export function AuthContent({ children }: AuthProviderProps) {
     path === '/privacy-policy' ||
     path === '/about' ||
     path === '/anime' ||
+    path === '/library' ||
     path.startsWith('/discover/') ||
     path === '/search' ||
     path === '/teams' ||

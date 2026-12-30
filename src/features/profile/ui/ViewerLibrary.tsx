@@ -1,4 +1,6 @@
 'use client';
+import { RetryButton } from '@/components/ui/RetryButton';
+
 import { scopeKey } from '@/features/watch/lib/progress-owner';
 
 import { MagneticGroup } from './Indicator';
@@ -23,9 +25,9 @@ import {
   CONTINUE_WATCHING_STORAGE_KEY,
   parseContinueWatchingList,
 } from '@/features/watch/lib/continue-watching-list';
-import { ContinueWatchingCard } from '@/components/ContinueWatchingSection/ContinueWatchingCard';
-import '@/components/ContinueWatchingSection/ContinueWatchingSection.scss';
-import { Card } from '@/components/Card/Card';
+import { ContinueWatchingCard } from '@/features/watch/ui/ContinueWatchingSection/ContinueWatchingCard';
+import '@/features/watch/ui/ContinueWatchingSection/ContinueWatchingSection.scss';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import { libraryItems } from '../lib/library';
 import './ViewerLibrary.scss';
 
@@ -64,7 +66,8 @@ export function LibraryPanel({
 }) {
   const { t } = useTranslation('common');
   const { user, isLoading } = useAuth();
-  const lists = !!user && ((!embedded && !tab) || tab === 'lists');
+  const lists =
+    (!!user || isLoading) && ((!embedded && !tab) || tab === 'lists');
   const saved = !lists && (embedded ? tab !== 'history' : tab === 'favorites');
   const [query, change] = useState('');
   const [alpha, sort] = useState(false);
@@ -75,9 +78,11 @@ export function LibraryPanel({
   const liked = libraryItems(favorites.data ?? [], query, alpha);
   const count = saved ? liked.length : watched.length;
   const locked = saved && !user;
-  const loading = saved
-    ? isLoading || Boolean(user && favorites.isLoading)
-    : raw === null;
+  const loading = lists
+    ? false
+    : saved
+      ? isLoading || Boolean(user && favorites.isLoading)
+      : raw === null;
   const failed = saved && user && favorites.isError && !favorites.data;
   const login = withNextQuery('/auth/login', path + '?tab=favorites');
   return (
@@ -93,7 +98,7 @@ export function LibraryPanel({
         </Link>
       </header>
       <MagneticGroup label={t('library.name')}>
-        {user && (
+        {(user || lists) && (
           <Link
             scroll={false}
             aria-current={lists ? 'page' : undefined}
@@ -133,9 +138,9 @@ export function LibraryPanel({
       ) : failed ? (
         <div className="av-empty" role="alert">
           {t('profile.favoritesLoadError')}
-          <button onClick={() => favorites.refetch()}>
+          <RetryButton busy={favorites.isFetching} retry={favorites.refetch}>
             {t('browse.retry')}
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <>

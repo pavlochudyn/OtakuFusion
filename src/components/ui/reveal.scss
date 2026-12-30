@@ -10,13 +10,10 @@
     transform: translate3d(0, 0, 0);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@include motion.enabled {
   .way-route
     :where(
-      .av-tile,
-      .av-news,
       .av-directory > section,
-      .way-resume,
       .way-board > section,
       .av-duo > section,
       .av-stacks > div > a,
@@ -45,23 +42,6 @@
       --step: 5;
     }
   }
-  .way-route :is(.av-ranking, .av-saved-grid) > div:nth-child(even) > .av-tile,
-  .way-route
-    :is(.av-ranking > div, .av-saved-grid)
-    > div:nth-child(even)
-    > .av-tile,
-  .way-route .swiper-slide:nth-child(even) > .way-resume {
-    --from-x: 34px;
-  }
-  @for $i from 2 through 6 {
-    .way-route
-      :is(.av-ranking > div, .av-saved-grid)
-      > div:nth-child(#{$i})
-      > .av-tile,
-    .way-route .swiper-slide:nth-child(#{$i}) > .way-resume {
-      --step: #{$i - 1};
-    }
-  }
 }
 
 // Keep layout steady. Only the image pixels and foreground layers move.
@@ -76,19 +56,6 @@
   }
 }
 @include motion.enabled {
-  .av-podium article,
-  .av-podium .way-poster,
-  .av-home .av-copy {
-    transition:
-      opacity 145ms ease-in,
-      translate 145ms ease-in;
-  }
-  .av-podium[data-leaving='true'] :is(article, .way-poster),
-  .av-home [data-leaving='true'] .av-copy {
-    opacity: 0;
-    translate: 0 -6px;
-    pointer-events: none;
-  }
   .av-podium article > *,
   .av-home .av-copy > *,
   .av-podium .way-poster,

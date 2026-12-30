@@ -23,7 +23,6 @@ import {
 import type {
   UseWatchStreamReturn,
   WatchResolveOptions,
-  WatchStreamAnimeMeta,
 } from './watch-stream/useWatchStreamTypes';
 
 export type {

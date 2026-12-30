@@ -27,7 +27,6 @@ export const config = {
     '/api/library',
     '/api/user/:path*',
     '/api/favorites',
-    '/api/continue-watching',
     '/api/discussion',
   ],
 };

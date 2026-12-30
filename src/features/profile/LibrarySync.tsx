@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/Button';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AutoSync } from './AutoSync';
@@ -75,16 +76,16 @@ export function LibrarySync() {
         deletions. Imported titles may appear on your public profile.
       </p>
       {reconnect ? (
-        <button
+        <Button
           type="button"
           onClick={() => signIn('anilist', { redirectTo: '/profile/manage' })}
         >
           Reconnect AniList
-        </button>
+        </Button>
       ) : (
-        <button type="button" disabled={busy} onClick={() => request()}>
+        <Button type="button" disabled={busy} onClick={() => request()}>
           {busy ? 'Working…' : rows ? 'Refresh preview' : 'Compare libraries'}
-        </button>
+        </Button>
       )}
       <p role="status">{message}</p>
       {rows && (
@@ -113,22 +114,22 @@ export function LibrarySync() {
                       : '—'}
                 </p>
                 {row.remote && (
-                  <button
+                  <Button
                     type="button"
                     disabled={busy}
                     onClick={() => request(row, 'import')}
                   >
                     Use on Way
-                  </button>
+                  </Button>
                 )}
                 {row.way && row.remote !== 'REPEATING' && (
-                  <button
+                  <Button
                     type="button"
                     disabled={busy}
                     onClick={() => request(row, 'export')}
                   >
                     Send to AniList
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}

@@ -19,7 +19,7 @@ import Image from 'next/image';
 import { CalendarDays, Play, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useScheduleQuery } from '@/hooks/queries';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
-import { Card } from '@/components/Card/Card';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import './Special.scss';
 export function Dates({ today }: { today: string }) {
   const { t, i18n } = useTranslation('common');
@@ -160,7 +160,11 @@ export function Dates({ today }: { today: string }) {
                     <CalendarDays size={20} aria-hidden />
                     <div>
                       <strong>
-                        {t(displayed === base ? 'schedule.emptyToday' : 'schedule.empty')}
+                        {t(
+                          displayed === base
+                            ? 'schedule.emptyToday'
+                            : 'schedule.empty'
+                        )}
                       </strong>
                       <small>{t('schedule.emptyHint')}</small>
                     </div>
@@ -171,7 +175,7 @@ export function Dates({ today }: { today: string }) {
                     aria-busy={isPlaceholderData}
                     inert={isPlaceholderData}
                   >
-                    {data.map((e) => (
+                    {data.map((e, i) => (
                       <Link
                         key={e.releaseDate + e.id + '-' + e.episode_no}
                         href={'/watch/' + e.id}
@@ -179,6 +183,7 @@ export function Dates({ today }: { today: string }) {
                         {e.poster && (
                           <Image
                             src={e.poster}
+                            loading={i < 4 ? 'eager' : 'lazy'}
                             unoptimized
                             alt=""
                             width={45}
@@ -217,17 +222,17 @@ export function Special({
   items: (AnimeInfo & { banner?: string | null })[];
 }) {
   const { t } = useTranslation('common');
-  const { index, selected, select, leaving } = useHeroSlide(
-    Math.min(5, items.length)
-  );
-  const background = items[selected]?.banner || items[selected]?.poster;
+  const { index, select } = useHeroSlide(Math.min(5, items.length));
+  const background = items[index]?.banner || items[index]?.poster;
   const x = items[index] ?? items[0];
   if (top && failed && !items.length) return <ErrorState fullPage />;
   return (
     <>
       {top && x ? (
-        <section className="av-podium" data-leaving={leaving}>
-          {background && <SlideArt priority src={background} />}
+        <section className="av-podium">
+          {background && (
+            <SlideArt key={background} priority src={background} />
+          )}
           <div>
             <article key={x.id} aria-live="polite" aria-atomic="true">
               <div className="rank-meta">
@@ -255,7 +260,7 @@ export function Special({
             {items.slice(0, 5).map((a, i) => (
               <button
                 key={a.id}
-                aria-pressed={selected === i}
+                aria-pressed={index === i}
                 aria-label={a.title}
                 onClick={() => select(i)}
               >
@@ -331,7 +336,7 @@ function RankedCards({
       {items.map((a, i) => (
         <div key={a.id}>
           {top && <b>#{offset + i + 1}</b>}
-          <Card anime={a} />
+          <Card anime={a} posterEager={offset + i < 7} />
         </div>
       ))}
     </>
@@ -341,7 +346,7 @@ function Slots() {
   return (
     <>
       {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} aria-hidden className="way-placeholder" />
+        <div key={i} aria-hidden className="way-placeholder way-bone" />
       ))}
     </>
   );
@@ -352,7 +357,15 @@ export function RankingPlaceholder({ top }: { top: boolean }) {
     <>
       {top && (
         <section aria-hidden className="av-podium">
-          <div />
+          <div>
+            <article className="rank-bones">
+              <i className="way-bone" />
+              <i className="way-bone" />
+              <i className="way-bone" />
+              <i className="way-bone" />
+            </article>
+            <aside className="way-poster way-bone" />
+          </div>
           <nav>
             <i style={{ height: 40 }} />
           </nav>

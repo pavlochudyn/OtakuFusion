@@ -1,0 +1,54 @@
+@use '../../style/motion' as motion;
+:where(.way-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--way-control);
+  padding: 0 14px;
+  border: 1px solid var(--of-border-strong);
+  border-radius: var(--way-radius);
+  background: var(--of-fill);
+  color: var(--of-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--way-hover),
+    border-color var(--way-hover);
+}
+:where(.way-button--quiet) {
+  background: transparent;
+  border-color: transparent;
+  min-height: 32px;
+  color: var(--of-accent);
+}
+:where(.way-button--primary) {
+  background: var(--way-action);
+  color: white;
+}
+:where(.way-button--danger) {
+  color: var(--of-danger);
+}
+@media (hover: hover) {
+  :where(.way-button:enabled:hover) {
+    border-color: var(--way-focus);
+    background-color: var(--of-fill-hover);
+  }
+}
+.way-button:focus-visible {
+  outline: 2px solid var(--way-focus);
+  outline-offset: 3px;
+}
+.way-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.way-button[aria-busy='true'] {
+  cursor: progress;
+}
+@include motion.disabled {
+  .way-button {
+    transition: none;
+  }
+}

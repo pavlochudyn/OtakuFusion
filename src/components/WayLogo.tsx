@@ -1,12 +1,12 @@
 import Image from 'next/image';
-export function WayLogo({ lazy = false }: { lazy?: boolean }) {
+export function WayLogo() {
   return (
     <Image
       src="/brand/way.svg"
       alt="Way"
       width={98}
       height={32}
-      loading={lazy ? 'lazy' : 'eager'}
+      loading="eager"
       unoptimized
       style={{
         height: '1.36em',

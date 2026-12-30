@@ -65,20 +65,6 @@ async function fetchMappedStream(
   return mapAnikotoStreamPayload(await response.json());
 }
 
-export async function anikotoEnglishPlaylistIsDistinct(
-  id: string,
-  signal?: AbortSignal
-): Promise<boolean | null> {
-  const server = ANIKOTO_STREAM_SERVERS[0];
-  if (!server) return null;
-  const [sub, dub] = await Promise.all([
-    fetchMappedStream(id, 1, server, 'sub', signal),
-    fetchMappedStream(id, 1, server, 'dub', signal),
-  ]);
-  if (!sub?.url || !dub?.url) return null;
-  return pickAnikotoPlaybackAttempt([{ server, sub, dub }], 'dub') != null;
-}
-
 export async function completeAnikotoClientStream(
   request: AnikotoClientStreamRequest,
   signal?: AbortSignal
@@ -103,12 +89,12 @@ export async function completeAnikotoClientStream(
     ]);
     if (type === 'sub') {
       if (!sub) continue;
-      return toPlayback(sub, server, type);
+      return toPlayback(sub, type);
     }
 
     const picked = pickAnikotoPlaybackAttempt([{ server, sub, dub }], 'dub');
     if (!picked) continue;
-    return toPlayback(picked.mapped, server, type);
+    return toPlayback(picked.mapped, type);
   }
 
   throw new Error(`no_working_source|${unavailableReason(type)}`);
@@ -116,7 +102,6 @@ export async function completeAnikotoClientStream(
 
 function toPlayback(
   mapped: AnikotoMappedStream,
-  server: string,
   type: 'sub' | 'dub'
 ): AnikotoClientPlayback {
   return {

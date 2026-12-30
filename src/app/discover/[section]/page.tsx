@@ -4,7 +4,7 @@ import {
   DISCOVER_NAV_SECTIONS,
   isDiscoverSection,
 } from '@/shared/data/discover-nav';
-import '@/components/genre-hub/genre-browse-layout.scss';
+import '@/features/catalog/ui/genre-hub/genre-browse-layout.scss';
 import { DiscoverBrowseContent } from './_components/DiscoverBrowseContent';
 
 export const revalidate = 300;

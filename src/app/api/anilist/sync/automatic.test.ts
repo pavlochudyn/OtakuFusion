@@ -1,6 +1,6 @@
 import { it, expect, vi, beforeEach } from 'vitest';
 import { advance } from '@/features/profile/episode-sync';
-import { automatic } from './automatic';
+import { automatic, SyncUnavailable } from './automatic';
 const db = vi.hoisted(() => ({
   user: { findFirstOrThrow: vi.fn(), updateMany: vi.fn() },
   userAnimeStatus: {
@@ -63,12 +63,10 @@ it('exports only the edited score and reconciles remote progress', async () => {
   });
 });
 it('never sends changes to a private entry', async () => {
-  const query = vi
-    .fn()
-    .mockResolvedValue({
-      Viewer,
-      Media: { ...media, mediaListEntry: { ...remote, private: true } },
-    });
+  const query = vi.fn().mockResolvedValue({
+    Viewer,
+    Media: { ...media, mediaListEntry: { ...remote, private: true } },
+  });
   await automatic('u', '9', 'tick', query);
   expect(query).toHaveBeenCalledTimes(1);
 });
@@ -80,7 +78,22 @@ it('keeps the queued edit when the mutation fails', async () => {
       Media: { ...media, mediaListEntry: null },
     })
     .mockRejectedValueOnce(Error());
-  await expect(automatic('u', '9', 'tick', query)).rejects.toThrow();
+  const result = await automatic('u', '9', 'tick', query);
+  expect(await result.json()).toMatchObject({ more: true, deferred: true });
+  expect(db.userAnimeStatus.updateMany.mock.calls[0][0].data).toEqual({
+    retryAt: expect.any(Date),
+    updatedAt: local.updatedAt,
+  });
+  expect(db.userAnimeStatus.findFirst.mock.calls[0][0].where.AND[0].OR).toEqual(
+    [{ retryAt: null }, { retryAt: { lte: expect.any(Date) } }]
+  );
+});
+it('does not defer an individual title for a global outage', async () => {
+  await expect(
+    automatic('u', '9', 'tick', async () => {
+      throw new SyncUnavailable();
+    })
+  ).rejects.toThrow();
   expect(db.userAnimeStatus.updateMany).not.toHaveBeenCalled();
 });
 it('imports public entries with scores and progress', async () => {

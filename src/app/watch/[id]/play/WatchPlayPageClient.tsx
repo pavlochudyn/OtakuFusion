@@ -1,5 +1,5 @@
 'use client';
-import { WatchPlayProvider } from '@/features/watch';
+import { WatchPlayProvider } from '@/features/watch/ui/watch-play/WatchPlayProvider';
 import { UnifiedWatch } from '@/features/watch/ui/watch-play/UnifiedWatch';
 export default function WatchPlayPageClient({
   animeId,

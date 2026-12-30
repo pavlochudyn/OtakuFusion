@@ -15,7 +15,7 @@
     border-radius: 16px;
     padding: 10px clamp(8px, 1.3vw, 20px);
     font-size: clamp(12px, 1.5vw, 14px);
-    font-weight: 650;
+    font-weight: 600;
     color: var(--of-text-muted);
     &:hover,
     &[aria-pressed='true'],
@@ -80,26 +80,18 @@ nav.way-switch[data-magnetic] {
   }
 }
 .way-account {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid #ffffff0f;
-  border-radius: 30px;
-  background: #20293de8;
-  padding: 3px;
-  .user-menu {
-    height: 40px;
-    padding: 0;
-    border-radius: 50%;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px;
+  .user-menu,.user-menu__avatar-wrap,.user-menu__avatar-wrap img {
+    width:var(--way-round-size);
+    height:var(--way-round-size);
+    padding:0;
+    border-radius:50%;
+    object-fit:cover;
   }
-  .user-menu__avatar-wrap,
-  .user-menu__avatar-wrap img {
-    width: 40px;
-    height: 40px;
-    object-fit: cover;
-    border-radius: 50%;
-    overflow: hidden;
-  }
+  .user-menu__avatar-wrap {overflow:hidden;}
 }
 .way-bell {
   position: relative;
@@ -107,9 +99,9 @@ nav.way-switch[data-magnetic] {
     position: relative;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
-    color: #e3e7fb;
+    width: var(--way-round-size);
+    height: var(--way-round-size);
+    color: var(--of-text);
     border-radius: 50%;
     background: #ffffff0b;
     &:hover,
@@ -138,7 +130,7 @@ nav.way-switch[data-magnetic] {
   border: 1px solid #ffffff1a;
   border-radius: 16px;
   box-shadow: 0 18px 50px #0005;
-  font: 500 13px/1.5 var(--of-font-sans);
+  font: 400 13px/1.5 var(--of-font-sans);
   overflow: hidden;
   > header,
   > label,
@@ -199,7 +191,7 @@ nav.way-switch[data-magnetic] {
   time {
     display: block;
     color: #a6b0c9;
-    font: 500 12px/1.5 var(--of-font-sans);
+    font: 400 12px/1.5 var(--of-font-sans);
   }
   time {
     margin-top: 5px;
@@ -324,7 +316,7 @@ nav.way-switch[data-magnetic] {
       list-style: none;
       padding: 6px 7px;
       color: var(--of-text);
-      font-weight: 650;
+      font-weight: 600;
       &::-webkit-details-marker { display: none; }
       &::after {
         content: '';

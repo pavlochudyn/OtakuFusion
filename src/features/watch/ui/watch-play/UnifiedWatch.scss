@@ -1,3 +1,4 @@
+@use '../../../../style/motion' as motion;
 body:has(.av-watch) {
   --color-brand-orange: #a789ff;
   .header:not(.header--scrolled) {
@@ -32,7 +33,7 @@ body:has(.av-watch) {
   min-height: 100vh;
   padding: clamp(86px, 8vw, 116px) 0 64px;
   font:
-    500 14px/1.5 var(--of-font-sans),
+    400 14px/1.5 var(--of-font-sans),
     sans-serif;
   button:enabled {
     cursor: pointer;
@@ -195,12 +196,12 @@ body:has(.av-watch) {
   small {
     color: var(--av-muted);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 400;
   }
   h3 {
     font-size: 16px;
     margin-bottom: 14px;
-    font-weight: 650;
+    font-weight: 600;
   }
   h4 {
     color: var(--av-muted);
@@ -244,7 +245,7 @@ body:has(.av-watch) {
         inset 0 0 0 1px #b49bff50,
         inset 3px 0 #ad90ff;
     }
-    @media (prefers-reduced-motion: reduce) {
+    @include motion.disabled {
       &,
       i {
         transition: none;
@@ -396,19 +397,34 @@ body:has(.av-watch) {
     position: relative;
     display: grid;
     place-items: center;
-    padding-left: 4px;
-    background: #11131ab3;
-    border: 1px solid #ffffff4d;
-    width: clamp(56px, 6vw, 80px);
+    width: clamp(58px, 5vw, 74px);
     aspect-ratio: 1;
-    border-radius: 50%;
-    transition: 0.2s;
+    color: white;
+    transition: transform 180ms ease;
+    svg {
+      width: clamp(38px, 4vw, 52px);
+      height: auto;
+      transform: translateX(4%);
+      filter: drop-shadow(0 2px 4px #0009);
+    }
   }
-  .av-launch:hover span {
-    background: var(--av-violet);
-    transform: scale(1.06);
+  .av-launch:focus-visible span {
+    outline: 3px solid white;
+    outline-offset: 5px;
   }
-
+  @media (hover: hover) {
+    .av-launch:hover span {
+      transform: scale(1.06);
+    }
+  }
+  .av-launch:active span {
+    transform: scale(0.97);
+  }
+  @include motion.disabled {
+    .av-launch span {
+      transition: none;
+    }
+  }
   .av-strip {
     justify-content: space-between;
     gap: 18px;

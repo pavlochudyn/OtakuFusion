@@ -13,7 +13,7 @@ import {
   Search,
   UsersRound,
 } from 'lucide-react';
-import { Card } from '@/components/Card/Card';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import './teams.scss';
 interface Props {
@@ -54,13 +54,28 @@ export function Teams({
   const count = selected
     ? Math.max(1, Math.ceil((team?.works?.total ?? 0) / 24))
     : pages;
+  // The same poster can appear under multiple teams. Use a consistent loading policy per URL.
+  const visiblePosters = new Set(
+    rows
+      .slice(0, selected ? 1 : 2)
+      .flatMap(
+        (row) =>
+          row.works?.items
+            .slice(0, selected ? 7 : 4)
+            .map((item) => item.poster) ?? []
+      )
+  );
   const titles = (x: Props['rows'][number]) =>
     !x.works ? (
       <button onClick={() => router.refresh()}>{t('browse.retry')}</button>
     ) : x.works.items.length ? (
       <div className="av-works">
         {x.works.items.map((a) => (
-          <Card key={a.id} anime={a} />
+          <Card
+            posterEager={visiblePosters.has(a.poster)}
+            key={a.id}
+            anime={a}
+          />
         ))}
       </div>
     ) : (

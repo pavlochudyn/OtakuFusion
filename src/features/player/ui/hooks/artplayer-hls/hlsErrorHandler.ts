@@ -44,7 +44,7 @@ function logHlsErrorInDev(data: {
     data.type === Hls.ErrorTypes.MEDIA_ERROR && isNoisyMseDetails
       ? console.debug
       : console.warn;
-  log('[OtakuFusion][Hls]', payload);
+  log('[Aniway][Hls]', payload);
 }
 
 function isLevelLoadHttpFailure(data: {
@@ -82,15 +82,25 @@ function tryRecoverRateLimit(
   recoveryState: HlsRecoveryState,
   effectActive: () => boolean,
   retry: () => void,
-  onFailure: () => void
+  onFailure: () => void,
+  retryAfter?: string | null
 ): boolean {
   if (
     recoveryState.hlsRateLimitRecoveries >= RATE_LIMIT_RECOVERY_DELAYS_MS.length
   ) {
     return false;
   }
-  const delayMs =
+  const minimum =
     RATE_LIMIT_RECOVERY_DELAYS_MS[recoveryState.hlsRateLimitRecoveries] ?? 2500;
+  const hint = retryAfter?.trim() || '';
+  const requested = /^\d+$/.test(hint)
+    ? Number(hint) * 1000
+    : Date.parse(hint) - Date.now();
+  const delayMs = Number.isNaN(requested)
+    ? minimum
+    : Math.max(minimum, requested);
+  // Longer cooldowns exceed the playback timeout. Leave recovery to an explicit retry.
+  if (delayMs > 30000) return false;
   recoveryState.hlsRateLimitRecoveries += 1;
   try {
     hls.stopLoad();
@@ -169,11 +179,16 @@ export function bindM3u8HlsInstanceHandler(
   recoveryState: HlsRecoveryState
 ) {
   return (hls: InstanceType<typeof Hls>, art: Artplayer) => {
+    let cooling = false;
     hls.on(
       Hls.Events.ERROR,
       (
         _evt: unknown,
         data: {
+          networkDetails?: {
+            getResponseHeader?: (name: string) => string | null;
+            headers?: Headers;
+          };
           url?: string;
           fatal?: boolean;
           type?: string;
@@ -181,7 +196,7 @@ export function bindM3u8HlsInstanceHandler(
           details?: string;
         }
       ) => {
-        if (!ctx.effectActive()) return;
+        if (!ctx.effectActive() || art.hls !== hls || cooling) return;
 
         logHlsErrorInDev(data as Parameters<typeof logHlsErrorInDev>[0]);
 
@@ -191,24 +206,29 @@ export function bindM3u8HlsInstanceHandler(
             data.details === Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT);
         // startLoad cannot fetch an initial manifest that never arrived.
         const url = data.url;
-        if (manifest && !data.fatal) return;
+        const limited = data.response?.code === 429;
+        if (manifest && !data.fatal && !limited) return;
         if (manifest && (!url || isHardHttpFailure(data))) {
           reportError(art);
           return;
         }
         const retry = () => {
+          cooling = false;
           if (manifest && url) hls.loadSource(url);
           else hls.startLoad();
         };
         if (isRetryableHttpFailure(data)) {
-          if (!data.fatal) return;
+          if (!data.fatal && !limited) return;
+          cooling = true;
           if (
             tryRecoverRateLimit(
               hls,
               recoveryState,
               () => ctx.effectActive() && art.hls === hls,
               retry,
-              () => reportError(art)
+              () => reportError(art),
+              data.networkDetails?.getResponseHeader?.('Retry-After') ??
+                data.networkDetails?.headers?.get?.('Retry-After')
             )
           )
             return;

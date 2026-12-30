@@ -1,0 +1,177 @@
+@use '../../../../style/mixins' as *;
+
+.swiper-card .swiper {
+  width: 100%;
+  overflow: visible;
+}
+
+.swiper-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.swiper-card__viewport {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .swiper-card__edge-fade,
+  .swiper-card .nav-zone {
+    display: none;
+  }
+}
+
+/* Wide edge fade over peeking slides (Crunchyroll-style “side content” dimming) */
+.swiper-card__edge-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 8;
+  width: clamp(72px, 11vw, 140px);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+
+  --edge: var(--color-brand-gray-dark, #0c0c0e);
+
+  &--left {
+    left: 0;
+    background: linear-gradient(
+      to right,
+      var(--edge) 0%,
+      color-mix(in srgb, var(--edge) 92%, transparent) 18%,
+      color-mix(in srgb, var(--edge) 65%, transparent) 42%,
+      color-mix(in srgb, var(--edge) 20%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  &--right {
+    right: 0;
+    background: linear-gradient(
+      to left,
+      var(--edge) 0%,
+      color-mix(in srgb, var(--edge) 92%, transparent) 18%,
+      color-mix(in srgb, var(--edge) 65%, transparent) 42%,
+      color-mix(in srgb, var(--edge) 20%, transparent) 72%,
+      transparent 100%
+    );
+  }
+}
+
+.swiper-card__viewport:has(.nav-zone--left.swiper-button-disabled)
+  .swiper-card__edge-fade--left {
+  opacity: 0;
+}
+
+.swiper-card__viewport:has(.nav-zone--right.swiper-button-disabled)
+  .swiper-card__edge-fade--right {
+  opacity: 0;
+}
+
+.swiper-card__slide {
+  width: clamp(140px, 22vw, 310px);
+  min-width: 140px;
+  flex-shrink: 0;
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+
+  &:hover,
+  &:has(a:hover) {
+    z-index: 20;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    width: clamp(152px, 26vw, 300px);
+    min-width: 152px;
+  }
+
+  @include respond(laptop) {
+    width: clamp(128px, 16vw, 240px);
+    min-width: 128px;
+  }
+}
+
+/* Before Swiper init no margin between slides (spaceBetween from JS only) — FOUC stacked cards. Value = SPACING_BETWEEN_SLIDES in SwiperCard.tsx */
+.swiper-card .swiper:not(.swiper-initialized) .swiper-slide:not(:last-child) {
+  margin-right: 20px;
+}
+
+.nav-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 12;
+  width: clamp(52px, 7vw, 88px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  opacity: 1;
+  transition:
+    opacity 0.25s ease,
+    background 0.2s ease;
+
+  /* Darker band under the arrow (Crunchyroll arrow zone) */
+  &--left {
+    left: 0;
+    background: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0.88) 0%,
+      rgb(0 0 0 / 0.55) 55%,
+      transparent 100%
+    );
+  }
+
+  &--right {
+    right: 0;
+    background: linear-gradient(
+      to left,
+      rgb(0 0 0 / 0.88) 0%,
+      rgb(0 0 0 / 0.55) 55%,
+      transparent 100%
+    );
+  }
+
+  &--left:hover {
+    background: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0.96) 0%,
+      rgb(0 0 0 / 0.72) 55%,
+      transparent 100%
+    );
+  }
+
+  &--right:hover {
+    background: linear-gradient(
+      to left,
+      rgb(0 0 0 / 0.96) 0%,
+      rgb(0 0 0 / 0.72) 55%,
+      transparent 100%
+    );
+  }
+
+  svg {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.85));
+    transition: transform 0.2s ease;
+  }
+
+  &:hover svg {
+    transform: scale(1.06);
+  }
+
+  &.swiper-button-disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

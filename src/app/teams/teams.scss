@@ -15,7 +15,7 @@
     gap: 12px;
   }
   h1 {
-    font: 750 clamp(22px, 3vw, 34px) var(--of-font-sans);
+    font: 700 clamp(22px, 3vw, 34px) var(--of-font-sans);
     margin: 16px 0;
     overflow-wrap: anywhere;
     svg {
@@ -25,7 +25,7 @@
   small,
   p {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--of-text-muted);
     display: block;
     margin: 5px 0;
@@ -122,5 +122,22 @@
     section {
       padding: 10px;
     }
+  }
+}
+
+.av-teams .team-tools-bone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  flex-wrap: wrap;
+  i:first-child {
+    flex: 1;
+    min-width: min(100%, 290px);
+    height: 46px;
+  }
+  i:last-child {
+    width: 125px;
+    height: 38px;
   }
 }

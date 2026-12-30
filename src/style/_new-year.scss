@@ -80,8 +80,10 @@ html[data-theme='newyear'] .header::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-theme='newyear'] body::before,
-  html[data-theme='newyear'] .header::after {
+  html:not([data-way-motion='on'])[data-theme='newyear'] body::before,
+  html:not([data-way-motion='on'])[data-theme='newyear'] .header::after {
     animation: none;
   }
 }
+
+html[data-theme='newyear'][data-way-motion='off'] body::before {animation:none;}

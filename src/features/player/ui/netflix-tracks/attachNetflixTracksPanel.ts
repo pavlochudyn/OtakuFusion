@@ -1,3 +1,4 @@
+import { bindUpscaling } from '../bindUpscaling';
 import { attachCaptionStyle } from '../playback-preferences/captionStyle';
 import { bindAutoplay } from '../playback-preferences/autoplay';
 import type Artplayer from 'artplayer';
@@ -14,6 +15,7 @@ export function attachNetflixTracksPanel(art: Artplayer): () => void {
   const layer = art.layers.tracksPanel as HTMLElement | undefined;
   if (!layer) return () => undefined;
 
+  const clearUpscaling = bindUpscaling(art.video, layer);
   const clearCaptions = attachCaptionStyle(art, layer);
   const range = layer.querySelector<HTMLInputElement>('[data-rate-slider]');
   const changeRate = () => {
@@ -83,6 +85,7 @@ export function attachNetflixTracksPanel(art: Artplayer): () => void {
     range?.removeEventListener('input', changeRate);
     range?.removeEventListener('keydown', stop);
     art.off('video:ratechange', sync);
+    clearUpscaling();
     clearCaptions();
     unbind?.();
     document.removeEventListener('pointerdown', onDocumentPointer, true);

@@ -30,6 +30,7 @@ export function SlideArt({
           fill
           alt=""
           unoptimized
+          loading="eager"
           src={frame.previous}
           className="way-art"
         />

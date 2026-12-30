@@ -24,7 +24,7 @@
     margin-bottom: 24px;
   }
   h2 {
-    font: 750 clamp(21px, 3vw, 30px) var(--of-font-sans);
+    font: 700 clamp(21px, 3vw, 30px) var(--of-font-sans);
     letter-spacing: -0.03em;
     svg {
       color: var(--of-accent);
@@ -38,14 +38,14 @@
     border-bottom: 1px solid var(--of-border);
     margin-bottom: 20px;
     gap: 4px;
-    flex-wrap:wrap;
+    flex-wrap: wrap;
   }
   nav a {
     padding: 8px 0;
     margin-block: 5px;
     min-height: 38px;
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
     color: var(--of-text-muted);
     &[aria-current] {
       color: var(--of-text);
@@ -136,6 +136,107 @@
     header a {
       font-size: 12px;
       gap: 5px;
+    }
+  }
+}
+
+.av-library .shelf-grid {
+  .shelf-item,
+  .shelf-bone {
+    min-width: 0;
+  }
+  .av-tile h3 {
+    height: 38px;
+  }
+  .av-tile a > small {
+    display: block;
+    height: 18px;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shelf-progress {
+    display: block;
+    font-size: 12px;
+    line-height: 18px;
+    min-height: 36px;
+    margin: 8px 0;
+  }
+  .shelf-missing {
+    aspect-ratio: 2/3;
+    margin-bottom: 69px;
+    background: var(--of-surface);
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+  }
+  .shelf-bone {
+    display: flex;
+    flex-direction: column;
+    i,
+    span {
+      display: block;
+      background: var(--of-fill);
+      border-radius: 6px;
+    }
+    i {
+      aspect-ratio: 2/3;
+      border-radius: var(--of-radius-lg);
+    }
+    span:nth-child(2) {
+      height: 14px;
+      width: 86%;
+      margin: 11px 0 26px;
+    }
+    span:nth-child(3) {
+      height: 12px;
+      width: 60%;
+      margin: 3px 0;
+    }
+    span:nth-child(4) {
+      height: 12px;
+      width: 78%;
+      margin: 11px 0 29px;
+    }
+    span:last-child {
+      height: 38px;
+      width: min(118px, 100%);
+      border-radius: 10px;
+    }
+  }
+  .status-bone,
+  .facet-bone {
+    background: var(--of-surface);
+    border: 1px solid var(--of-border);
+    border-radius: 14px;
+    padding: 16px;
+    &::before {
+      content: '';
+      display: block;
+      width: 60%;
+      height: 13px;
+      border-radius: 6px;
+      background: var(--of-fill);
+      box-shadow:
+        0 40px var(--of-fill),
+        0 80px var(--of-fill);
+    }
+  }
+  .status-bone {
+    height: 183px;
+  }
+  .facet-bone {
+    height: 137px;
+  }
+  .facet-bone:last-child {
+    height: 216px;
+  }
+  @media (max-width: 850px) {
+    .facet-bone,
+    .facet-bone:last-child,
+    details:not([open]) {
+      height: 55px;
+      overflow: hidden;
     }
   }
 }

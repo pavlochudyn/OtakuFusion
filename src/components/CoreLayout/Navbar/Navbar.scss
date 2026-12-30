@@ -7,7 +7,7 @@
   padding: 0 20px;
   margin: auto;
   justify-content: space-between;
-  font: 500 14px var(--of-font-sans);
+  font: 400 14px var(--of-font-sans);
   gap: 12px;
   color: var(--of-text);
   button,
@@ -24,7 +24,7 @@
   }
   .av-brand {
     font-size: 23px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -1.1px;
     span {
       color: var(--of-accent);
@@ -176,7 +176,7 @@ body:has(.av-quick[open]) {
       min-width: 0;
       flex: 1;
       background: none;
-      font: 500 16px var(--of-font-sans);
+      font: 400 16px var(--of-font-sans);
       height: 36px;
       border: 0;
       outline: none;
@@ -326,13 +326,13 @@ body:has(.av-quick[open]) {
   .av-links {
     border-radius: 24px;
     padding: 4px;
-    background: #141e30b8;
+    background: var(--nav-glass);
     backdrop-filter: blur(14px);
     gap: 5px;
   }
   .av-links > a,
   .av-links .av-drop > button {
-    height: 34px;
+    height: var(--way-round-size);
   }
   .av-links > a[aria-current],
   .av-links .av-drop > button[data-current='true'] {
@@ -358,7 +358,7 @@ body:has(.av-quick[open]) {
     gap: 12px;
   }
   .av-more .av-more a svg {
-    margin-top: 2px;
+    margin-top: 0;
     color: var(--of-accent);
   }
   @media (min-width: 981px) {
@@ -420,7 +420,7 @@ body:has(.av-quick[open]) {
   a,
   button {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
     width: 100%;
     padding: 12px;
@@ -492,7 +492,7 @@ body:has(.av-quick[open]) {
     color-mix(in srgb, var(--of-accent) 10%, transparent),
     transparent 55%
   );
-  @media (prefers-reduced-motion: no-preference) {
+  @include motion.enabled {
     &[open] {
       animation: way-pop-in var(--way-menu) ease-out;
     }
@@ -571,39 +571,6 @@ body:has(.av-quick[open]) {
   }
 }
 
-.header .av-panel .way-motion-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  svg {
-    flex: none;
-    color: var(--of-accent);
-  }
-  i {
-    flex: none;
-    margin-left: auto;
-    padding: 3px;
-    border-radius: 20px;
-    background: #ffffff30;
-    width: 32px;
-  }
-  i::before {
-    content: '';
-    display: block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: white;
-  }
-  &[aria-checked='true'] i {
-    background: var(--way-action);
-  }
-  &[aria-checked='true'] i::before {
-    translate: 14px;
-  }
-}
-
 .header .av-nav .av-links[data-magnetic] {
   > a:not([aria-current]),
   .av-drop > button[data-current='false'] {
@@ -636,3 +603,90 @@ body:has(.av-quick[open]) {
     0 3px 14px #4938ac24;
   backdrop-filter: blur(14px) saturate(155%);
 }
+
+.header .av-nav {
+  --nav-size: calc(var(--way-round-size) + 8px);
+  --nav-glass:
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--of-accent) 9%, transparent),
+      transparent 78%
+    ),
+    color-mix(in srgb, var(--of-surface) 85%, transparent);
+  .av-brand {
+    display: inline-flex;
+    align-items: center;
+  }
+  .av-links,
+  .av-login,
+  .way-account,
+  .av-account-pending,
+  .av-search-trigger,
+  .av-mobile > button {
+    height: var(--nav-size);
+    background: var(--nav-glass);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--of-border);
+    backdrop-filter: blur(14px);
+  }
+  .av-login,
+  .way-account,
+  .av-account-pending {
+    width: 86px;
+    justify-content: center;
+    border-radius: 999px;
+  }
+  .av-account-pending {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    &::before,
+    &::after {
+      content: '';
+      width: var(--way-round-size);
+      height: var(--way-round-size);
+      border-radius: 50%;
+      background: var(--of-fill);
+    }
+  }
+  .av-login {
+    width: auto;
+    min-width: 86px;
+  }
+  .av-search-trigger > svg,
+  .way-bell > button > svg,
+  .av-panel :is(a, button) > svg {
+    display: block;
+    flex: none;
+    width: var(--way-nav-icon);
+    height: var(--way-nav-icon);
+  }
+  .av-panel {
+    background:
+      linear-gradient(
+        125deg,
+        color-mix(in srgb, var(--of-accent) 8%, transparent),
+        transparent 60%
+      ),
+      var(--of-surface);
+  }
+  .av-mobile > button {
+    width: var(--nav-size);
+    justify-content: center;
+  }
+  @media (max-width: 640px) {
+    .av-search-trigger {
+      width: var(--nav-size);
+    }
+  }
+  @media (max-width: 360px) {
+    gap: 2px;
+    padding-inline: 5px;
+    .av-tools {
+      gap: 3px;
+    }
+  }
+}
+
+// Keep fixed account popovers anchored to the viewport.
+.header .av-nav .way-account {backdrop-filter:none;}

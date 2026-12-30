@@ -17,5 +17,6 @@ export function getOrCreateInflightResolve(
     pending = factory().finally(() => inflightResolve.delete(key));
     inflightResolve.set(key, pending);
   }
-  return pending;
+  // Each HTTP consumer must be able to read its own body.
+  return pending.then((response) => response.clone());
 }

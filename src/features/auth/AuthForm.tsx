@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/Button';
 import { useProviders } from '@/features/auth/useProviders';
 import { useState, type FormEvent } from 'react';
 import { signIn } from 'next-auth/react';
@@ -174,13 +175,13 @@ export function AuthForm({
                   : 'Sign-in failed. Please try again.')}
           </small>
         )}
-        <button className="way-submit">
+        <Button tone="primary" type="submit" className="way-submit">
           {busy === 'form'
             ? 'Please wait…'
             : registerMode
               ? 'Create account'
               : 'Sign in'}
-        </button>
+        </Button>
       </fieldset>
       <Link
         href={withNextQuery(

@@ -19,7 +19,7 @@ const CHAPTER_SEGMENT_HTML = `
         `;
 
 export function createChapterPlugin(
-  option: ArtplayerPluginChapterOption = {},
+  option: ArtplayerPluginChapterOption = {}
 ): (art: Artplayer) => {
   name: string;
   update: (arg: { chapters?: ChapterItem[] }) => void;
@@ -35,8 +35,14 @@ export function createChapterPlugin(
 
     const $progress = a.query('.art-control-progress');
     const $inner = a.query('.art-control-progress-inner');
-    const $control = append($inner as HTMLElement, '<div class="art-chapters"></div>');
-    const $title = append($inner as HTMLElement, '<div class="art-chapter-title"></div>');
+    const $control = append(
+      $inner as HTMLElement,
+      '<div class="art-chapters"></div>'
+    );
+    const $title = append(
+      $inner as HTMLElement,
+      '<div class="art-chapter-title"></div>'
+    );
 
     function showTitle({
       $chapter,
@@ -85,6 +91,7 @@ export function createChapterPlugin(
           $chapter.dataset.end = String(end);
           $chapter.dataset.duration = String(segmentDuration);
           $chapter.dataset.title = chapter.title.trim();
+          if (chapter.kind) $chapter.dataset.segment = chapter.kind;
           $chapter.style.width = `${percentage * 100}%`;
 
           return {
@@ -97,12 +104,16 @@ export function createChapterPlugin(
 
         addClass($player, 'artplayer-plugin-chapter');
         a.emit('setBar', 'loaded', a.loaded ?? 0);
+        a.emit('setBar', 'played', art.currentTime / a.duration);
       } catch (e) {
         if (
           typeof process !== 'undefined' &&
           process.env.NODE_ENV === 'development'
         ) {
-          console.warn('[artplayerPluginChapter] invalid chapters, skipped:', e);
+          console.warn(
+            '[artplayerPluginChapter] invalid chapters, skipped:',
+            e
+          );
         }
       }
     }
@@ -116,7 +127,10 @@ export function createChapterPlugin(
         const { $chapter, $loaded, $played, $hover } = $chapters[i];
 
         const $target = (
-          { hover: $hover, loaded: $loaded, played: $played } as Record<string, Element>
+          { hover: $hover, loaded: $loaded, played: $played } as Record<
+            string,
+            Element
+          >
         )[typeStr];
 
         if (!$target) return;
@@ -163,7 +177,8 @@ export function createChapterPlugin(
 
     return {
       name: 'artplayerPluginChapter',
-      update: ({ chapters }: { chapters?: ChapterItem[] }) => update(chapters ?? []),
+      update: ({ chapters }: { chapters?: ChapterItem[] }) =>
+        update(chapters ?? []),
     };
   };
 }

@@ -53,9 +53,8 @@ p {
   @include body-text;
 }
 
-span {
-  font-family: $font-primary;
-  font-weight: $font-weight-regular;
+button, input, select, textarea, kbd {
+  font-family: inherit;
 }
 
 ul {

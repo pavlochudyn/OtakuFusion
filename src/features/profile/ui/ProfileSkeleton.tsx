@@ -41,3 +41,36 @@ export function PanelSkeleton() {
     </div>
   );
 }
+
+export function CardBone() {
+  return (
+    <div className="shelf-bone" aria-hidden="true">
+      <i />
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+export function ShelfSkeleton() {
+  return (
+    <div
+      className="shelf-grid"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading library"
+    >
+      <aside aria-hidden="true">
+        <div className="status-bone" />
+        <div className="facet-bone" />
+        <div className="facet-bone" />
+      </aside>
+      <div className="av-saved-grid">
+        {Array.from({ length: 15 }, (_, i) => (
+          <CardBone key={i} />
+        ))}
+      </div>
+    </div>
+  );
+}

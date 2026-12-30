@@ -102,3 +102,56 @@ it('keeps failed checks visible and prevents repeated hover lookups until expiry
   expect(prep.state(params)).toBeUndefined();
   prep.clear();
 });
+
+it('retains episode verdicts across URL expiry and selecting another track', async () => {
+  vi.useFakeTimers();
+  const load = vi.fn(async () => result);
+  const menu = createAudioPreparation(load, 60000, 16);
+  const other = { ...params, episodeEpToken: 'second' };
+  await menu.prepareBatch([params, other]);
+  await menu.resolve(params, new AbortController().signal);
+  await vi.advanceTimersByTimeAsync(61000);
+  await menu.prepareBatch([params, other]);
+  expect(menu.state(params)).toBe('ready');
+  expect(menu.state(other)).toBe('ready');
+  expect(menu.matches(other)).toBe(false);
+  expect(load).toHaveBeenCalledTimes(2);
+  menu.clear();
+  expect(menu.state(params)).toBeUndefined();
+});
+it('shares the concurrency limit between rerenders and excludes fallback streams', async () => {
+  let running = 0,
+    peak = 0;
+  const load = vi.fn(async () => {
+    peak = Math.max(peak, ++running);
+    await Promise.resolve();
+    running--;
+    return {
+      ...result,
+      fallback: { applied: true, from: null, to: null, reason: null },
+    };
+  });
+  const menu = createAudioPreparation(load, 60000, 16);
+  const choices = Array.from({ length: 9 }, (_, i) => ({
+    ...params,
+    episodeEpToken: String(i),
+  }));
+  await Promise.all([menu.prepareBatch(choices), menu.prepareBatch(choices)]);
+  expect(peak).toBe(3);
+  expect(load).toHaveBeenCalledTimes(9);
+  expect(menu.state(choices[0])).toBe('failed');
+  menu.clear();
+});
+
+it('reuses a recent track on explicit selection but refreshes a broken URL on retry', async () => {
+  const load = vi.fn(async () => result);
+  const menu = createAudioPreparation(load, 60000, 16);
+  const signal = new AbortController().signal;
+  await menu.resolve(params, signal);
+  await menu.prepare(params);
+  await menu.resolve(params, signal);
+  expect(load).toHaveBeenCalledOnce();
+  await menu.resolve(params, signal);
+  expect(load).toHaveBeenCalledTimes(2);
+  menu.clear();
+});

@@ -24,7 +24,7 @@ function setup() {
       hlsRateLimitRecoveries: 0,
     }
   )(hls as unknown as Hls, art);
-  const fail = (code: number, fatal = true) =>
+  const fail = (code: number, fatal = true, after?: string) =>
     hls.on.mock.calls[0][1](Hls.Events.ERROR, {
       type: Hls.ErrorTypes.NETWORK_ERROR,
       fatal,
@@ -33,6 +33,7 @@ function setup() {
         ? Hls.ErrorDetails.MANIFEST_LOAD_ERROR
         : Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT,
       response: { code },
+      networkDetails: { getResponseHeader: () => after },
     });
   return { fail, report, hls, art };
 }
@@ -76,4 +77,17 @@ it('reports permanent manifest errors immediately', () => {
   fail(403);
   expect(report).toHaveBeenCalledOnce();
   expect(hls.loadSource).not.toHaveBeenCalled();
+});
+
+it('honors Retry-After and coalesces overlapping 429 failures', () => {
+  const { fail, hls, report } = setup();
+  fail(429, false, '7');
+  fail(429, true, '7');
+  vi.advanceTimersByTime(6999);
+  expect(hls.stopLoad).toHaveBeenCalledOnce();
+  expect(hls.loadSource).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  expect(hls.loadSource).toHaveBeenCalledOnce();
+  fail(429);
+  expect(report).toHaveBeenCalledOnce();
 });

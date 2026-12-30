@@ -1,3 +1,7 @@
+import {
+  receiptStatus,
+  receiptRetention,
+} from '@/features/watch/lib/progress-receipt';
 import { advance } from '@/features/profile/episode-sync';
 import { getAniListMediaById } from '@/lib/anilist';
 import { z } from 'zod';
@@ -72,6 +76,13 @@ export async function POST(req: Request) {
     const user = await getUserFromRequest();
     if (!user || req.headers.get('x-way-owner') !== user.id)
       return unauthorizedResponse();
+    const eventId = req.headers.get('x-way-event');
+    if (eventId !== null) {
+      if (!z.string().uuid().safeParse(eventId.split(':').at(-1)).success)
+        return new Response(null, { status: 400 });
+      const status = receiptStatus(eventId, Date.now());
+      if (status !== 200) return new Response(null, { status });
+    }
     const result = action.safeParse(await req.json().catch(() => null));
     if (!result.success) return new Response(null, { status: 400 });
     const data = result.data;
@@ -96,6 +107,19 @@ export async function POST(req: Request) {
       const [doc] = await tx.$queryRaw<
         { continueWatching: unknown }[]
       >`SELECT "continueWatching" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+      if (eventId) {
+        const receipt = await tx.progressReceipt.createMany({
+          data: [{ userId, eventId }],
+          skipDuplicates: true,
+        });
+        if (!receipt.count) return;
+        // Amortize cleanup. Never delete an ID that can still be replayed.
+        if (eventId.endsWith('00')) {
+          await tx.$executeRaw`DELETE FROM "ProgressReceipt" WHERE ctid IN (
+ SELECT ctid FROM "ProgressReceipt" WHERE "createdAt" < ${new Date(Date.now() - receiptRetention).toISOString().slice(0, 23)}::timestamp
+ AND "eventId" LIKE '%:%' ORDER BY "createdAt" LIMIT 512 FOR UPDATE SKIP LOCKED)`;
+        }
+      }
       if (data.type === 'complete') {
         const completion = { ...data.activity, watchedAt: Date.now() };
         const key = {
@@ -124,6 +148,7 @@ export async function POST(req: Request) {
               !!user.anilistId && user.aniSyncOwner === user.anilistId;
             const update = {
               ...next,
+              retryAt: null,
               dirtyProgress: sync,
               ...(old?.status !== next.status ? { dirtyStatus: sync } : {}),
             };

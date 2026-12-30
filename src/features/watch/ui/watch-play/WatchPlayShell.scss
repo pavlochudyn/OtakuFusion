@@ -51,7 +51,7 @@
   background: #03081555;
   animation: way-delay-loader 140ms step-end;
 }
-@media (prefers-reduced-motion: no-preference) {
+@include motion.enabled {
   .way-launch-art {
     transition: opacity 0.32s ease-out;
   }

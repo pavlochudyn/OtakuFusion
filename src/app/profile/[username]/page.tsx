@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { statuses, colors, labels } from '@/features/watch/list';
 import { getAniListMediaById, mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
-import { Card } from '@/components/Card/Card';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import './public.scss';
 export const dynamic = 'force-dynamic';

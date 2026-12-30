@@ -6,7 +6,7 @@ import {
   type GenreMediaFilter,
 } from '@/shared/data/genre-hub';
 import { genreFromSlug } from '@/shared/utils/genre-slug';
-import '@/components/genre-hub/genre-browse-layout.scss';
+import '@/features/catalog/ui/genre-hub/genre-browse-layout.scss';
 import { GenreBrowseContent } from './_components/GenreBrowseContent';
 import { GenreBrowseSkeleton } from './_components/GenreBrowseSkeleton';
 

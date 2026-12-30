@@ -4,7 +4,7 @@ import { WatchMetadata } from '@/features/watch/hooks/useWatchAnime/WatchMetadat
 import { WEBSITE_NAME } from '@/config/website';
 import { buildWatchPageMetadata } from '@/features/watch/lib/build-watch-page-metadata';
 
-import WatchSeriesPageClient from './play/WatchPlayPageClient';
+import WatchPlayPageClient from './play/WatchPlayPageClient';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -38,7 +38,7 @@ export default async function WatchSeriesPage({
   return (
     <WatchMetadata value={watchMetadata(animeId)}>
       <Suspense fallback={null}>
-        <WatchSeriesPageClient animeId={animeId} autoStart={Boolean(ep)} />
+        <WatchPlayPageClient animeId={animeId} autoStart={Boolean(ep)} />
       </Suspense>
     </WatchMetadata>
   );

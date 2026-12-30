@@ -1,3 +1,4 @@
+@use '../../style/motion' as motion;
 @mixin catalog-selected {
   background: linear-gradient(115deg, #a487ff29, #88a6ff12);
   box-shadow: inset 0 0 0 1px #cfc0ff26;
@@ -9,7 +10,7 @@
   max-width: 1512px;
   margin: auto;
   padding: 98px 22px 54px;
-  font: 500 14px var(--of-font-sans);
+  font: 400 14px var(--of-font-sans);
   color: var(--of-text-muted);
   h1 {
     font-size: clamp(26px, 3vw, 36px);
@@ -37,7 +38,7 @@
   label {
     font-size: 12px;
     cursor: pointer;
-    font-weight: 650;
+    font-weight: 600;
   }
   details div,
   .years,
@@ -88,7 +89,7 @@
     background: linear-gradient(110deg, #926cff52, #607dff36);
     border-color: #b6a3ff4a;
     color: var(--of-text);
-    font-weight: 650;
+    font-weight: 600;
   }
   button[aria-pressed='true']:not(.av-save) {
     @include catalog-selected;
@@ -103,7 +104,7 @@
       @include catalog-selected;
     }
     .way-choice {
-      font-weight: 550;
+      font-weight: 600;
     }
     svg:first-child {
       color: var(--of-accent);
@@ -374,12 +375,13 @@
     }
   }
   .grid .catalog-reserve {
-    padding-bottom: 25px;
+    padding-bottom: 26px;
   }
   .grid .av-tile h3 {
-    min-height: 2lh;
+    min-height: 38px;
   }
   .grid .av-tile small {
+    height:18px;line-height:18px;
     display: block;
     white-space: nowrap;
     overflow: hidden;
@@ -400,7 +402,7 @@
     grid-template-columns: 48px 1fr;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@include motion.enabled {
   .av-catalog .catalog-reserve,
   .av-catalog .av-cover:not(:has(img[data-ready])) {
     animation: way-catalog-pulse 1.35s ease-in-out infinite alternate;
@@ -441,7 +443,7 @@
       background-color var(--way-hover),
       color var(--way-hover);
     .way-item-copy {
-      font-weight: 550;
+      font-weight: 600;
     }
     &[data-highlighted] {
       background: var(--way-hover-fill);

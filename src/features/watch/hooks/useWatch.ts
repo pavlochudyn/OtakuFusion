@@ -18,7 +18,6 @@ import { useWatchAnime } from './useWatchAnime';
 import { useWatchStream } from './useWatchStream';
 import { useWatchProviderState } from './useWatchProviderState';
 import { useWatchStreamLang } from './useWatchStreamLang';
-import { useWatchDubFallback } from './useWatchDubFallback';
 import { useWatchStreamOverlay } from './useWatchStreamOverlay';
 import {
   computePlayerShellPending,
@@ -101,7 +100,6 @@ export function useWatch(
     episodeDubStateKey,
     episodeHasDubForResolve,
     onPlaybackLangResolved,
-    userChoseDub,
   } = useWatchStreamLang({
     animeId,
     watchStreamProvider,
@@ -275,13 +273,12 @@ export function useWatch(
       audio === 'uk' ? resolverLang : playbackAudioToStreamLang(audio)
     );
   }
-  function prepareAudio(audio: WatchPlaybackAudio, team?: string) {
-    if (!canPrepare()) return;
+  async function prepareAudio(audio: WatchPlaybackAudio, team?: string) {
     const params = audioParams(audio, team);
-    if (params) preparation.prepare(params);
+    return !!params && !!(await preparation.prepare(params));
   }
-  function prepareMenu(keys: string[]) {
-    if (!canPrepare()) return;
+  function prepareMenu(keys: string[], explicit = false) {
+    if (!explicit && !canPrepare()) return;
     const params = keys
       .map((key) =>
         audioParams(
@@ -307,7 +304,6 @@ export function useWatch(
       ? { episodeEpToken: current.token, retryDub }
       : {}),
   });
-  const streamHardExhausted = useWatchDubFallback();
 
   useWatchCatalogProviderFallback({
     animeId,
@@ -319,7 +315,6 @@ export function useWatch(
 
   useWatchOppositePrefetch({
     animeId,
-    watchStreamProvider,
     animeInfo: anime.animeInfo,
     animeInfoLoading: anime.animeInfoLoading,
     streamUrl: stream.streamUrl,
@@ -327,18 +322,14 @@ export function useWatch(
       anime.runDeferredOppositeProviderPrefetch,
   });
 
-  const { streamOverlayMessage, episodesForUi, totalEpisodesForUi } =
-    useWatchStreamOverlay({
-      playerShellPending,
-      streamBuffering: stream.buffering,
-      streamUrl: stream.streamUrl,
-      streamResolveAttempted: stream.resolveAttempted,
-      streamHardExhausted,
-      catalogError: anime.error,
-      streamError: stream.error,
-      episodes: anime.episodes,
-      totalEpisodes: anime.totalEpisodes ?? 0,
-    });
+  const streamOverlayMessage = useWatchStreamOverlay({
+    playerShellPending,
+    streamBuffering: stream.buffering,
+    streamUrl: stream.streamUrl,
+    streamResolveAttempted: stream.resolveAttempted,
+    catalogError: anime.error,
+    streamError: stream.error,
+  });
 
   const activeEpisodeNum = useMemo(
     () => selectActiveEpisodeNum(anime.episodes, anime.episodeId),
@@ -355,7 +346,7 @@ export function useWatch(
     selectDub,
     prepareAudio,
     prepareMenu,
-    stopMenu: preparation.stopBatch,
+
     audioState,
     prepareNextEpisode,
     selectEmbeddedAudio,
@@ -363,11 +354,11 @@ export function useWatch(
     streamLoadingMessage: stream.streamLoadingMessage,
     streamInfo: stream.streamInfo,
     animeInfo: anime.animeInfo,
-    episodes: episodesForUi,
+    episodes: anime.episodes,
     nextEpisodeSchedule: anime.nextEpisodeSchedule,
     animeInfoLoading: anime.animeInfoLoading,
     playerShellPending,
-    totalEpisodes: totalEpisodesForUi,
+    totalEpisodes: anime.totalEpisodes ?? 0,
     servers,
     streamUrl: stream.streamUrl,
     subtitles: stream.subtitles.length ? stream.subtitles : null,

@@ -19,9 +19,8 @@ export interface UseWatchReturn {
     audio: WatchPlaybackAudio,
     team?: string
   ) => 'pending' | 'ready' | 'failed' | undefined;
-  prepareMenu: (keys: string[]) => void;
-  stopMenu: () => void;
-  prepareAudio: (audio: WatchPlaybackAudio, team?: string) => void;
+  prepareMenu: (keys: string[], explicit?: boolean) => void;
+  prepareAudio: (audio: WatchPlaybackAudio, team?: string) => Promise<boolean>;
   selectDub: (token: string) => void;
   error: string | null;
   buffering: boolean;

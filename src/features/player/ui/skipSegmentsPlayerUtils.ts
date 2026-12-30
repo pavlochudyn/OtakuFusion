@@ -1,45 +1,65 @@
 import type { StreamingData } from '@/shared/types/StreamingTypes';
 import type { ChapterItem } from './artPlayerPluginChapter';
-
-export function skipSegmentsToChapterItems(
-  segments: StreamingData['skipSegments'] | undefined
-): ChapterItem[] {
-  if (!segments) return [];
-  const out: ChapterItem[] = [];
-  const { intro, outro } = segments;
-  if (
-    intro &&
-    typeof intro.start === 'number' &&
-    typeof intro.end === 'number' &&
-    intro.start < intro.end
-  ) {
-    out.push({ start: intro.start, end: intro.end, title: 'OP' });
-  }
-  if (
-    outro &&
-    typeof outro.start === 'number' &&
-    typeof outro.end === 'number' &&
-    outro.start < outro.end
-  ) {
-    out.push({ start: outro.start, end: outro.end, title: 'ED' });
-  }
-  return out;
+export type Cue = ChapterItem & { kind: 'intro' | 'outro' };
+export type Backup = {
+  kind: string;
+  start: number;
+  end: number;
+  duration: number;
+};
+export function clock(seconds: number) {
+  const n = Math.floor(seconds);
+  const pad = (v: number) => String(v).padStart(2, '0');
+  return (
+    (n >= 3600 ? Math.floor(n / 3600) + ':' : '') +
+    pad(Math.floor(n / 60) % 60) +
+    ':' +
+    pad(n % 60)
+  );
 }
-
-/** Clamp intervals to actual video duration — otherwise `artplayerPluginChapter` throws. */
-export function clampChaptersToDuration(
-  chapters: ChapterItem[],
-  durationSec: number
-): ChapterItem[] {
-  if (!Number.isFinite(durationSec) || durationSec <= 0) return [];
-  const cap = Math.max(0, durationSec - 0.05);
-  const sorted = [...chapters].sort((a, b) => a.start - b.start);
-  const out: ChapterItem[] = [];
-  for (const ch of sorted) {
-    const start = Math.max(0, ch.start);
-    const end = Math.min(ch.end, cap);
-    if (!(start < end)) continue;
-    out.push({ ...ch, start, end });
+export function cuesFor(
+  segments: StreamingData['skipSegments'],
+  duration: number,
+  backup: Backup[] = []
+) {
+  if (!Number.isFinite(duration) || duration <= 0) return [];
+  const valid = (s: { start: number; end: number }) =>
+    Number.isFinite(s.start) &&
+    Number.isFinite(s.end) &&
+    s.start >= 0 &&
+    s.end > s.start &&
+    s.end <= duration + 1;
+  const cues: Cue[] = [];
+  for (const kind of ['intro', 'outro'] as const) {
+    const own = segments?.[kind];
+    const row =
+      own && valid(own)
+        ? own
+        : backup
+            .filter(
+              (s) =>
+                s.kind === (kind === 'intro' ? 'op' : 'ed') &&
+                valid(s) &&
+                Math.abs(s.duration - duration) <= 5
+            )
+            .sort(
+              (a, b) =>
+                Math.abs(a.duration - duration) -
+                Math.abs(b.duration - duration)
+            )[0];
+    if (!row || row.start >= duration) continue;
+    const end = Math.min(row.end, duration);
+    const title = clock(row.start) + ' – ' + clock(end);
+    cues.push({ kind, start: row.start, end, title });
   }
-  return out;
+  if (cues.length === 2 && cues[0].end > cues[1].start) {
+    if (
+      segments?.outro &&
+      valid(segments.outro) &&
+      (!segments.intro || !valid(segments.intro))
+    )
+      return cues.slice(1);
+    return cues.slice(0, 1);
+  }
+  return cues;
 }

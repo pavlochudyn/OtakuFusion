@@ -4,8 +4,8 @@ import { ErrorState } from '@/components/ui/states/ErrorState';
 import { useTranslation } from 'react-i18next';
 
 import { ANIME_SEARCH_MIN_QUERY_LENGTH } from '@/lib/api/anime-search';
-import { AnimeListLayout } from '@/components/Layout/AnimeListLayout';
-import { Card } from '@/components/Card/Card';
+import { AnimeListLayout } from '@/features/catalog/ui/Layout/AnimeListLayout';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import {
   ANIME_CAROUSEL_POSTER_SIZES,
   ABOVE_THE_FOLD_CARD_COUNT,

@@ -1,21 +1,21 @@
 {
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@next/bundle-analyzer": "^16.4.6",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.15.29",
     "@types/nodemailer": "^7.0.4",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "cross-env": "^7.0.3",
     "eslint-config-next": "^16.4.6",
     "jsdom": "^29.1.1",
-    "pg": "^8.23.1",
+    "mongoose": "^9.1.2",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
     "typescript": "^5.8.3",
-    "vitest": "^4.1.7"
+    "vitest": "^4.1.7",
+    "web-vitals": "^6.2.3"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -26,19 +26,17 @@
     "@tanstack/react-query": "^5.100.9",
     "@types/bcrypt": "^6.0.0",
     "@vercel/analytics": "^2.0.1",
+    "anime4k-webgpu": "^1.0.0",
     "artplayer": "^5.2.3",
     "artplayer-plugin-hls-control": "^1.0.1",
     "bcrypt": "^6.0.0",
-    "bcryptjs": "^3.0.3",
     "cloudinary": "^2.8.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "hls.js": "1.5.17",
     "i18next": "^27.1.1",
-    "jose": "^6.2.2",
     "lucide-react": "^0.511.0",
-    "mongoose": "^9.1.2",
     "motion": "^15.0.3",
     "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.32",
@@ -74,8 +72,9 @@
     "format:check": "prettier --check .",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
+    "vitals": "node scripts/vitals.mjs",
     "test:watch": "vitest",
-    "predeploy": "npm run lint && npm run type-check && npm run test && npm run build",
-    "catalog": "node --use-system-ca catalog/cli.mjs"
+    "predeploy": "npm run lint && npm run type-check && npm run test && npm run build"
   }
 }

@@ -1,4 +1,5 @@
 'use client';
+import { RetryButton } from '@/components/ui/RetryButton';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useState, useRef, useEffect } from 'react';
 import {
@@ -138,7 +139,9 @@ export function Alerts({ history = false }: { history?: boolean }) {
             </button>
           </header>
           {q.isError ? (
-            <button onClick={() => q.refetch()}>Could not load · Retry</button>
+            <RetryButton busy={q.isFetching} retry={q.refetch}>
+              Could not load · Retry
+            </RetryButton>
           ) : !d ? (
             <p>Loading…</p>
           ) : (

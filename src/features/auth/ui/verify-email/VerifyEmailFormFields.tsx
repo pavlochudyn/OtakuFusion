@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { UnderlineField } from '@/components/auth/underline-field';
+import { UnderlineField } from '@/features/auth/ui/fields/underline-field';
 import { digitsOnly } from '@/features/auth/lib/verify-email-utils';
 import { cn } from '@/lib/utils';
 

@@ -1,3 +1,4 @@
+import { motionEnabled, subscribeMotion } from './motionPreference';
 // Position-only FLIP. Read layout in one batch before starting any animations.
 const groups =
   '.av-grid, .av-strip, .av-saved-grid, .av-history-grid, .events, .av-directory, .av-ranking > div, .way-board, .av-feed, [data-flow]';
@@ -6,7 +7,6 @@ const timing = { duration: 290, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
 type Point = { x: number; y: number };
 
 export function observeReflow(root: HTMLElement) {
-  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const positions = new WeakMap<HTMLElement, Point>();
   const running = new Map<HTMLElement, Animation>();
   const tracked = new Set<HTMLElement>();
@@ -70,6 +70,7 @@ export function observeReflow(root: HTMLElement) {
     if (node.matches(groups)) register(node, changed);
     if (node.matches(items) && node.parentElement)
       register(node.parentElement, changed);
+    if (!node.childElementCount) return;
     node.querySelectorAll<HTMLElement>(groups + ', ' + items).forEach((el) => {
       if (el.matches(items) && el.parentElement)
         register(el.parentElement, changed);
@@ -78,25 +79,27 @@ export function observeReflow(root: HTMLElement) {
   }
   const mutations = new MutationObserver((records) => {
     const changed = new Set<HTMLElement>();
+    let removed = false;
     for (const record of records) {
       if (
         record.target instanceof Element &&
         record.target.closest('.art-video-player')
       )
         continue;
+      if (record.removedNodes.length) removed = true;
       const parent = record.target as HTMLElement;
       if (tracked.has(parent)) changed.add(parent);
       record.addedNodes.forEach((node) => {
         if (node instanceof HTMLElement) discover(node, changed);
       });
     }
-    if (!changed.size && !records.some((record) => record.removedNodes.length))
-      return;
-    for (const el of tracked)
-      if (!root.contains(el)) {
-        size.unobserve(el);
-        tracked.delete(el);
-      }
+    if (!changed.size && !removed) return;
+    if (removed)
+      for (const el of tracked)
+        if (!root.contains(el)) {
+          size.unobserve(el);
+          tracked.delete(el);
+        }
     measure(changed, true);
   });
   function reset() {
@@ -104,16 +107,16 @@ export function observeReflow(root: HTMLElement) {
     size.disconnect();
     tracked.clear();
     stop();
-    if (preference.matches) return;
+    if (!motionEnabled()) return;
     const initial = new Set<HTMLElement>();
     discover(root, initial);
     measure(initial, false);
     mutations.observe(root, { childList: true, subtree: true });
   }
   reset();
-  preference.addEventListener('change', reset);
+  const unsubscribe = subscribeMotion(reset);
   return () => {
-    preference.removeEventListener('change', reset);
+    unsubscribe();
     mutations.disconnect();
     size.disconnect();
     stop();

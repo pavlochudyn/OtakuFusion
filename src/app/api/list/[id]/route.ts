@@ -35,14 +35,14 @@ async function handle(req: Request, { params }: Context) {
       if ('score' in input.data) {
         const saved = await prisma.userAnimeStatus.updateMany({
           where: key,
-          data: { score: input.data.score, dirtyScore: sync },
+          data: { score: input.data.score, retryAt:null,dirtyScore: sync },
         });
         if (!saved.count) return fail(409);
       } else
         await prisma.userAnimeStatus.upsert({
           where: { userId_animeId: key },
           create: { ...key, ...input.data, dirtyStatus: sync },
-          update: { ...input.data, dirtyStatus: sync },
+          update: { ...input.data,retryAt:null, dirtyStatus: sync },
         });
     }
   }

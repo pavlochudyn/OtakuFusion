@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { isBlockedAnimeMedia } from '@/lib/anime-content-policy';
 import { remoteStatuses, toWay, toAni } from '@/features/profile/sync';
@@ -17,10 +18,16 @@ const media = z.object({
   episodes: z.number().int().nullable(),
 });
 const fields = 'status progress score(format:POINT_100) private updatedAt';
-const clean = { dirtyStatus: false, dirtyProgress: false, dirtyScore: false };
+const clean = {
+  retryAt: null,
+  dirtyStatus: false,
+  dirtyProgress: false,
+  dirtyScore: false,
+};
 const pending = {
   OR: [{ dirtyStatus: true }, { dirtyScore: true }, { dirtyProgress: true }],
 };
+export class SyncUnavailable extends Error {}
 type Query = (q: string, v: Record<string, unknown>) => Promise<unknown>;
 type Remote = z.infer<typeof entry>;
 const values = (row: Remote) => ({
@@ -83,72 +90,93 @@ export async function automatic(
   if (!enabled || op === 'state') return Response.json({ enabled });
   const guard = { ...where, aniSyncOwner: owner };
   const local = await prisma.userAnimeStatus.findFirst({
-    where: { userId, ...pending },
-    orderBy: { updatedAt: 'asc' },
+    where: {
+      userId,
+      ...pending,
+      AND: [{ OR: [{ retryAt: null }, { retryAt: { lte: new Date() } }] }],
+    },
+    orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
   });
   if (local) {
     const id = local.animeId;
-    const data = z
-      .object({
-        Viewer: z.object({ id: z.number() }),
-        Media: media.extend({ mediaListEntry: entry.nullable() }),
-      })
-      .parse(
-        await query(
-          'query($id:Int!){Viewer{id} Media(id:$id,type:ANIME){id genres episodes mediaListEntry{' +
-            fields +
-            '}}}',
-          { id }
-        )
-      );
-    if (String(data.Viewer.id) !== owner || data.Media.id !== id) throw Error();
-    let remote = data.Media.mediaListEntry;
-    const patch = isBlockedAnimeMedia(data.Media)
-      ? null
-      : changes(local, remote, data.Media.episodes);
-    const match = { id: local.id, updatedAt: local.updatedAt, user: guard };
-    if (patch && Object.keys(patch).length) {
-      if (
-        !(await prisma.userAnimeStatus.findFirst({
-          where: match,
-          select: { id: true },
-        }))
-      )
-        return Response.json({ enabled, more: true });
-      const keys = Object.keys(patch);
-      const args = keys.map((k) => k + ':$' + k).join(',');
-      const defs = keys
-        .map(
-          (k) => '$' + k + ':' + (k === 'status' ? 'MediaListStatus!' : 'Int!')
-        )
-        .join(',');
-      const saved = z
-        .object({ SaveMediaListEntry: entry.extend({ mediaId: z.number() }) })
+    try {
+      const data = z
+        .object({
+          Viewer: z.object({ id: z.number() }),
+          Media: media.extend({ mediaListEntry: entry.nullable() }),
+        })
         .parse(
           await query(
-            'mutation($id:Int!,' +
-              defs +
-              '){SaveMediaListEntry(mediaId:$id,' +
-              args +
-              '){mediaId ' +
+            'query($id:Int!){Viewer{id} Media(id:$id,type:ANIME){id genres episodes mediaListEntry{' +
               fields +
-              '}}',
-            { id, ...patch }
+              '}}}',
+            { id }
           )
-        ).SaveMediaListEntry;
-      if (saved.mediaId !== id || saved.private) throw Error();
-      remote = saved;
+        );
+      if (String(data.Viewer.id) !== owner) throw new SyncUnavailable();
+      if (data.Media.id !== id) throw Error();
+      let remote = data.Media.mediaListEntry;
+      const patch = isBlockedAnimeMedia(data.Media)
+        ? null
+        : changes(local, remote, data.Media.episodes);
+      const match = { id: local.id, updatedAt: local.updatedAt, user: guard };
+      if (patch && Object.keys(patch).length) {
+        if (
+          !(await prisma.userAnimeStatus.findFirst({
+            where: match,
+            select: { id: true },
+          }))
+        )
+          return Response.json({ enabled, more: true });
+        const keys = Object.keys(patch);
+        const args = keys.map((k) => k + ':$' + k).join(',');
+        const defs = keys
+          .map(
+            (k) =>
+              '$' + k + ':' + (k === 'status' ? 'MediaListStatus!' : 'Int!')
+          )
+          .join(',');
+        const saved = z
+          .object({ SaveMediaListEntry: entry.extend({ mediaId: z.number() }) })
+          .parse(
+            await query(
+              'mutation($id:Int!,' +
+                defs +
+                '){SaveMediaListEntry(mediaId:$id,' +
+                args +
+                '){mediaId ' +
+                fields +
+                '}}',
+              { id, ...patch }
+            )
+          ).SaveMediaListEntry;
+        if (saved.mediaId !== id || saved.private) throw Error();
+        remote = saved;
+      }
+      await prisma.userAnimeStatus.updateMany({
+        where: match,
+        data: { ...clean, ...(patch && remote ? values(remote) : {}) },
+      });
+      return Response.json({
+        enabled,
+        more: true,
+        changed: true,
+        skipped: !patch,
+      });
+    } catch (error) {
+      // Keep pending edits but let other titles through on the next tick.
+      if (!(error instanceof SyncUnavailable)) {
+        await prisma.userAnimeStatus.updateMany({
+          where: { id: local.id, updatedAt: local.updatedAt, user: guard },
+          data: {
+            retryAt: new Date(Date.now() + 300000),
+            updatedAt: local.updatedAt,
+          },
+        });
+        return Response.json({ enabled, more: true, deferred: true });
+      }
+      throw error;
     }
-    await prisma.userAnimeStatus.updateMany({
-      where: match,
-      data: { ...clean, ...(patch && remote ? values(remote) : {}) },
-    });
-    return Response.json({
-      enabled,
-      more: true,
-      changed: true,
-      skipped: !patch,
-    });
   }
   const since = account.aniSyncAt;
   const now = new Date();
@@ -198,8 +226,15 @@ export async function automatic(
       if (!locked.count || !incoming.size) return false;
       const existing = await tx.userAnimeStatus.findMany({
         where: { userId, animeId: { in: [...incoming.keys()] } },
+        select: {
+          animeId: true,
+          status: true,
+          progress: true,
+          score: true,
+          updatedAt: true,
+        },
       });
-      let count = 0;
+      const updates: Prisma.Sql[] = [];
       for (const row of existing) {
         const value = incoming.get(row.animeId)!;
         incoming.delete(row.animeId);
@@ -209,12 +244,18 @@ export async function automatic(
           row.progress === value.progress
         )
           continue;
-        count += (
-          await tx.userAnimeStatus.updateMany({
-            where: { id: row.id, updatedAt: row.updatedAt, ...clean },
-            data: value,
-          })
-        ).count;
+        // Prisma stores UTC wall time in timestamp(3). A timestamptz cast would use the DB session zone.
+        updates.push(
+          Prisma.sql`(${row.animeId}::int,${value.status}::"AnimeStatus",${value.progress}::int,${value.score}::int,${row.updatedAt.toISOString().slice(0, 23)}::timestamp)`
+        );
+      }
+      let count = 0;
+      for (let i = 0; i < updates.length; i += 250) {
+        count +=
+          await tx.$executeRaw`UPDATE "UserAnimeStatus" s SET status=v.status, progress=v.progress,score=v.score,"updatedAt"=clock_timestamp() AT TIME ZONE 'UTC'
+ FROM (VALUES ${Prisma.join(updates.slice(i, i + 250))}) v(anime,status,progress,score,stamp)
+ WHERE s."userId"=${userId} AND s."animeId"=v.anime AND s."updatedAt"=v.stamp
+ AND NOT (s."dirtyStatus" OR s."dirtyScore" OR s."dirtyProgress")`;
       }
       if (incoming.size)
         count += (

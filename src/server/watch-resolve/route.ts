@@ -26,7 +26,22 @@ export async function GET(req: Request) {
     }
 
     const key = canonicalResolveKey(url);
-    return await getOrCreateInflightResolve(key, () => handleWatchResolve(req));
+    const response = await getOrCreateInflightResolve(key, () =>
+      handleWatchResolve(req)
+    );
+    // Availability checks can successfully determine that a track is absent.
+    if (
+      url.searchParams.get('availability') === '1' &&
+      response.status === 404
+    ) {
+      const body = await response.clone().json();
+      if (body.error === 'no_working_source')
+        return Response.json(
+          { ...body, available: false },
+          { headers: { 'Cache-Control': 'no-store' } }
+        );
+    }
+    return response;
   } catch (err) {
     console.error('[watch/resolve] GET fatal', err);
     return Response.json(

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { GenreHubHeader } from '@/components/genre-hub/GenreHubHeader';
+import { GenreHubHeader } from '@/features/catalog/ui/genre-hub/GenreHubHeader';
 import { I18nEmpty } from '@/components/ui/states/I18nEmpty';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 import { getGenreHubSections } from '@/lib/api/genre-hub';

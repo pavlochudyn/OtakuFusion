@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-import { anikotoEnglishPlaylistIsDistinct } from '@/features/watch/lib/fetch-anikoto-client-stream';
 import type { AnimeData } from '@/shared/types/animeDetailsTypes';
 
 export interface AnikotoAudioAvailability {
@@ -94,21 +93,8 @@ export function useAnikotoAudioAvailability(
           setAvailability(UNAVAILABLE);
           return;
         }
-        let english = payload.hasEnglish === true;
-        const matchedId = payload.id?.trim() ?? '';
-        if (english && matchedId) {
-          try {
-            const distinct = await anikotoEnglishPlaylistIsDistinct(
-              matchedId,
-              controller.signal
-            );
-            if (distinct === false) english = false;
-          } catch (error) {
-            if (error instanceof DOMException && error.name === 'AbortError')
-              return;
-          }
-        }
-        if (controller.signal.aborted) return;
+        // The resolver verifies the requested episode, including duplicate dub playlists.
+        const english = payload.hasEnglish === true;
         setAvailability({
           status: 'ready',
           japanese: payload.hasJapanese === true,

@@ -4,6 +4,7 @@ export interface ChapterItem {
   start: number;
   end: number;
   title: string;
+  kind?: 'intro' | 'outro';
 }
 
 export interface ArtplayerPluginChapterOption {

@@ -25,7 +25,7 @@ separate from catalog requests. Split services only when measured workloads requ
 - Preserve AniList IDs in watch links, favorites and progress. aniveyId is
   optional metadata. teams describes the title, not a particular episode.
 - The standalone API owns catalog imports, mappings, teams and episode availability.
-  The embedded catalog prototype lives in src/server/catalog-v1 outside app routing. Its CLI remains available for offline work.
+  Offline catalog tooling lives in the separate AniVey-API repository.
 - Playback today uses the existing watch resolver. Next, resolve the AniList ID
   through resolveAniListId before requesting episode options. Never substitute one
   ID namespace for another. Treat 404 as unmapped, 409 as ambiguous and 5xx as

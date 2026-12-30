@@ -1,6 +1,7 @@
 'use client';
 import { Suspense, use, useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { motionEnabled } from '@/components/ui/motionPreference';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
 import { SlideArt } from '@/components/ui/SlideArt';
 import Image from 'next/image';
@@ -8,12 +9,12 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import type { HomeFeeds } from '@/server/home';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
-import { ContinueWatchingSection } from '@/components/ContinueWatchingSection/ContinueWatchingSection';
-import { Card } from '@/components/Card/Card';
+import { ContinueWatchingSection } from '@/features/watch/ui/ContinueWatchingSection/ContinueWatchingSection';
+import { Card } from '@/features/catalog/ui/Card/Card';
 import { displayCatalogTitle } from '@/i18n/catalog-title';
 import { localizeGenreName } from '@/i18n/localize-genre';
 import { HomePanels } from './HomePanels';
-import './Home.scss';
+import { HeroBone, Reserve } from './HomeSkeleton';
 
 function Shelf({
   title,
@@ -52,9 +53,7 @@ function Shelf({
     if (el)
       el.scrollBy({
         left: dir * el.clientWidth,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
+        behavior: !motionEnabled() ? 'instant' : 'smooth',
       });
   }
   return (
@@ -85,12 +84,13 @@ function Shelf({
             <Link href={href}>{t('search.unavailable')} ↗</Link>
           </div>
         )}
-        {items.map((x) =>
+        {items.map((x, i) =>
           wide ? (
             <Link key={x.id} className="av-news" href={'/watch/' + x.id}>
               {x.poster && (
                 <Image
                   src={x.poster}
+                  loading={i < 4 ? 'eager' : 'lazy'}
                   width={132}
                   height={198}
                   alt=""
@@ -135,8 +135,8 @@ function Hero({ feeds }: Props) {
   const { t } = useTranslation('common');
 
   const slides = data.spotlights.slice(0, 6);
-  const { index, selected, select, leaving } = useHeroSlide(slides.length);
-  const background = slides[selected]?.heroImageUrl || slides[selected]?.poster;
+  const { index, select } = useHeroSlide(slides.length);
+  const background = slides[index]?.heroImageUrl || slides[index]?.poster;
   const x = slides[index] ?? slides[0];
   if (!x)
     return (
@@ -145,12 +145,8 @@ function Hero({ feeds }: Props) {
       </section>
     );
   return (
-    <section
-      className="av-feature"
-      data-leaving={leaving}
-      aria-label={t('browse.featured')}
-    >
-      {background && <SlideArt priority src={background} />}
+    <section className="av-feature" aria-label={t('browse.featured')}>
+      {background && <SlideArt key={background} priority src={background} />}
       <div className="av-stage">
         <Link
           key={x.id}
@@ -176,7 +172,7 @@ function Hero({ feeds }: Props) {
             <button
               key={slide.id}
               aria-label={slide.title}
-              aria-pressed={i === selected}
+              aria-pressed={i === index}
               onClick={() => select(i)}
             >
               <i />
@@ -218,23 +214,11 @@ function Row({
     <Shelf {...props} items={Array.isArray(data) ? data : data.trending} />
   );
 }
-function Reserve({ wide = false }: { wide?: boolean }) {
-  return (
-    <div aria-hidden className={wide ? 'av-shelf wide' : 'av-shelf'}>
-      <header />
-      <div className="av-strip">
-        {Array.from({ length: wide ? 4 : 8 }, (_, i) => (
-          <div className="av-reserve" key={i} />
-        ))}
-      </div>
-    </div>
-  );
-}
 export function HomeBelowFold({ feeds }: Props) {
   const { t } = useTranslation('common');
   return (
     <div className="av-home">
-      <Suspense fallback={<div className="av-feature" aria-busy />}>
+      <Suspense fallback={<HeroBone />}>
         <Hero feeds={feeds} />
       </Suspense>
       <div className="av-feed">
@@ -295,7 +279,7 @@ export function HomeBelowFold({ feeds }: Props) {
               },
             ].map(({ title, list, href }) => (
               <Link href={href} key={href}>
-                <Suspense fallback={<span />}>
+                <Suspense fallback={<span className="way-bone" />}>
                   <Posters source={list} />
                 </Suspense>{' '}
                 {title} ↗

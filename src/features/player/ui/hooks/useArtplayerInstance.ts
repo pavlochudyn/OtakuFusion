@@ -168,6 +168,7 @@ export function useArtplayerInstance({
         scheduleContinueWatchingUpdate,
         attachPlaybackProgressHandlers,
         resumeTargetSeconds: resumePositionSeconds,
+        malId: animeInfo?.mal_id,
         animeTitle: animeInfo?.title,
         episodeNum,
         episodeTitle:
@@ -206,22 +207,10 @@ export function useArtplayerInstance({
         destroyArtplayerInstance(instanceToDestroy, container);
       }
     };
-  }, [
-    animeInfo?.title,
-    animeInfo?.anilistEpisodeTitles,
-    episodeNum,
-    streamBootKey,
-    streamUrl,
-    streamInfo,
-    subtitles,
-    thumbnail,
-    resumePositionSeconds,
-    userPausedRef,
-    attachEpisodeEndedHandler,
-    attachPlaybackSurfaceOnReady,
-    scheduleContinueWatchingUpdate,
-    attachPlaybackProgressHandlers,
-  ]);
+    // Mount inputs are a snapshot. The boot key compares playable data by value;
+    // metadata and callback identity changes must not destroy a running video.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localAnimeId, streamBootKey]);
 
   return { artRef };
 }

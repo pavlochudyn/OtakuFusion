@@ -31,6 +31,7 @@ export interface MountArtplayerInstanceParams {
   scheduleContinueWatchingUpdate?: () => void;
   attachPlaybackProgressHandlers?: (art: Artplayer) => void;
   resumeTargetSeconds?: number;
+  malId?: number | null;
   animeTitle?: string | null;
   episodeNum?: number | null;
   episodeTitle?: string | null;
@@ -57,6 +58,7 @@ export function mountArtplayerInstance({
   scheduleContinueWatchingUpdate,
   attachPlaybackProgressHandlers,
   resumeTargetSeconds,
+  malId,
   animeTitle,
   episodeNum,
   episodeTitle,
@@ -135,7 +137,6 @@ export function mountArtplayerInstance({
       artRef,
       subtitles,
       streamLang,
-      streamInfo?.skipSegments,
       streamInfo,
       streamUrl,
       resumeTargetSeconds
@@ -145,7 +146,12 @@ export function mountArtplayerInstance({
       episodeLabel: formatNowPlayingEpisode(episodeNum, episodeTitle),
     });
     attachStreamQualityMenu(art, streamInfo ?? null, streamUrl);
-    attachArtplayerSkipSegmentsOnReady(art, streamInfo?.skipSegments);
+    attachArtplayerSkipSegmentsOnReady(
+      art,
+      streamInfo?.skipSegments,
+      malId,
+      episodeNum
+    );
     hlsRuntime.attachQualityPersistenceOnReady(art);
     scheduleContinueWatchingUpdate?.();
     attachPlaybackProgressHandlers?.(art);

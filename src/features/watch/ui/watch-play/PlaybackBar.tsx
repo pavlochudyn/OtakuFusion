@@ -1,11 +1,10 @@
 'use client';
-import { isMissingAudio } from '../../hooks/watchResolveRetry';
 import { StudioLogo } from '@/components/ui/StudioLogo';
 import { WaySelect } from '@/components/ui/WaySelect';
 import { groupDubs, dubKey } from '../../lib/dub-groups';
 
 import { WatchPlayShareButton } from './WatchPlayShareButton';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Monitor,
@@ -23,13 +22,11 @@ import './PlaybackBar.scss';
 export function PlaybackBar({
   onEpisode,
   beforeSwitch,
-  loading,
   embedded,
   embeddedAvailable,
   results,
 }: {
   beforeSwitch: () => void;
-  loading: boolean;
   embeddedAvailable: { ja: boolean; en: boolean };
   embedded: (lang: 'ja' | 'en', apply: boolean) => boolean;
   results: Record<string, 'playing' | 'failed'>;
@@ -70,50 +67,35 @@ export function PlaybackBar({
       (token) =>
         results[JSON.stringify([animeId, watch.episodeId, lang, token])]
     );
-    const currentResult =
-      results[
-        JSON.stringify([
-          animeId,
-          watch.episodeId,
-          lang,
-          lang === 'uk' ? watch.selectedDubToken : null,
-        ])
-      ];
-    function health() {
-      if (active && watch.buffering) return 'pending';
-      if (
-        active &&
-        !watch.streamUrl &&
-        isMissingAudio(watch.streamErrorCode ?? '')
-      )
-        return 'missing';
-      if (
-        active &&
-        (watch.streamOverlayMessage || showErrorBlock) &&
-        !watch.streamUrl
-      )
-        return 'failed';
-      if (active && currentResult === 'failed') return 'failed';
-      if (active && loading) return 'pending';
-      if (active && currentResult === 'playing') return 'playing';
-      if (active && watch.streamUrl) return 'ready';
-      if (!eligible) return 'missing';
-      if (prepared) return prepared;
-      if (history.includes('playing')) return 'playing';
-      if (history.length && history.every((v) => v === 'failed'))
-        return 'failed';
-      return 'listed';
-    }
-    const status = health();
-    const state: 'playing' | 'failed' | 'pending' | 'listed' =
-      status === 'ready' ? 'playing' : status === 'missing' ? 'failed' : status;
+    const broken = active
+      ? results[
+          JSON.stringify([
+            animeId,
+            watch.episodeId,
+            lang,
+            lang === 'uk' ? watch.selectedDubToken : null,
+          ])
+        ] === 'failed'
+      : history.every((v) => v === 'failed');
+    const available = active
+      ? !!watch.streamUrl &&
+        !watch.streamOverlayMessage &&
+        !showErrorBlock &&
+        !broken
+      : eligible &&
+        !broken &&
+        (prepared === 'ready' ||
+          (prepared !== 'failed' && history.includes('playing')));
     return {
       value,
       label,
       icon: <span className="way-lang">{lang.toUpperCase()}</span>,
-      disabled: !eligible,
-      state,
-      note: t(`player.${status}`),
+      eligible,
+      available,
+      active,
+      prepared,
+      state: 'playing' as const,
+      note: t('player.ready'),
     };
   };
   const counts = useMemo(() => {
@@ -159,6 +141,32 @@ export function PlaybackBar({
           ),
         ]),
   ];
+  const confirmed = tracks.filter((t) => t.available);
+  const candidates = tracks
+    .filter((t) => !t.active && t.eligible && !t.available && !t.prepared)
+    .map((t) => t.value);
+  const batch = JSON.stringify(candidates);
+  const selection = useRef(0);
+  const scope = JSON.stringify([animeId, watch.episodeId, selected]);
+  useEffect(
+    () => () => {
+      selection.current++;
+    },
+    [scope]
+  );
+  const prepareMenu = watch.prepareMenu;
+  useEffect(() => {
+    if (!watch.buffering && batch !== '[]')
+      prepareMenu(JSON.parse(batch), !confirmed.length);
+  }, [watch.buffering, batch, prepareMenu, confirmed.length]);
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden && !watch.buffering && batch !== '[]')
+        prepareMenu(JSON.parse(batch));
+    };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [batch, prepareMenu, watch.buffering]);
   const toggle = (
     <button
       type="button"
@@ -219,36 +227,23 @@ export function PlaybackBar({
             icon={<Mic2 />}
             className="av-team"
             label={t('player.audio')}
-            value={selected}
-            options={tracks}
-            previewScope={JSON.stringify([animeId, watch.episodeId])}
-            onClose={watch.stopMenu}
-            onOpen={() =>
-              watch.prepareMenu(
-                tracks
-                  .filter(
-                    ({ value, disabled }) =>
-                      !disabled &&
-                      value !== selected &&
-                      !(
-                        (value === 'ja' || value === 'en') &&
-                        embedded(value, false)
-                      )
-                  )
-                  .map((item) => item.value)
-              )
+            fallbackLabel={
+              watch.buffering
+                ? tracks.find((track) => track.active)?.label
+                : undefined
             }
-            onPreview={(key) => {
-              if ((key === 'ja' || key === 'en') && embedded(key, false))
-                return;
-              if (key === 'ja' || key === 'en' || key === 'uk')
-                watch.prepareAudio(key);
-              else if (key.startsWith('uk:'))
-                watch.prepareAudio('uk', key.slice(3));
-            }}
-            onChange={(key) => {
+            value={selected}
+            options={confirmed}
+            onOpen={() => watch.prepareMenu(candidates, true)}
+            onChange={async (key) => {
+              const request = ++selection.current;
               if (key === selected) return;
               if ((key === 'ja' || key === 'en') && embedded(key, true)) return;
+              const ok = await watch.prepareAudio(
+                key === 'ja' || key === 'en' ? key : 'uk',
+                key.startsWith('uk:') ? key.slice(3) : undefined
+              );
+              if (!ok || request !== selection.current) return;
               beforeSwitch();
               if (key === 'ja' || key === 'en' || key === 'uk')
                 watch.setPlaybackAudio(key);

@@ -1,5 +1,3 @@
-import type { WatchProbeConfig } from '@/lib/watchResolveProbe';
-
 export type WatchLang = 'sub' | 'dub';
 
 export type WatchResolveStreamProvider = 'hikka';

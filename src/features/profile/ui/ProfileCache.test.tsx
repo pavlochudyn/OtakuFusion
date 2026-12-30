@@ -45,7 +45,13 @@ it('retains the exact DOM and form state across routes, clears it for another ac
     expect(input.value).toBe('Bleach');
     await show('lists');
     expect(element.querySelector('input')).toBe(input);
-    owner = 'second';
+    await show('stats')
+await show('history')
+await show('favorites')
+await show('lists',false)
+expect(element.textContent).toBe('pending')
+await show('lists')
+owner = 'second';
     await show('lists', false);
     expect(element.textContent).toBe('pending');
     await show('lists');

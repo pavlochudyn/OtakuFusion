@@ -74,7 +74,7 @@ export function Footer() {
       <div className="footer__content">
         <div className="footer__contacts">
           <Link className="footer__brand" href="/" aria-label={WEBSITE_NAME}>
-            <WayLogo lazy />
+            <WayLogo />
           </Link>
           <div className="footer__information">
             {showSupport && (

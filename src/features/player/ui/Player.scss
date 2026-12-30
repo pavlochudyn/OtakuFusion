@@ -1,5 +1,6 @@
 @use '../../../style/motion' as motion;
 .art-video-player {
+  font-family: var(--of-font-sans);
   --art-loaded-color: rgb(255 255 255 / 0.42);
   --art-theme: var(--of-accent);
   --of-control-size: clamp(36px, 4.8vw, 44px);
@@ -403,7 +404,7 @@
   white-space: nowrap;
   line-height: 1.2;
   font-size: clamp(0.75rem, 1.1vw, 0.9375rem);
-  font-weight: 500;
+  font-weight: 400;
   color: rgb(255 255 255 / 0.92);
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.65);
 }
@@ -788,15 +789,11 @@
 
 .otakufusion-player-logo__brand {
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.1;
   color: var(--color-brand-text-primary, #fff);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--of-font-sans);
 }
 
 .otakufusion-player-logo__brand-accent {
@@ -809,7 +806,7 @@
   align-items: center;
   gap: 5px;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.03em;
   color: var(--color-brand-text-secondary, #dadada);
 }
@@ -875,61 +872,96 @@
   pointer-events: none;
 }
 
-.of-skip-segment__btn {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 10px 16px 10px 18px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 999px;
-  background: rgb(16 16 18 / 0.82);
-  color: #fff;
-  font-family: var(--font-sans, system-ui, sans-serif);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 0.45),
-    0 0 0 1px rgb(255 255 255 / 0.03) inset;
-  backdrop-filter: blur(16px);
-  transition:
-    background 0.16s ease,
-    border-color 0.16s ease,
-    transform 0.16s ease;
+.art-video-player {
+  [data-segment='intro'] {
+    --segment: #b69aff;
+  }
+  [data-segment='outro'] {
+    --segment: #64dfed;
+  }
+  .art-chapter[data-segment] .art-chapter-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--segment);
+    opacity: 0.85;
+    box-shadow:
+      inset 2px 0 #111629,
+      inset -2px 0 #111629;
+  }
+  .art-chapter[data-segment] {
+    position: relative;
+  }
+  .art-chapter[data-segment]::before {
+    content: '';
+    position: absolute;
+    inset: -1px 2px;
+    background: var(--segment);
+    border-radius: 3px;
+  }
+  &.artplayer-plugin-chapter .art-chapter-title {
+    top: -66px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    color: white;
+    background: #101524ec;
+    border: 1px solid #ffffff24;
+    font: 600 12px/1.35 var(--of-font-sans);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .of-skip-segment__btn {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    text-align: left;
+    gap: 2px 12px;
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 9px 14px;
+    border: 1px solid color-mix(in srgb, var(--segment) 46%, transparent);
+    border-radius: 14px;
+    color: #fff;
+    background:
+      linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--segment) 19%, transparent),
+        transparent
+      ),
+      #101424ce;
+    backdrop-filter: blur(16px);
+    font: 600 14px/1.3 var(--of-font-sans);
+    small {
+      font-size: 11px;
+      color: #e3e7fb;
+      font-variant-numeric: tabular-nums;
+    }
+    svg {
+      grid-column: 2;
+      grid-row: 1/3;
+      color: var(--segment);
+    }
+    &:hover,
+    &:focus-visible {
+      border-color: var(--segment);
+      background-color: #13182cef;
+    }
+  }
+  &.art-control-show .art-layer-skipIntroOutro {
+    bottom: calc(var(--of-up-next-bottom, 84px) + 8px);
+  }
+  &:has(.of-tracks-panel:not([hidden])) .art-layer-skipIntroOutro {
+    visibility: hidden;
+  }
 }
-
-.of-skip-segment__icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  opacity: 0.88;
-}
-
-.of-skip-segment__btn:hover,
-.of-skip-segment__btn:focus-visible {
-  background: rgb(28 28 32 / 0.92);
-  border-color: rgb(244 117 33 / 0.42);
-}
-
-.of-skip-segment__btn:focus-visible {
-  outline: 2px solid var(--art-theme, #f47521);
-  outline-offset: 2px;
-}
-
-.of-skip-segment__btn:active {
-  transform: scale(0.98);
-}
-
-.art-video-player.art-control-show .art-layer-skipIntroOutro {
-  bottom: calc(var(--of-up-next-bottom, 84px) + 8px);
-}
-
-.art-video-player.of-skip-hover.art-control-show .art-progress {
-  opacity: 0 !important;
-  pointer-events: none !important;
+@include motion.enabled {
+  .of-skip-segment__btn {
+    animation: way-enter 180ms ease-out;
+    transition:
+      background-color 0.18s,
+      border-color 0.18s;
+  }
 }
 
 /* Mobile: keep controls above custom touch layers (play / seek zones). */
@@ -1089,5 +1121,94 @@
     min-height: 32px;
     padding: 6px 12px;
     font-size: 0.8125rem;
+  }
+}
+
+.art-video-player canvas.way-upscale {
+  // Match Artplayer video stacking, below controls and subtitles.
+  z-index: 10;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.art-video-player .of-tracks-panel {
+  [data-upscale-note]:not([hidden]) {
+    display: block;
+    color: var(--of-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 6px 5px 0;
+  }
+}
+
+.art-video-player {
+  .of-tracks-panel [data-compare] {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px;
+    border-radius: 9px;
+    background: var(--of-fill);
+    color: var(--of-text);
+    font: 600 12px/1.35 var(--of-font-sans);
+    &:hover {
+      background: var(--of-fill-hover);
+    }
+    &[aria-pressed='true'] {
+      background: var(--way-action);
+      color: white;
+    }
+  }
+  &.way-split canvas.way-upscale {
+    clip-path: inset(0 0 0 var(--split-at, 50%));
+  }
+  .way-compare {
+    position: absolute;
+    inset: 0 auto 0 var(--split-at, 50%);
+    > button {
+      position: absolute;
+      top: 36%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      touch-action: none;
+      cursor: ew-resize;
+      display: grid;
+      place-items: center;
+      height: 38px;
+      width: 38px;
+      border-radius: 50%;
+      background: #15192edb;
+      color: white;
+      border: 1px solid #ffffff80;
+      font-size: 21px;
+    }
+    width: 1px;
+    z-index: 55;
+    pointer-events: none;
+    background: #ffffffa8;
+    &::before,
+    &::after {
+      position: absolute;
+      top: 10%;
+      white-space: nowrap;
+      padding: 5px 10px;
+      font: 600 13px/1.4 var(--of-font-sans);
+      border-radius: 8px;
+      color: white;
+      background: #101425d9;
+    }
+    &::before {
+      content: attr(data-original);
+      right: 10px;
+    }
+    &::after {
+      content: 'Anime4K ×2';
+      left: 10px;
+      background: #5037a3df;
+    }
   }
 }

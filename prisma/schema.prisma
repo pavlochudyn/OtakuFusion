@@ -47,6 +47,7 @@ model User {
   subscriptions    AnimeSubscription[]
   notices          EpisodeNotice[]
   progress         EpisodeProgress[]
+  receipts ProgressReceipt[]
 }
 
 model Account {
@@ -87,6 +88,7 @@ model VerificationToken {
 }
 
 model UserAnimeStatus {
+  retryAt DateTime?
   progress Int @default(0)
   score Int @default(0)
   dirtyStatus Boolean @default(false)
@@ -150,4 +152,28 @@ model AchievementLevel {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, badge, level])
+}
+
+model ProgressReceipt {
+  userId String
+  eventId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId,eventId])
+  @@index([createdAt])
+}
+
+model Discussion {
+  id String @id
+  animeId String
+  owner String
+  author String
+  body String
+  spoiler Boolean
+  rating Int?
+  created DateTime @default(now())
+  votes Json @default("{}")
+  @@index([animeId, created, id])
+  @@index([owner, created])
+  @@index([spoiler, created])
 }

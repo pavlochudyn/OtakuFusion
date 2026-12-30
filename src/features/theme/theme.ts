@@ -36,4 +36,4 @@ export function applyAppTheme(theme: AppTheme, root: HTMLElement = document.docu
 
 const THEME_BOOTSTRAP_ALLOWED = APP_THEMES.map((id) => JSON.stringify(id)).join(',');
 
-export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var allowed=[${THEME_BOOTSTRAP_ALLOWED}];var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(allowed.indexOf(t)<0)t=${JSON.stringify(DEFAULT_THEME)};var r=document.documentElement;r.setAttribute('data-theme',t);r.classList.add('dark');var l=localStorage.getItem('otakufusion:locale');if(l==='en'||l==='uk'||l==='de')r.lang=l;}catch(e){}})();`;
+export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var allowed=[${THEME_BOOTSTRAP_ALLOWED}];var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(allowed.indexOf(t)<0)t=${JSON.stringify(DEFAULT_THEME)};var r=document.documentElement;r.setAttribute('data-theme',t);r.classList.add('dark');var l=localStorage.getItem('otakufusion:locale');if(l==='en'||l==='uk'||l==='de')r.lang=l;if(sessionStorage.getItem('way:resume-row')==='1')r.dataset.resumeRow='1';}catch(e){}})();`;
