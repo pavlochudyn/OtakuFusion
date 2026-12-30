@@ -2,9 +2,15 @@ import { randomInt, createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';
+import { emailEnabled } from './email-enabled';
 import { sameOrigin, limited } from './limit';
 export async function verify(req: Request, send: boolean) {
   if (!sameOrigin(req)) return new Response(null, { status: 403 });
+  if (!emailEnabled())
+    return Response.json(
+      { message: 'Email verification is not available' },
+      { status: 503 }
+    );
   const user = await getUserFromRequest();
   if (!user?.email) return new Response(null, { status: 401 });
   if (limited(req, 'verify:' + user.id, send ? 1 : 6))

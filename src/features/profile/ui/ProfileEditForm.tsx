@@ -41,7 +41,7 @@ export function ProfileEditForm() {
         <h2 className="profile-edit__title">{t('profile.editTitle')}</h2>
       </div>
 
-      {user.email && !user.isVerified ? (
+      {user.canVerifyEmail && user.email && !user.isVerified ? (
         <ProfileEditVerifyBanner
           onVerify={() =>
             router.push(
@@ -85,6 +85,7 @@ export function ProfileEditForm() {
             <ProfileEditAccountSection
               email={user.email}
               isVerified={user.isVerified}
+              canVerifyEmail={user.canVerifyEmail}
               role={user.role}
             />
             <PublicSettings />

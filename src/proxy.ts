@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { auth } from '@/auth';
 import { privateNames } from '@/features/auth/way-schema';
-import { sameOrigin, limited } from '@/server/auth/limit';
+import { sameOrigin, limitedVisitor } from '@/server/auth/limit';
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (pathname.startsWith('/api/')) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !sameOrigin(req))
       return new Response(null, { status: 403 });
-    if (pathname.includes('change-password') && limited(req, 'change', 8))
+    if (pathname.includes('change-password') && limitedVisitor(req, 'change', 8))
       return new Response(null, { status: 429 });
     return NextResponse.next();
   }

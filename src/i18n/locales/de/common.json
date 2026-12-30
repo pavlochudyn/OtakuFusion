@@ -16,7 +16,7 @@
     "random": "Zufälliger Anime",
     "catalog": "Katalog",
     "favorites": "Favoriten",
-    "about": "Über Way",
+    "about": "Über Aniway",
     "privacy": "Datenschutz",
     "signIn": "Anmelden",
     "find": "Anime suchen",
@@ -154,19 +154,19 @@
     "loadError": "Titel konnten nicht geladen werden.",
     "movies": {
       "title": "Filme",
-      "description": "Way · Katalog"
+      "description": "Aniway · Katalog"
     },
     "tv": {
       "title": "Serien",
-      "description": "Way · Katalog"
+      "description": "Aniway · Katalog"
     },
     "upcoming": {
       "title": "Demnächst",
-      "description": "Way · Katalog"
+      "description": "Aniway · Katalog"
     },
     "top": {
       "title": "Bestbewertet",
-      "description": "Way · Katalog"
+      "description": "Aniway · Katalog"
     }
   },
   "home": {
@@ -295,7 +295,7 @@
     "relativeYears_one": "vor {{count}} Jahr",
     "relativeYears_other": "vor {{count}} Jahren",
     "editTitle": "Profil bearbeiten",
-    "editSubtitle": "So wirst du auf Way angezeigt — Avatar und Anzeigename.",
+    "editSubtitle": "So wirst du auf Aniway angezeigt — Avatar und Anzeigename.",
     "publicIdentity": "Öffentliches Profil",
     "customPhoto": "Eigenes Foto",
     "chooseAvatar": "Avatar wählen",
@@ -353,7 +353,7 @@
     "passwordUpdated": "Passwort erfolgreich aktualisiert.",
     "passwordUpdateFailed": "Passwort konnte nicht aktualisiert werden.",
     "securityTips": "Sicherheitstipps",
-    "securityHint": "Halte dein Way-Konto sicher.",
+    "securityHint": "Halte dein Aniway-Konto sicher.",
     "tipReuse": "Kein Passwort verwenden, das du woanders schon nutzt.",
     "tipShared": "Passwort ändern, wenn du dich auf einem geteilten Gerät anmeldest.",
     "tipVerify": "E-Mail bestätigen, um den Zugang später wiederherstellen zu können.",
@@ -446,9 +446,9 @@
     "playerLoadHint": "Beim Laden des Players ist etwas schiefgelaufen.",
     "titleLoadHint": "Beim Laden der Serienseite ist etwas schiefgelaufen.",
     "loadingSeries": "Serie wird geladen",
-    "documentTitleUkrainian": "{{title}} auf Ukrainisch (Dub) kostenlos auf {{site}} ansehen",
-    "documentTitleSubDub": "{{title}} Sub/Dub kostenlos auf {{site}} ansehen",
-    "documentTitleHome": "{{site}} | Kostenloses Anime-Streaming"
+    "documentTitleUkrainian": "{{title}} · {{site}}",
+    "documentTitleSubDub": "{{title}} · {{site}}",
+    "documentTitleHome": "{{site}} — Portfolio-Demo"
   },
   "player": {
     "missingAudio": "Ton nicht verfügbar · {{language}}",
@@ -508,8 +508,8 @@
     "homeAria": "Zur Startseite zurück"
   },
   "about": {
-    "title": "Über Way",
-    "intro": "Way ist ein persönliches Portfolio-Projekt von Pavlo Chudyn. Es zeigt eine moderne Web-App: Anime-Katalog, HLS-Player, Konten und Oberflächeneinstellungen. Es ist kein kommerzieller Streaming-Dienst.",
+    "title": "Über Aniway",
+    "intro": "Aniway ist ein persönliches Portfolio-Projekt von Pavlo Chudyn. Es zeigt eine moderne Web-App: Anime-Katalog, HLS-Player, Konten und Oberflächeneinstellungen. Es ist kein kommerzieller Streaming-Dienst.",
     "s1Title": "1. Was diese Seite ist",
     "s1Text": "Die Seite ist eine technische Demo. Katalog-Metadaten kommen von öffentlichen APIs. Wiedergabe, soweit verfügbar, wird über Drittquellen aufgelöst, damit der Player sichtbar funktioniert. Der Autor verkauft keinen Zugang, betreibt die Seite nicht gewinnorientiert und beansprucht kein Recht an Serien, Video, Untertiteln oder Artwork.",
     "s2Title": "2. Wie man sie lesen soll",
@@ -529,7 +529,7 @@
     "title": "Datenschutz",
     "effective": "Gültig ab:",
     "effectiveDate": "Dezember 2026",
-    "intro": "Way ist ein persönliches Portfolio- und Bildungsprojekt von Pavlo Chudyn. Es zeigt Engineering (UI, APIs, Integrationen). Die Seite wird nicht monetarisiert, nicht als Streaming-Dienst verkauft und nicht für unrechtmäßige Verbreitung betrieben. Sie kann unvollständig, experimentell oder offline sein. Diese Richtlinie beschreibt Datenschutz in genau diesem Rahmen.",
+    "intro": "Aniway ist ein persönliches Portfolio- und Bildungsprojekt von Pavlo Chudyn. Es zeigt Engineering (UI, APIs, Integrationen). Die Seite wird nicht monetarisiert, nicht als Streaming-Dienst verkauft und nicht für unrechtmäßige Verbreitung betrieben. Sie kann unvollständig, experimentell oder offline sein. Diese Richtlinie beschreibt Datenschutz in genau diesem Rahmen.",
     "s1Title": "1. Was dieses Projekt ist (und nicht ist)",
     "s1i1": "Nur persönliches Portfolio und Lernen. Der Autor monetarisiert die Seite nicht, verkauft keine Abos und betreibt sie nicht für unrechtmäßige Verbreitung.",
     "s1i2": "Keine Garantie für Verfügbarkeit, Metadaten-Genauigkeit oder Eignung für einen bestimmten Zweck.",
@@ -628,7 +628,7 @@
     "catalog": "Nach Genre und Jahr suchen",
     "library": "Merkliste und Verlauf",
     "teams": "Synchronteams entdecken",
-    "about": "Über Way",
+    "about": "Über Aniway",
     "privacy": "Wie wir Daten verarbeiten",
     "heading": "Anime-Katalog",
     "filters": "Filter",

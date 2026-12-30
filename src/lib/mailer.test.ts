@@ -9,5 +9,5 @@ it('renders verification mail locally without SMTP', async () => {
     html: buildVerificationEmailHtml('123456'),
   });
   expect(String(info.message)).toContain('123456');
-  expect(String(info.message)).toContain('Way');
+  expect(String(info.message)).toContain('Aniway');
 });

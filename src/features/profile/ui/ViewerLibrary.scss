@@ -3,7 +3,8 @@
   max-width: 1512px;
   margin: 0 auto;
   padding: 102px 24px 64px;
-  min-height: 70vh;
+  // Keep the footer below the fold when a long skeleton becomes a short state.
+  min-height: 100svh;
   &.embedded {
     padding: 0;
     min-height: 25vh;

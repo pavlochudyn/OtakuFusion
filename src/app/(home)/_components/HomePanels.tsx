@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { PanelBone, TalkBones } from './HomeSkeleton';
 import { SlideArt } from '@/components/ui/SlideArt';
-import Image from 'next/image';
+import { RemoteImage } from '@/components/ui/RemoteImage';
 import { Shuffle, ArrowRight, MessageSquare, CalendarDays } from 'lucide-react';
 import type { HomeFeeds } from '@/server/home';
 interface Comment {
@@ -70,7 +70,7 @@ function TalkLinks({ source }: Props) {
           href={'/watch/' + x.id + '#discussion'}
         >
           {x.poster && (
-            <Image width={34} height={46} src={x.poster} alt="" unoptimized />
+            <RemoteImage width={34} height={46} src={x.poster} alt="" />
           )}
           {x.title}
           <ArrowRight size={16} />

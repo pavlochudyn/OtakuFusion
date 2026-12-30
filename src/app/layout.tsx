@@ -14,14 +14,11 @@ import { I18nProvider } from '@/i18n/I18nProvider';
 import type { Viewport } from 'next';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { AuthQueryBridge } from '@/components/providers/auth-query-bridge';
+import { getSiteMetadataUrl } from '@/lib/site-metadata-url';
 import { Analytics } from '@vercel/analytics/react';
 
 /** Do not import `@/lib/env` in root layout — `EnvSchema.parse` fails on `next build` without all secrets on Vercel. */
-const siteUrl =
-  (typeof process.env.NEXT_PUBLIC_SITE_URL === 'string' &&
-  process.env.NEXT_PUBLIC_SITE_URL.trim()
-    ? process.env.NEXT_PUBLIC_SITE_URL.trim().replace(/\/+$/, '')
-    : null) ?? 'https://otakufusion.com';
+const siteUrl = getSiteMetadataUrl();
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -35,28 +32,28 @@ export const viewport: Viewport = {
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: 'Way',
+  applicationName: 'Aniway',
   title: {
-    default: 'Way — Portfolio demo',
-    template: '%s · Way',
+    default: 'Aniway — Portfolio demo',
+    template: '%s · Aniway',
   },
   description:
     'Personal portfolio demo of an anime catalog, HLS player, and accounts. Not a commercial streaming service. Third-party media stays with its owners.',
-  keywords: ['Way', 'portfolio', 'Next.js', 'HLS player', 'anime catalog demo'],
+  keywords: ['Aniway', 'portfolio', 'Next.js', 'HLS player', 'anime catalog demo'],
   authors: [{ name: 'Pavlo Chudyn', url: 'https://github.com/pavlochudyn' }],
   creator: 'Pavlo Chudyn',
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: siteUrl,
-    siteName: 'Way',
-    title: 'Way — Portfolio demo',
+    siteName: 'Aniway',
+    title: 'Aniway — Portfolio demo',
     description:
       'Personal portfolio demo of an anime catalog, HLS player, and accounts. Not a commercial streaming service.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Way — Portfolio demo',
+    title: 'Aniway — Portfolio demo',
     description: 'Personal portfolio demo. Not a commercial streaming service.',
   },
   robots: {

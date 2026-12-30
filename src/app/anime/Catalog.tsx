@@ -58,7 +58,7 @@ export function Catalog({ params: current, results }: CatalogProps) {
   const name = (v: string) => t('browse.' + v, { defaultValue: v });
   return (
     <div className="av-catalog">
-      <Link href="/">Way</Link>　›　{t('nav.anime')}
+      <Link href="/">Aniway</Link>　›　{t('nav.anime')}
       <h1>{t('audit.heading')}</h1>
       <button
         className="filter-toggle"

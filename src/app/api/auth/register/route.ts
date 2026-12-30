@@ -1,5 +1,6 @@
 import { register } from '@/features/auth/way-schema';
-import { limited, sameOrigin } from '@/server/auth/limit';
+import { clientIp, limitedVisitor, sameOrigin } from '@/server/auth/limit';
+import { overSharedLimit } from '@/server/auth/shared-limit';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
@@ -9,7 +10,11 @@ export async function POST(req: Request) {
   if (Number(req.headers.get('content-length')) > 8192)
     return new Response(null, { status: 413 });
   if (!sameOrigin(req)) return new Response(null, { status: 403 });
-  if (limited(req, 'register', 6))
+  const ip = clientIp(req);
+  if (
+    limitedVisitor(req, 'register', 6) ||
+    (ip && (await overSharedLimit('register', ip, 6)))
+  )
     return Response.json(
       { message: 'Too many attempts. Please wait a minute.' },
       { status: 429 }

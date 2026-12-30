@@ -12,6 +12,8 @@ export interface AuthUser {
   bio?: string | null;
   anilistId?:string | null;
   isVerified: boolean;
+  /** False while the server has no mailbox to send codes from. */
+  canVerifyEmail?: boolean;
 }
 
 export interface AuthContextType {

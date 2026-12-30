@@ -48,10 +48,12 @@ body:has(.av-watch) {
     inset: 0 0 auto;
     z-index: -1;
     height: clamp(390px, 36vw, 660px);
-    background-size: cover;
-    background-position: center 36%;
     opacity: 0.77;
     mask-image: linear-gradient(black, transparent 95%);
+  }
+  .av-sky img {
+    object-fit: cover;
+    object-position: center 36%;
   }
   .av-sky:after {
     content: '';

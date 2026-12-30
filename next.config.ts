@@ -2,6 +2,24 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
 
+const isDev = process.env.NODE_ENV === 'development';
+// Static pages cannot carry a per-request nonce, so inline scripts stay allowed.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data: https:",
+  "font-src 'self' data:",
+  `connect-src 'self' blob: data: https:${isDev ? ' ws:' : ''}`,
+  "media-src 'self' blob: https:",
+  "worker-src 'self' blob:",
+  'frame-src https://www.youtube-nocookie.com',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
 const nextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -9,6 +27,7 @@ const nextConfig = {
       {
         source: '/:path*',
         headers: [
+          { key: 'Content-Security-Policy', value: contentSecurityPolicy },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -76,6 +95,8 @@ const nextConfig = {
     ],
     qualities: [52, 55, 58, 60, 62, 65, 68, 70, 72, 75, 80, 82, 85, 90, 92, 95],
     formats: ['image/avif', 'image/webp'],
+    // Catalog art URLs are content-addressed, so keep resized copies for 30 days.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     unoptimized:
       process.env.NEXT_IMAGE_UNOPTIMIZED === 'true' ||
       (process.env.NODE_ENV === 'development' &&

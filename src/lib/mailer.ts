@@ -56,7 +56,7 @@ export function buildVerificationEmailHtml(code: string) {
     ">
 
       <div style="text-align: center; margin-bottom: 24px;">
-        <img src="https://gachiakuta-anime.com/assets/img/chara/chara_list/chara_list_21.png" alt="Way" width="50" style="opacity: 0.9;" />
+        <img src="https://gachiakuta-anime.com/assets/img/chara/chara_list/chara_list_21.png" alt="Aniway" width="50" style="opacity: 0.9;" />
       </div>
 
       <h2 style="
@@ -76,7 +76,7 @@ export function buildVerificationEmailHtml(code: string) {
         color: #c7c7c7;
         margin-bottom: 24px;
       ">
-        Use the verification code below to complete your registration on <strong>Way</strong>.
+        Use the verification code below to complete your registration on <strong>Aniway</strong>.
       </p>
 
       <div style="
@@ -120,7 +120,7 @@ export function buildVerificationEmailHtml(code: string) {
         line-height: 1.5;
       ">
         If you didn’t request this email, you can safely ignore it.<br/>
-        This message was sent automatically by Way.
+        This message was sent automatically by Aniway.
       </p>
 
     </div>
@@ -131,9 +131,9 @@ export function buildVerificationEmailHtml(code: string) {
 export async function sendVerificationEmail(email: string, code: string) {
   const smtp = await ensureTransporterReady();
   const mail = {
-    from: `"Way" <${env.SMTP_USER}>`,
+    from: `"Aniway" <${env.SMTP_USER}>`,
     to: email,
-    subject: 'Your Way verification code',
+    subject: 'Your Aniway verification code',
     html: buildVerificationEmailHtml(code),
   };
 

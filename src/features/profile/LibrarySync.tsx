@@ -46,7 +46,7 @@ export function LibrarySync() {
         setMessage(
           row.title +
             ' updated on ' +
-            (direction === 'import' ? 'Way.' : 'AniList.')
+            (direction === 'import' ? 'Aniway.' : 'AniList.')
         );
         if (direction === 'import') {
           void client.invalidateQueries({ queryKey: ['shelf'] });
@@ -106,7 +106,7 @@ export function LibrarySync() {
                   {row.title} ↗
                 </a>
                 <p>
-                  Way · {row.way ? labels[row.way] : '—'} / AniList ·{' '}
+                  Aniway · {row.way ? labels[row.way] : '—'} / AniList ·{' '}
                   {row.remote === 'REPEATING'
                     ? 'Rewatching'
                     : row.remote
@@ -119,7 +119,7 @@ export function LibrarySync() {
                     disabled={busy}
                     onClick={() => request(row, 'import')}
                   >
-                    Use on Way
+                    Use on Aniway
                   </Button>
                 )}
                 {row.way && row.remote !== 'REPEATING' && (

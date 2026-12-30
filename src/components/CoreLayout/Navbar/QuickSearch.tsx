@@ -3,7 +3,7 @@ import { RetryButton } from '@/components/ui/RetryButton';
 import { matchesKind } from '@/shared/search/filter-kind';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { RemoteImage } from '@/components/ui/RemoteImage';
 import Link from 'next/link';
 import { Clock3, Search, X, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -239,13 +239,12 @@ export function QuickSearch({ onOpen }: { onOpen: () => void }) {
                 onClick={finish}
               >
                 {x.poster && (
-                  <Image
+                  <RemoteImage
                     src={x.poster}
                     width={44}
                     height={62}
                     alt=""
                     decoding="async"
-                    unoptimized
                   />
                 )}
                 <div>

@@ -1,8 +1,16 @@
-import { ViewerLibrary } from '@/features/profile/ui/ViewerLibrary';
+import { Suspense } from 'react';
+import { LibraryPanel, ViewerLibrary } from '@/features/profile/ui/ViewerLibrary';
 export const metadata = {
   title: 'Library',
   robots: { index: false, follow: false },
 };
 export default function LibraryPage() {
-  return <ViewerLibrary />;
+  // The tab is only known in the browser. Prerender the same panel so nothing jumps.
+  return (
+    <Suspense
+      fallback={<LibraryPanel embedded={false} path="/library" tab={null} />}
+    >
+      <ViewerLibrary />
+    </Suspense>
+  );
 }

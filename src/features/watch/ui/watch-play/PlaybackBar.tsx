@@ -273,7 +273,7 @@ export function PlaybackBar({
             <WatchPlayShareButton
               animeId={animeId}
               episodeId={watch.episodeId}
-              shareTitle={watch.animeInfo?.title ?? 'Way'}
+              shareTitle={watch.animeInfo?.title ?? 'Aniway'}
             />
           </div>
           {toggle}

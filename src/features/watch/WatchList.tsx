@@ -222,7 +222,7 @@ export function WatchList({ animeId }: { animeId: string }) {
         )}
       </div>
       <dialog
-        aria-label="Sign in to Way"
+        aria-label="Sign in to Aniway"
         ref={dialog}
         onClick={(e) => {
           if (e.target === e.currentTarget) dialog.current?.close();

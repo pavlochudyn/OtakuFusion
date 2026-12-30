@@ -1,5 +1,6 @@
 'use client';
-import Image from 'next/image';
+import { RemoteImage } from '@/components/ui/RemoteImage';
+import { BANNER_SIZES } from '@/shared/utils/optimizable-image';
 import { useState } from 'react';
 import './SlideArt.scss';
 
@@ -7,9 +8,11 @@ import './SlideArt.scss';
 export function SlideArt({
   src,
   priority = false,
+  sizes = BANNER_SIZES,
 }: {
   src: string;
   priority?: boolean;
+  sizes?: string;
 }) {
   const [frame, setFrame] = useState({ src, previous: '', ready: true });
   if (frame.src !== src) {
@@ -25,21 +28,21 @@ export function SlideArt({
   return (
     <>
       {frame.previous && (
-        <Image
+        <RemoteImage
           key={frame.previous}
           fill
           alt=""
-          unoptimized
+          sizes={sizes}
           loading="eager"
           src={frame.previous}
           className="way-art"
         />
       )}
-      <Image
+      <RemoteImage
         key={src}
         fill
         alt=""
-        unoptimized
+        sizes={sizes}
         src={src}
         priority={priority}
         className="way-art"

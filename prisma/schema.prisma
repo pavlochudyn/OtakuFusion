@@ -163,6 +163,14 @@ model ProgressReceipt {
   @@index([createdAt])
 }
 
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}
+
 model Discussion {
   id String @id
   animeId String

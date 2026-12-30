@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { emailEnabled } from '@/server/auth/email-enabled';
 import { prisma } from './prisma';
 export async function getUserFromRequest() {
   if (!process.env.AUTH_SECRET) return null;
@@ -25,5 +26,6 @@ export async function getUserFromRequest() {
     email: u.email ?? '',
     avatar: u.avatar ?? '',
     isVerified: !!u.emailVerified,
+    canVerifyEmail: emailEnabled(),
   };
 }

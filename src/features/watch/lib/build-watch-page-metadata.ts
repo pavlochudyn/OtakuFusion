@@ -13,8 +13,7 @@ export function buildWatchPageMetadata({
   poster,
   episodeLabel,
 }: BuildWatchPageMetadataInput): Metadata {
-  const baseTitle = episodeLabel ? `Watch ${title}${episodeLabel}` : `Watch ${title}`;
-  const pageTitle = `${baseTitle} · Sub/Dub`;
+  const pageTitle = `${title}${episodeLabel ?? ''}`;
   const trimmedDescription = description?.trim().slice(0, 200);
   const posterUrl = poster?.trim();
   const images = posterUrl

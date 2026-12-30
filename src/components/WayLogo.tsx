@@ -2,9 +2,9 @@ import Image from 'next/image';
 export function WayLogo() {
   return (
     <Image
-      src="/brand/way.svg"
-      alt="Way"
-      width={98}
+      src="/brand/aniway.svg"
+      alt="Aniway"
+      width={140}
       height={32}
       loading="eager"
       unoptimized

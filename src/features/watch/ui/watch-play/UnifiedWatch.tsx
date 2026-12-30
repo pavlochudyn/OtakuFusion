@@ -26,11 +26,19 @@ import { WatchSeriesSaveButton } from '../watch-series/WatchSeriesSaveButton';
 import { useWatchSpotlightArtwork } from '../../hooks/useWatchSpotlightArtwork';
 import { findWatchEpisode } from '../../lib/watch-play-episode-utils';
 import { watchSeriesPath } from '@/shared/utils/watch-routes';
+import { RemoteImage } from '@/components/ui/RemoteImage';
+import {
+  BANNER_SIZES,
+  backgroundImageUrl,
+} from '@/shared/utils/optimizable-image';
 import './UnifiedWatch.scss';
 
-const picture = (url?: string | null) =>
+const picture = (url: string | null | undefined, width: number) =>
   url?.startsWith('https://')
-    ? { backgroundImage: 'url(' + JSON.stringify(url) + ')' }
+    ? {
+        backgroundImage:
+          'url(' + JSON.stringify(backgroundImageUrl(url, width)) + ')',
+      }
     : {};
 export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
   const { watch, animeId } = useWatchPlay();
@@ -89,10 +97,20 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
   const overview = info.Overview?.trim() ?? '';
   return (
     <article className="av-watch">
-      <div className="av-sky" style={picture(bg)} />
+      <div className="av-sky">
+        {bg?.startsWith('https://') && (
+          <RemoteImage
+            src={bg}
+            alt=""
+            fill
+            priority
+            sizes={BANNER_SIZES}
+          />
+        )}
+      </div>
       <div className="av-wrap">
         <nav className="av-crumb">
-          <Link href="/">Way</Link>
+          <Link href="/">Aniway</Link>
           <ChevronRight />
           <Link href="/anime">{l('anime')}</Link>
           <ChevronRight />
@@ -105,7 +123,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                 role="img"
                 aria-label={title}
                 className="av-cover"
-                style={picture(a.poster)}
+                style={picture(a.poster, 256)}
               />
               <div className="av-facts">
                 {facts.map(([k, v]) =>
@@ -154,7 +172,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                     aria-current={x.id === a.id ? 'page' : undefined}
                     href={watchSeriesPath(x.id)}
                   >
-                    <i style={picture(x.poster)} />
+                    <i style={picture(x.poster, 128)} />
                     <span>{x.title}</span>
                   </Link>
                 ))}
@@ -166,7 +184,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                 <div className="av-cast">
                   {a.characters.map((c) => (
                     <div key={c.name}>
-                      <i style={picture(c.image)} />
+                      <i style={picture(c.image, 96)} />
                       {c.name}
                     </div>
                   ))}
@@ -182,7 +200,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                     className="av-season"
                     href={watchSeriesPath(x.id)}
                   >
-                    <i style={picture(x.poster)} />
+                    <i style={picture(x.poster, 128)} />
                     <span>{x.title}</span>
                   </Link>
                 ))}
@@ -191,7 +209,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
           </aside>
           <div className="av-core">
             <header className="av-summary">
-              <div className="av-mobile-poster" style={picture(a.poster)} />
+              <div className="av-mobile-poster" style={picture(a.poster, 256)} />
               <div className="av-heading">
                 <h1>{title}</h1>
                 {community && (
@@ -328,7 +346,8 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                       style={picture(
                         'https://i.ytimg.com/vi/' +
                           a.trailerId +
-                          '/hqdefault.jpg'
+                          '/hqdefault.jpg',
+                        480
                       )}
                     >
                       <Play fill="white" />
@@ -357,7 +376,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                     .map((src, i) => (
                       <button
                         key={src}
-                        style={picture(src)}
+                        style={picture(src, 256)}
                         aria-label={l('gallery') + ' ' + (i + 1)}
                         onClick={() => setFrame(src)}
                       />
@@ -373,7 +392,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                   if (e.key === 'Escape') setFrame('');
                 }}
                 onClick={() => setFrame('')}
-                style={picture(frame)}
+                style={picture(frame, 960)}
               >
                 <ImageIcon /> ×
               </button>
@@ -384,7 +403,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                 <div className="av-recs">
                   {a.recommended_data.slice(0, 6).map((x) => (
                     <Link key={x.id} href={watchSeriesPath(x.id)}>
-                      <i style={picture(x.poster)} />
+                      <i style={picture(x.poster, 128)} />
                       {x.title}
                     </Link>
                   ))}

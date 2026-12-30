@@ -1,6 +1,6 @@
 <div align="center">
 
-# OtakuFusion
+# Aniway
 
 **A modern anime streaming web app** — discovery, a custom HLS player, accounts, and multi-language UI.
 
@@ -15,13 +15,13 @@
 
 </div>
 
-![OtakuFusion — home page with spotlight hero and trending carousel](./docs/readme-banner.jpg)
+![Aniway — home page with spotlight hero and trending carousel](./docs/readme-banner.jpg)
 
 ---
 
 ## Overview
 
-OtakuFusion is a full-stack **Next.js 16** (App Router) app for browsing and watching anime.
+Aniway is a full-stack **Next.js 16** (App Router) app for browsing and watching anime.
 
 - **Metadata** comes from **AniList**. The episode list stays on that numbering.
 - **Audio** is chosen separately from the catalog: **Ukrainian** via **Hikka**, **Japanese** and **English** via **Anikoto**.
@@ -432,6 +432,6 @@ workers/
 
 <div align="center">
 
-If OtakuFusion is useful to you, consider giving the repo a **star**.
+If Aniway is useful to you, consider giving the repo a **star**.
 
 </div>

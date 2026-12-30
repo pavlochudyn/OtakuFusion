@@ -11,7 +11,7 @@ export function InfoHero({ policy = false }: { policy?: boolean }) {
   return (
     <header className="wi-hero" id="overview">
       <div>
-        <nav aria-label="Way">
+        <nav aria-label="Aniway">
           <Link href="/about" aria-current={!policy ? 'page' : undefined}>
             {t('about.title')}
           </Link>

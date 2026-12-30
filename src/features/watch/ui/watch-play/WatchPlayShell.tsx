@@ -11,7 +11,8 @@ import {
 import { setPendingPlaybackResume } from '../../lib/playback-resume-pending';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import { RemoteImage } from '@/components/ui/RemoteImage';
+import { BANNER_SIZES } from '@/shared/utils/optimizable-image';
 import { PlaybackBar } from './PlaybackBar';
 import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -272,14 +273,14 @@ export function WatchPlayShell({
             aria-label={t('watch.watchTitle', { title: seriesTitle })}
           >
             {launchArt && (
-              <Image
+              <RemoteImage
                 key={launchArt}
                 src={launchArt}
                 priority
                 onError={() =>
                   setCover(launchArt === posterUrl ? undefined : posterUrl)
                 }
-                unoptimized
+                sizes={BANNER_SIZES}
                 fill
                 alt=""
                 className="way-launch-art"

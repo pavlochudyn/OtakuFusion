@@ -8,12 +8,14 @@ import { cn } from '@/lib/utils';
 interface ProfileEditAccountSectionProps {
   email: string;
   isVerified: boolean;
+  canVerifyEmail?: boolean;
   role: string;
 }
 
 export function ProfileEditAccountSection({
   email,
   isVerified,
+  canVerifyEmail,
   role,
 }: ProfileEditAccountSectionProps) {
   const { t } = useTranslation('common');
@@ -36,11 +38,11 @@ export function ProfileEditAccountSection({
               className="h-4 w-4 shrink-0 text-zinc-100"
               title={t('profile.emailVerified')}
             />
-          ) : (
+          ) : canVerifyEmail ? (
             <span className="profile-edit__badge profile-edit__badge--warn">
               {t('profile.unverified')}
             </span>
-          )}
+          ) : null}
         </div>
       </div>
 

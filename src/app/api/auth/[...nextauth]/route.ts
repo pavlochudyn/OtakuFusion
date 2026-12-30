@@ -1,6 +1,20 @@
 import { handlers } from '@/auth';
-import { limited } from '@/server/auth/limit';
+import { clientIp, limitedVisitor } from '@/server/auth/limit';
+import { overSharedLimit } from '@/server/auth/shared-limit';
 import type { NextRequest } from 'next/server';
+async function tooManyLogins(req: NextRequest) {
+  const form = await req
+    .clone()
+    .formData()
+    .catch(() => null);
+  const identifier = String(form?.get('identifier') ?? '')
+    .trim()
+    .toLowerCase();
+  return (
+    !!identifier &&
+    overSharedLimit('login', identifier + '|' + (clientIp(req) ?? ''), 10)
+  );
+}
 async function handle(req: NextRequest) {
   const path = req.nextUrl.pathname;
   if (
@@ -39,7 +53,16 @@ async function handle(req: NextRequest) {
       : Response.redirect(url, 303);
   }
   const sensitive = path.includes('/callback/') || path.includes('/signin');
-  if (limited(req, sensitive ? 'signin' : 'session', sensitive ? 20 : 240))
+  if (
+    limitedVisitor(
+      req,
+      sensitive ? 'signin' : 'session',
+      sensitive ? 20 : 240
+    ) ||
+    (req.method === 'POST' &&
+      path.endsWith('/callback/credentials') &&
+      (await tooManyLogins(req)))
+  )
     return Response.json(
       { error: 'Too many requests' },
       { status: 429, headers: { 'Retry-After': '60' } }

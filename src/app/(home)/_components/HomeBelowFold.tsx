@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motionEnabled } from '@/components/ui/motionPreference';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
 import { SlideArt } from '@/components/ui/SlideArt';
-import Image from 'next/image';
+import { RemoteImage } from '@/components/ui/RemoteImage';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import type { HomeFeeds } from '@/server/home';
@@ -88,13 +88,13 @@ function Shelf({
           wide ? (
             <Link key={x.id} className="av-news" href={'/watch/' + x.id}>
               {x.poster && (
-                <Image
+                <RemoteImage
                   src={x.poster}
                   loading={i < 4 ? 'eager' : 'lazy'}
                   width={132}
                   height={198}
+                  sizes="264px"
                   alt=""
-                  unoptimized
                 />
               )}
               <div>
@@ -188,8 +188,7 @@ function Posters({ source }: { source: HomeFeeds['movies'] }) {
   return (
     <span>
       {list.map((x) => (
-        <Image
-          unoptimized
+        <RemoteImage
           key={x.id}
           src={x.poster}
           width={90}

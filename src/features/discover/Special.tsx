@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
 import { SlideArt } from '@/components/ui/SlideArt';
-import Image from 'next/image';
+import { RemoteImage } from '@/components/ui/RemoteImage';
 import { CalendarDays, Play, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useScheduleQuery } from '@/hooks/queries';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
@@ -181,10 +181,9 @@ export function Dates({ today }: { today: string }) {
                         href={'/watch/' + e.id}
                       >
                         {e.poster && (
-                          <Image
+                          <RemoteImage
                             src={e.poster}
                             loading={i < 4 ? 'eager' : 'lazy'}
-                            unoptimized
                             alt=""
                             width={45}
                             height={61}
@@ -253,7 +252,7 @@ export function Special({
               </Link>
             </article>
             <aside key={'poster-' + x.id} className="way-poster">
-              {x.poster && <SlideArt priority src={x.poster} />}
+              {x.poster && <SlideArt priority sizes="300px" src={x.poster} />}
             </aside>
           </div>
           <nav>

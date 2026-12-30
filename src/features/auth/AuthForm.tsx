@@ -131,7 +131,7 @@ export function AuthForm({
       onSubmit={submit}
       aria-busy={!!busy}
     >
-      <h2>{registerMode ? 'Create account' : 'Sign in to Way'}</h2>
+      <h2>{registerMode ? 'Create account' : 'Sign in to Aniway'}</h2>
       <fieldset disabled={!!busy}>
         {['Google', 'AniList'].map((x) => (
           <button
@@ -165,6 +165,12 @@ export function AuthForm({
         )}
         {registerMode &&
           field('confirm', 'Confirm password', 'password', 'new-password')}
+        {registerMode && (
+          <p className="way-auth-note">
+            Password recovery is not available yet. Keep your password safe, or
+            continue with Google or AniList.
+          </p>
+        )}
         {(errors.form || error) && (
           <small role="alert">
             {errors.form ||
