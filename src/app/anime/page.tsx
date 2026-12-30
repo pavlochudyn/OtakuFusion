@@ -4,7 +4,10 @@ import { mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { createCatalog } from '@/server/anivey/catalog';
 import { parseCatalog, localOnly } from './filters';
 import { Catalog } from './Catalog';
-export const metadata = { title: 'Anime catalog' };
+export const metadata = {
+  title: 'Anime catalog',
+  description: 'Browse anime by genre, year, format and score.',
+};
 export default async function AnimePage({
   searchParams,
 }: {

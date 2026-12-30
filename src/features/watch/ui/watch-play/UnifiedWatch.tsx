@@ -122,7 +122,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
           <span>{title}</span>
         </nav>
         <div className="av-grid">
-          <aside className="av-rail">
+          <div className="av-rail">
             <section className="av-card av-details">
               <div
                 role="img"
@@ -167,9 +167,9 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             </section>
             {seasons.length > 0 && (
               <section className="av-card">
-                <h3>
+                <h2 className="av-title">
                   {l('seasons')} <small>{seasons.length + 1}</small>
-                </h3>
+                </h2>
                 {[a, ...seasons].map((x) => (
                   <Link
                     className="av-season"
@@ -185,7 +185,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             )}
             {!!a.characters?.length && (
               <section className="av-card">
-                <h3>{l('cast')}</h3>
+                <h2 className="av-title">{l('cast')}</h2>
                 <div className="av-cast">
                   {a.characters.map((c) => (
                     <div key={c.name}>
@@ -198,7 +198,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             )}
             {!!related.length && (
               <section className="av-card">
-                <h3>{l('related')}</h3>
+                <h2 className="av-title">{l('related')}</h2>
                 {related.slice(0, 4).map((x) => (
                   <Link
                     key={x.id}
@@ -211,7 +211,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                 ))}
               </section>
             )}
-          </aside>
+          </div>
           <div className="av-core">
             <header className="av-summary">
               <div className="av-mobile-poster" style={picture(a.poster, 256)} />
@@ -262,7 +262,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             </div>
             {score != null && (
               <section className="av-card av-strip">
-                <h4>{t('watch.aniRating')}</h4>
+                <h2 className="av-label">{t('watch.aniRating')}</h2>
                 <div className="av-stars" aria-hidden="true">
                   {Array.from({ length: 10 }, (_, i) => (
                     <span key={i}>
@@ -295,11 +295,11 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             )}
             {!!teams.length && (
               <section className="av-card av-strip">
-                <h4>
+                <h2 className="av-label">
                   <Link href="/teams">
                     {options.length ? t('watch.dubTeam') : l('credits')} ↗
                   </Link>
-                </h4>
+                </h2>
                 <div className="av-voices">
                   {teams.map((name) => {
                     const matches = options.filter(
@@ -333,7 +333,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             )}
             <div className="av-extras">
               <section className="av-card">
-                <h3>{l('trailer')}</h3>
+                <h2 className="av-title">{l('trailer')}</h2>
                 {a.trailerId ? (
                   trailer ? (
                     <iframe
@@ -369,7 +369,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                 )}
               </section>
               <section className="av-card">
-                <h3>{l('gallery')}</h3>
+                <h2 className="av-title">{l('gallery')}</h2>
                 <div className="av-gallery">
                   {[
                     ...new Set([
@@ -407,7 +407,7 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
             )}
             {!!a.recommended_data.length && (
               <section className="av-card">
-                <h3>{t('watch.recommended')}</h3>
+                <h2 className="av-title">{t('watch.recommended')}</h2>
                 <div className="av-recs">
                   {a.recommended_data.slice(0, 6).map((x) => (
                     <Link key={x.id} href={watchSeriesPath(x.id)}>

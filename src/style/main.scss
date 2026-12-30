@@ -397,7 +397,7 @@ button[data-way-tip] {
 }
 // Small text links stay small. Only their tap area grows on touch screens.
 @media (pointer: coarse) {
-  .av-watch :is(.av-crumb a, .av-desc button, .av-strip h4 a),
+  .av-watch :is(.av-crumb a, .av-desc button, .av-strip h2 a),
   .av-watch a[href^='https://anilist.co/anime/'],
   .av-home header a,
   .av-ranking header a,

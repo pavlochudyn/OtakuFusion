@@ -15,6 +15,19 @@ function parseMedia(value: string | undefined): GenreMediaFilter {
   return 'all';
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ gender: string; section: string }>;
+}) {
+  const { gender, section } = await params;
+  const genre = genreFromSlug(gender);
+  const config = getGenreSectionConfig(section);
+  return config && isKnownGenre(genre)
+    ? { title: `${genre} anime · ${config.label}` }
+    : {};
+}
+
 export default async function GenreBrowsePage({
   params,
   searchParams,

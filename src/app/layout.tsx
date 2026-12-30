@@ -45,17 +45,10 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: siteUrl,
     siteName: 'Aniway',
-    title: 'Aniway — Portfolio demo',
-    description:
-      'Personal portfolio demo of an anime catalog, HLS player, and accounts. Not a commercial streaming service.',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Aniway — Portfolio demo',
-    description: 'Personal portfolio demo. Not a commercial streaming service.',
-  },
+  // Link previews reuse the title and description of each page.
+  twitter: { card: 'summary_large_image' },
   robots: {
     index: true,
     follow: true,

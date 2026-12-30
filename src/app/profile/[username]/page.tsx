@@ -9,6 +9,16 @@ import { Card } from '@/features/catalog/ui/Card/Card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import './public.scss';
 export const dynamic = 'force-dynamic';
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  const { username } = await params;
+  return /^[a-zA-Z0-9_]{3,30}$/.test(username)
+    ? { title: username, description: `Anime lists of ${username}.` }
+    : {};
+}
 export default async function PublicProfile({
   params,
   searchParams,

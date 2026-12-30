@@ -8,10 +8,10 @@ export const statuses = [
 export type Status = (typeof statuses)[number];
 export const colors = {
   WATCHING: '#10b981',
-  COMPLETED: '#3b82f6',
-  PLANNED: '#8b5cf6',
+  COMPLETED: '#60a5fa',
+  PLANNED: '#a78bfa',
   ON_HOLD: '#f59e0b',
-  DROPPED: '#ef4444',
+  DROPPED: '#f87171',
 };
 export type Snapshot = {
   score?: number;

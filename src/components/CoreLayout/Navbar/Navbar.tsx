@@ -215,7 +215,7 @@ export function Navbar() {
     );
   }
   return (
-    <nav className="navbar av-nav" ref={root}>
+    <nav className="navbar av-nav" aria-label={t('nav.menu')} ref={root}>
       {trigger('mobile')}
       <Link prefetch href="/" className="av-brand" onClick={() => set(null)}>
         <WayLogo />

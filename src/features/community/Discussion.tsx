@@ -116,10 +116,10 @@ export function Discussion({ animeId }: { animeId: string }) {
   return (
     <section className="av-card av-discussion" id="discussion">
       <header>
-        <h3>
+        <h2 className="av-title">
           <MessageCircle size={18} />
           {t('unified.discussion')} {data?.total ?? ''}
-        </h3>
+        </h2>
         {['all', 'comments', 'reviews'].map((k) => (
           <button key={k} aria-pressed={k === tab} onClick={() => switchTo(k)}>
             {t(k === 'all' ? 'nav.all' : 'community.' + k)}

@@ -5,6 +5,7 @@ import { emailEnabled } from '@/server/auth/email-enabled';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'Verify email' };
 export default function VerifyEmailPage() {
   if (!emailEnabled()) redirect('/profile/manage');
   return (

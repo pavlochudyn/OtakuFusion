@@ -224,6 +224,7 @@ function Cards({ params, results }: CatalogProps) {
   const { items, more, failed } = use(results);
   return (
     <>
+      <h2 className="sr-only">{t('nav.catalog')}</h2>
       <div className={'av-grid ' + (mode ?? 'grid')}>
         {items.map((anime, i) => (
           <Card

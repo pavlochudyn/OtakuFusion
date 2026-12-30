@@ -132,6 +132,7 @@ export function Teams({
           <p>
             {t('community.linked')} · {team.works?.total ?? '—'}
           </p>
+          <h2 className="sr-only">{t('community.titles')}</h2>
           {titles(team)}
         </>
       ) : (
@@ -140,7 +141,7 @@ export function Teams({
             <section key={x.name}>
               <Link href={'/teams?team=' + encodeURIComponent(x.name)}>
                 <StudioLogo name={x.name} size={46} />
-                <span>
+                <span role="heading" aria-level={2}>
                   {x.name}
                   <small>
                     {t('community.titles')} · {x.titles}

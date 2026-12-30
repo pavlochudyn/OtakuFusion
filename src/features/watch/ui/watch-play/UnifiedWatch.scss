@@ -200,12 +200,16 @@ body:has(.av-watch) {
     font-size: 12px;
     font-weight: 400;
   }
-  h3 {
+  h3,
+  .av-title {
     font-size: 16px;
+    line-height: 1.5;
     margin-bottom: 14px;
     font-weight: 600;
   }
-  h4 {
+  .av-label {
+    font-weight: 400;
+    line-height: 1.5;
     color: var(--av-muted);
     font-size: 11px;
     text-transform: uppercase;

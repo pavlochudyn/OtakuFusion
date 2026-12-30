@@ -2,7 +2,20 @@ import { unstable_cache } from 'next/cache';
 import { createCatalog } from '@/server/anivey/catalog';
 import { Teams } from './Teams';
 import { selectTeams } from './select-teams';
-export const metadata = { title: 'Translation teams' };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Params;
+}) {
+  const { team } = await searchParams;
+  const name = typeof team === 'string' ? team.trim().slice(0, 100) : '';
+  return name
+    ? { title: name, description: `Anime translated by ${name}.` }
+    : {
+        title: 'Translation teams',
+        description: 'Ukrainian dubbing and subtitle teams and their anime.',
+      };
+}
 // searchParams keeps the route request-specific. Cache only the public catalog rows.
 const teamList = unstable_cache(
   async (base: string) => createCatalog(base).teams(),

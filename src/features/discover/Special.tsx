@@ -253,9 +253,9 @@ export function Special({
                 {t('browse.watch')}
               </Link>
             </article>
-            <aside key={'poster-' + x.id} className="way-poster">
+            <div key={'poster-' + x.id} className="way-poster">
               {x.poster && <SlideArt priority sizes="300px" src={x.poster} />}
-            </aside>
+            </div>
           </div>
           <nav>
             {items.slice(0, 5).map((a, i) => (
@@ -365,7 +365,7 @@ export function RankingPlaceholder({ top }: { top: boolean }) {
               <i className="way-bone" />
               <i className="way-bone" />
             </article>
-            <aside className="way-poster way-bone" />
+            <div className="way-poster way-bone" />
           </div>
           <nav>
             <i style={{ height: 40 }} />

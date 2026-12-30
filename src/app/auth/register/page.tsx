@@ -1,6 +1,7 @@
 import { AuthForm } from '@/features/auth/AuthForm';
 import { emailEnabled } from '@/server/auth/email-enabled';
 import { sanitizeNextPath } from '@/features/auth/lib/safe-next-path';
+export const metadata = { title: 'Create account' };
 export default async function Page({
   searchParams,
 }: {
