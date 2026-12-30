@@ -23,20 +23,18 @@ export async function POST(req: NextRequest) {
     if (!currentUser) {
       return unauthorizedResponse();
     }
+    const limit = 10 * 1024 * 1024;
+    const length = Number(req.headers.get('content-length'));
+    if (!Number.isSafeInteger(length) || length <= 0)
+      return jsonMessage('Length required.', 411);
+    if (length > limit + 65536) return jsonMessage('File too large', 413);
     const formData = await req.formData();
     const file = formData.get('avatar');
 
     if (!file || !(file instanceof File)) {
       return jsonMessage('No file provided.', 400);
     }
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    const MAX_SIZE = 10 * 1024 * 1024;
-    if (buffer.length > MAX_SIZE) {
-      return NextResponse.json({ message: 'File too large' }, { status: 400 });
-    }
-
+    if (file.size > limit) return jsonMessage('File too large', 413);
     const ALLOWED_TYPES = [
       'image/jpeg',
       'image/png',
@@ -52,6 +50,18 @@ export async function POST(req: NextRequest) {
       secure_url: string;
     }
 
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const signatures: Record<string, string> = {
+      'image/jpeg': 'ffd8ff',
+      'image/png': '89504e470d0a1a0a',
+      'image/webp': '52494646',
+      'image/gif': '47494638',
+    };
+    if (
+      !buffer.subarray(0, 8).toString('hex').startsWith(signatures[type]) ||
+      (type === 'image/webp' && buffer.toString('ascii', 8, 12) !== 'WEBP')
+    )
+      return jsonMessage('Invalid image.', 400);
     const uploadResult = await new Promise<CloudinaryUploadResult>(
       (resolve, reject) => {
         cloudinary.uploader

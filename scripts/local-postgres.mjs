@@ -64,6 +64,12 @@ if (action === 'start') {
     ]) !== 0
   )
     throw Error('Postgres startup failed');
+  if (
+    spawnSync(process.execPath, ['scripts/local-backup.mjs', 'due'], {
+      stdio: 'inherit',
+    }).status !== 0
+  )
+    console.warn('Check migrations and run npm run db:backup.');
 } else if (action === 'stop' || action === 'status') {
   process.exitCode = run('pg_ctl', [action]) ?? 1;
 } else throw Error('Use start, stop or status');

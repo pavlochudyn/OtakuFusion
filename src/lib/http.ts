@@ -60,11 +60,28 @@ export function handleRouteError(
   err: unknown,
   logLabel?: string
 ): NextResponse {
+  if (
+    process.env.NODE_ENV === 'production' &&
+    (!(err instanceof ApiError) || err.status >= 500)
+  ) {
+    console.error(
+      JSON.stringify({
+        event: 'route_error',
+        status: err instanceof ApiError ? err.status : 500,
+      })
+    );
+    return jsonMessage(
+      'Internal server error.',
+      err instanceof ApiError ? err.status : 500
+    );
+  }
   if (err instanceof ApiError) {
     return NextResponse.json(
       {
         message: err.message,
-        ...(err.details != null ? { details: err.details } : {}),
+        ...(process.env.NODE_ENV !== 'production' && err.details != null
+          ? { details: err.details }
+          : {}),
       },
       { status: err.status }
     );

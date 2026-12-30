@@ -28,5 +28,7 @@ export const config = {
     '/api/user/:path*',
     '/api/favorites',
     '/api/discussion',
+    '/api/progress',
+    '/api/anilist/graphql',
   ],
 };
