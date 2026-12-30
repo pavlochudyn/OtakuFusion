@@ -1,13 +1,11 @@
+import { pageMetadata } from '@/config/page-meta';
 import { cardPreview } from '@/server/card-preview';
 import { defaultCatalog, publicMedia } from '@/server/public-media';
 import { mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { createCatalog } from '@/server/anivey/catalog';
 import { parseCatalog, localOnly } from './filters';
 import { Catalog } from './_components/Catalog';
-export const metadata = {
-  title: 'Anime catalog',
-  description: 'Browse anime by genre, year, format and score.',
-};
+export const metadata = pageMetadata('catalog');
 export default async function AnimePage({
   searchParams,
 }: {

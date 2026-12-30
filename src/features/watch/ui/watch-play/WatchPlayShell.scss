@@ -75,7 +75,10 @@
 }
 .watch-play-shell__stage {
   isolation: isolate;
-  .art-video-player:not(:fullscreen) .art-loading {
+  &:fullscreen {
+    border-radius: 0 !important;
+  }
+  .art-loading {
     display: none !important;
   }
   &:has(.watch-player-content__error)

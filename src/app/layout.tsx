@@ -16,6 +16,8 @@ import type { Viewport } from 'next';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { AuthQueryBridge } from '@/components/providers/auth-query-bridge';
 import { getSiteMetadataUrl } from '@/lib/site-metadata-url';
+import { TabTitle } from '@/components/providers/TabTitle';
+import { pageMetadata, SITE_DESCRIPTION } from '@/config/page-meta';
 import { Analytics } from '@vercel/analytics/react';
 
 /** Do not import `@/lib/env` in root layout — `EnvSchema.parse` fails on `next build` without all secrets on Vercel. */
@@ -31,21 +33,28 @@ export const viewport: Viewport = {
   ],
 };
 
+const home = pageMetadata('home').title as string;
+
 export const metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: 'Aniway',
   title: {
-    default: 'Aniway — Portfolio demo',
+    default: home,
     template: '%s · Aniway',
   },
-  description:
-    'Personal portfolio demo of an anime catalog, HLS player, and accounts. Not a commercial streaming service. Third-party media stays with its owners.',
-  keywords: ['Aniway', 'portfolio', 'Next.js', 'HLS player', 'anime catalog demo'],
+  description: SITE_DESCRIPTION,
+  keywords: [
+    'Aniway',
+    'аніме',
+    'каталог аніме',
+    'аніме українською',
+    'календар серій',
+  ],
   authors: [{ name: 'Pavlo Chudyn', url: 'https://github.com/pavlochudyn' }],
   creator: 'Pavlo Chudyn',
   openGraph: {
     type: 'website',
-    locale: 'en_US',
+    locale: 'uk_UA',
     siteName: 'Aniway',
   },
   // Link previews reuse the title and description of each page.
@@ -90,6 +99,9 @@ export default function RootLayout({
         <Suspense fallback={<InitialLoader />}>
           <QueryProvider>
             <I18nProvider>
+              <Suspense fallback={null}>
+                <TabTitle />
+              </Suspense>
               <ThemeProvider>
                 <AuthProvider>
                   <SyncWorker />

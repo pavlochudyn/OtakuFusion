@@ -1,3 +1,4 @@
+import { pageMetadata, type PageKey } from '@/config/page-meta';
 import { SpecialPage } from '@/features/discover/ui/SpecialPage';
 import { notFound } from 'next/navigation';
 import {
@@ -12,36 +13,13 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return DISCOVER_NAV_SECTIONS.map(({ id }) => ({ section: id }));
 }
-const pages: Record<string, { title: string; description: string }> = {
-  movies: { title: 'Anime movies', description: 'Popular anime films.' },
-  tv: { title: 'Anime TV series', description: 'Popular anime series.' },
-  upcoming: {
-    title: 'Upcoming anime',
-    description: 'Announced anime that has not aired yet.',
-  },
-  top: {
-    title: 'Top rated anime',
-    description: 'Anime with the highest AniList scores.',
-  },
-  new: {
-    title: 'New anime and release calendar',
-    description: 'Fresh releases and the episode calendar for the week.',
-  },
-  popular: {
-    title: 'Popular anime',
-    description: 'What people watch most, ranked by AniList popularity.',
-  },
-  simulcast: {
-    title: 'Airing anime',
-    description: 'Series that are on air this season.',
-  },
-};
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ section: string }>;
 }) {
-  return pages[(await params).section] ?? {};
+  const { section } = await params;
+  return isDiscoverSection(section) ? pageMetadata(section as PageKey) : {};
 }
 export default async function DiscoverSectionPage({
   params,

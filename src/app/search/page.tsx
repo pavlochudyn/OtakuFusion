@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/config/page-meta';
 import { Suspense } from 'react';
 import { SearchView } from './_components/SearchView';
 import { SearchSkeleton } from '@/components/ui/Skeleton/SearchSkeleton';
@@ -11,8 +12,8 @@ export async function generateMetadata({
   const { keyword } = await searchParams;
   const query = typeof keyword === 'string' ? keyword.trim().slice(0, 60) : '';
   return {
-    title: query ? `Search: ${query}` : 'Search anime',
-    description: 'Find anime by title in the Aniway catalog.',
+    ...pageMetadata('search'),
+    ...(query && { title: `«${query}»` }),
     // Endless result pages do not belong in a search engine.
     robots: query ? { index: false, follow: true } : undefined,
   };

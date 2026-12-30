@@ -7,14 +7,15 @@ export function useWatchPageDocumentTitle(
   animeInfo: AnimeData | null,
   animeId: string
 ) {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  const uk = i18n.language.startsWith('uk');
 
   useEffect(() => {
     if (animeInfo) {
       document.title = t('watch.documentTitle', {
-        title: animeInfo.title,
+        title: (uk && animeInfo.titleUk) || animeInfo.title,
         site: WEBSITE_NAME,
       });
     }
-  }, [animeId, animeInfo, t]);
+  }, [animeId, animeInfo, t, uk]);
 }

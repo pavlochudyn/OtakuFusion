@@ -6,7 +6,15 @@ import { privateNames } from '@/features/auth/lib/way-schema';
 import { profilePane } from '@/features/profile/ui/profilePane';
 import { usePathname } from 'next/navigation';
 import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import {
   fetchAuthMe,
@@ -115,10 +123,35 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   );
 };
 
+const subscribe = () => () => {};
+
+/**
+ * The server renders every page before the session is known. A streamed section can
+ * hydrate after the session has loaded, so it has to match that HTML first.
+ */
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
-  return ctx;
+  const hydrating = useSyncExternalStore(
+    subscribe,
+    () => false,
+    () => true
+  );
+  return useMemo(
+    () =>
+      hydrating
+        ? {
+            ...ctx,
+            user: null,
+            isAuth: false,
+            isLoading: true,
+            historyReady: false,
+            profileSavePending: false,
+            profileNavbarAvatarHold: false,
+          }
+        : ctx,
+    [ctx, hydrating]
+  );
 };
 
 export function AuthContent({ children }: AuthProviderProps) {

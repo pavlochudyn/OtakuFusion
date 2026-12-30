@@ -1,7 +1,8 @@
+import { pageMetadata } from '@/config/page-meta';
 import { requireProfile } from '@/lib/private-profile';
 import { LibraryPanel } from '@/features/profile/ui/ViewerLibrary';
 import { Visit } from '@/features/profile/ui/ProfileCache';
-export const metadata = { title: 'My library' };
+export const metadata = pageMetadata('favorites');
 export default async function FavoritesPage({
   searchParams,
 }: {

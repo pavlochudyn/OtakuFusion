@@ -1,7 +1,11 @@
+import { pageMetadata } from '@/config/page-meta';
 import { Suspense } from 'react';
-import { LibraryPanel, ViewerLibrary } from '@/features/profile/ui/ViewerLibrary';
+import {
+  LibraryPanel,
+  ViewerLibrary,
+} from '@/features/profile/ui/ViewerLibrary';
 export const metadata = {
-  title: 'Library',
+  ...pageMetadata('library'),
   robots: { index: false, follow: false },
 };
 export default function LibraryPage() {

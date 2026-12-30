@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 interface BuildWatchPageMetadataInput {
   title: string;
+  titleUk?: string | null;
   description?: string;
   poster?: string;
   episodeLabel?: string;
@@ -9,11 +10,14 @@ interface BuildWatchPageMetadataInput {
 
 export function buildWatchPageMetadata({
   title,
+  titleUk,
   description,
   poster,
   episodeLabel,
 }: BuildWatchPageMetadataInput): Metadata {
-  const pageTitle = `${title}${episodeLabel ?? ''}`;
+  const local = titleUk?.trim();
+  const name = local && local !== title ? `${local} (${title})` : title;
+  const pageTitle = `${name}${episodeLabel ?? ''}`;
   const trimmedDescription = description?.trim().slice(0, 200);
   const posterUrl = poster?.trim();
   const images = posterUrl

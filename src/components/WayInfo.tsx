@@ -54,10 +54,13 @@ export function InfoHero({ policy = false }: { policy?: boolean }) {
     </header>
   );
 }
+const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+
 export function Contacts() {
   return (
     <div className="wi-links">
       {[
+        ...(email ? [[email, 'mailto:' + email]] : []),
         ['GitHub', 'https://github.com/pavlochudyn'],
         ['LinkedIn', 'https://www.linkedin.com/in/pavlo-chudyn-978547246'],
       ].map(([label, url]) => (

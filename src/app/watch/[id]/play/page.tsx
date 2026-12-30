@@ -1,6 +1,5 @@
 import { watchMetadata } from '@/server/watch-metadata';
 import { WatchMetadata } from '@/features/watch/hooks/useWatchAnime/WatchMetadata';
-import { WEBSITE_NAME } from '@/config/website';
 import { buildWatchPageMetadata } from '@/features/watch/lib/build-watch-page-metadata';
 import WatchPlayPageClient from './WatchPlayPageClient';
 import { Suspense } from 'react';
@@ -17,17 +16,18 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
   const episode = ep?.trim();
   try {
     const meta = await watchMetadata(animeId);
-    if (!meta) return { title: `Watch — ${WEBSITE_NAME}` };
+    if (!meta) return { title: 'Аніме' };
     const data = meta.results.data;
     const epLabel = episode ? ` E${episode}` : '';
     return buildWatchPageMetadata({
-      title: data?.title ?? 'Anime',
+      title: data?.title ?? 'Аніме',
+      titleUk: data?.titleUk,
       description: data?.animeInfo?.Overview,
       poster: data?.poster,
       episodeLabel: epLabel,
     });
   } catch {
-    return { title: `Watch — ${WEBSITE_NAME}` };
+    return { title: 'Аніме' };
   }
 }
 

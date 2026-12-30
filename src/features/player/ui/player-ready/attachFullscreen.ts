@@ -6,15 +6,62 @@ const ANSWER_MS = 600;
 
 const toggles = new WeakMap<Artplayer, () => void>();
 
+/**
+ * The stage stays on the page while the player is replaced for the next episode,
+ * so fullscreen belongs to it and not to the player.
+ */
+function hostOf(art: Artplayer): HTMLElement {
+  const player = art.template.$player;
+  return player.closest<HTMLElement>('.watch-play-shell__stage') ?? player;
+}
+
 export function isFullscreen(art: Artplayer) {
+  const host = hostOf(art);
   return (
     Boolean(art.fullscreen) ||
-    art.template.$player.classList.contains(WINDOW_CLASS)
+    document.fullscreenElement === host ||
+    host.classList.contains(WINDOW_CLASS)
   );
 }
 
 export function toggleFullscreen(art: Artplayer) {
   toggles.get(art)?.();
+}
+
+const withPlayer = new WeakSet<HTMLElement>();
+
+// Escape also has to work while the next episode loads and there is no player.
+let stopEscape = () => {};
+function closeWithEscape(host: HTMLElement) {
+  stopEscape();
+  function onKeydown(event: KeyboardEvent) {
+    if (!host.isConnected) return stopEscape();
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    // A ready player closes it itself and updates its own button.
+    if (withPlayer.has(host)) return;
+    event.preventDefault();
+    leaveWindow(host);
+  }
+  document.addEventListener('keydown', onKeydown);
+  stopEscape = () => document.removeEventListener('keydown', onKeydown);
+}
+
+function enterWindow(host: HTMLElement) {
+  if (typeof host.showPopover === 'function') {
+    host.popover = 'manual';
+    host.showPopover();
+  }
+  host.classList.add(WINDOW_CLASS);
+  closeWithEscape(host);
+}
+
+function leaveWindow(host: HTMLElement) {
+  stopEscape();
+  if (host.popover) {
+    host.hidePopover();
+    host.popover = null;
+  }
+  host.classList.remove(WINDOW_CLASS);
 }
 
 /**
@@ -23,31 +70,34 @@ export function toggleFullscreen(art: Artplayer) {
  */
 export function attachFullscreen(art: Artplayer): () => void {
   const player = art.template.$player;
+  const host = hostOf(art);
   const video = art.video as HTMLVideoElement & {
     webkitSupportsFullscreen?: boolean;
   };
   let waiting: ReturnType<typeof setTimeout> | undefined;
 
-  function fillWindow(on: boolean) {
-    clearTimeout(waiting);
-    if (player.classList.contains(WINDOW_CLASS) === on) return;
-    if (on && typeof player.showPopover === 'function') {
-      player.popover = 'manual';
-      player.showPopover();
-    } else if (!on && player.popover) {
-      player.hidePopover();
-      player.popover = null;
-    }
-    player.classList.toggle(WINDOW_CLASS, on);
+  function show(on: boolean) {
     player.classList.toggle('art-fullscreen', on);
     // Updates the button icon and the subtitle size.
     art.emit('fullscreen', on);
     art.emit('resize');
   }
 
+  function fillWindow(on: boolean) {
+    clearTimeout(waiting);
+    if (host.classList.contains(WINDOW_CLASS) === on) return;
+    if (on) enterWindow(host);
+    else leaveWindow(host);
+    show(on);
+  }
+
   function toggle() {
     clearTimeout(waiting);
-    if (player.classList.contains(WINDOW_CLASS)) return fillWindow(false);
+    if (host.classList.contains(WINDOW_CLASS)) return fillWindow(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
     if (art.fullscreen) {
       art.fullscreen = false;
       return;
@@ -59,7 +109,7 @@ export function attachFullscreen(art: Artplayer): () => void {
     }
     if (!document.fullscreenEnabled) return fillWindow(true);
     waiting = setTimeout(() => fillWindow(true), ANSWER_MS);
-    player.requestFullscreen().then(
+    host.requestFullscreen().then(
       () => clearTimeout(waiting),
       () => fillWindow(true)
     );
@@ -79,21 +129,23 @@ export function attachFullscreen(art: Artplayer): () => void {
     clearTimeout(waiting);
     // A late answer replaces the window mode.
     if (
-      document.fullscreenElement === player &&
-      player.classList.contains(WINDOW_CLASS)
-    ) {
-      player.classList.remove(WINDOW_CLASS);
-      if (player.popover) player.popover = null;
-    }
+      document.fullscreenElement === host &&
+      host.classList.contains(WINDOW_CLASS)
+    )
+      leaveWindow(host);
   }
 
   toggles.set(art, toggle);
+  withPlayer.add(host);
   player.addEventListener('click', onClick, true);
   player.addEventListener('dblclick', onDoubleClick);
   document.addEventListener('fullscreenchange', onChange);
+  // The previous episode was fullscreen, so this one already is.
+  if (isFullscreen(art)) show(true);
   return () => {
     clearTimeout(waiting);
     toggles.delete(art);
+    withPlayer.delete(host);
     player.removeEventListener('click', onClick, true);
     player.removeEventListener('dblclick', onDoubleClick);
     document.removeEventListener('fullscreenchange', onChange);

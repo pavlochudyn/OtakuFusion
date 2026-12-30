@@ -16,7 +16,7 @@ export async function generateMetadata({
 }) {
   const { username } = await params;
   return /^[a-zA-Z0-9_]{3,30}$/.test(username)
-    ? { title: username, description: `Anime lists of ${username}.` }
+    ? { title: username, description: `Списки аніме користувача ${username}.` }
     : {};
 }
 export default async function PublicProfile({

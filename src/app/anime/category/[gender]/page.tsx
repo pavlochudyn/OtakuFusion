@@ -1,3 +1,4 @@
+import { genreMetadata } from '@/config/page-meta';
 import { Suspense } from 'react';
 import { isKnownGenre } from '@/shared/data/genre-hub';
 import { genreFromSlug } from '@/shared/utils/genre-slug';
@@ -11,7 +12,7 @@ export async function generateMetadata({
 }) {
   const genre = genreFromSlug((await params).gender);
   return isKnownGenre(genre)
-    ? { title: `${genre} anime`, description: `Popular, new and top rated ${genre} anime.` }
+    ? genreMetadata(genre)
     : {};
 }
 

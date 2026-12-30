@@ -1,6 +1,7 @@
+import { pageMetadata } from '@/config/page-meta';
 import { ResetPasswordForm } from '@/features/auth/ui/ResetPasswordForm';
 export const metadata = {
-  title: 'New password',
+  ...pageMetadata('reset'),
   referrer: 'no-referrer' as const,
 };
 export default function Page() {

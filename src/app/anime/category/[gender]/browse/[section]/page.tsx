@@ -1,3 +1,4 @@
+import { genreMetadata } from '@/config/page-meta';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import {
@@ -24,7 +25,7 @@ export async function generateMetadata({
   const genre = genreFromSlug(gender);
   const config = getGenreSectionConfig(section);
   return config && isKnownGenre(genre)
-    ? { title: `${genre} anime · ${config.label}` }
+    ? genreMetadata(genre, config.id)
     : {};
 }
 
