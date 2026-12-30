@@ -123,7 +123,7 @@ export function Alerts({ history = false }: { history?: boolean }) {
       {(history || open) && (
         <section className="way-inbox">
           <header>
-            <strong>Notifications</strong>
+            {history ? <h1>Notifications</h1> : <strong>Notifications</strong>}
             <button
               aria-label="Notification preferences"
               aria-expanded={settings}

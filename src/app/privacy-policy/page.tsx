@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { ArrowUp, List } from 'lucide-react';
 import { InfoHero, Contacts } from '@/components/WayInfo';
 const sections = Array.from({ length: 10 }, (_, i) => i + 1);

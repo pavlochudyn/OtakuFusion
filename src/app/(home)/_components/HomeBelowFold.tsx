@@ -1,6 +1,6 @@
 'use client';
 import { Suspense, use, useRef, useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { motionEnabled } from '@/components/ui/motionPreference';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
 import { SlideArt } from '@/components/ui/SlideArt';

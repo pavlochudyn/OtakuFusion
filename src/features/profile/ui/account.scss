@@ -150,9 +150,11 @@ nav.way-switch[data-magnetic] {
   }
   > header {
     background: #11172a;
+    h1,
     strong {
       margin-right: auto;
       font-size: 15px;
+      font-weight: 700;
     }
   }
   button,

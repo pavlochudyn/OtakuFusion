@@ -7,7 +7,7 @@ import type { EpisodesTypes } from '@/shared/types/EpisodesListTypes';
 import type { ServerInfo } from '@/shared/types/GlobalAnimeTypes';
 import type { WatchPlaybackAudio } from '@/features/watch/lib/playback-audio';
 import type { WatchStreamProvider } from '@/features/watch/lib/watch-provider';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { AudioLines, CircleAlert, RotateCw } from 'lucide-react';
 import { isMissingAudio } from '../../hooks/watchResolveRetry';
 import { resolveWatchPlayerPhase } from './resolveWatchPlayerPhase';

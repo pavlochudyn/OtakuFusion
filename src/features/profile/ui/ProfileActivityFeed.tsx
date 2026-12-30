@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { formatActivityRelativeTime } from '../lib/profile-stats';
 import type { WatchActivityEntry } from '../lib/watch-activity-log';

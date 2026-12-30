@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { WEBSITE_NAME } from '@/config/website';
 import { useAuth } from '@/context/AuthContext';

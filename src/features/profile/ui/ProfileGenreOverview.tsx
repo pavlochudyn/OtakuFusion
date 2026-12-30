@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { localizeGenreName } from '@/i18n/localize-genre';
 import type { GenreStat } from '../lib/profile-stats';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { ProfileEditAccountSection } from './profile-edit/ProfileEditAccountSection';
 import { ProfileEditFormActions } from './profile-edit/ProfileEditFormActions';

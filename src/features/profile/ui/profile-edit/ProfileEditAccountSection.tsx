@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { KeyRound, LayoutGrid, ShieldCheck, Star } from 'lucide-react';
 
 import { VerifiedSealIcon } from '@/components/icons/verified-seal-icon';

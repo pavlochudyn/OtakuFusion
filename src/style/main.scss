@@ -395,6 +395,22 @@ button[data-way-tip] {
     animation: way-breathe 1.65s ease-in-out infinite alternate;
   }
 }
+// Small text links stay small. Only their tap area grows on touch screens.
+@media (pointer: coarse) {
+  .av-watch :is(.av-crumb a, .av-desc button, .av-strip h4 a),
+  .av-watch a[href^='https://anilist.co/anime/'],
+  .av-home header a,
+  .av-ranking header a,
+  .way-input button,
+  .way-auth-form > a {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -10px -6px;
+    }
+  }
+}
 @keyframes way-breathe {
   from {
     opacity: 0.62;

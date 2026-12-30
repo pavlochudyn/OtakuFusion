@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import type { GenreBrowseResult } from '@/lib/api/genre-hub';
 import type { GenreMediaFilter } from '@/shared/data/genre-hub';

@@ -12,6 +12,13 @@
     cursor: pointer;
     transition: box-shadow var(--way-hover);
   }
+  &__initial {
+    background: var(--of-surface-raised);
+    border: 1px solid var(--of-border);
+    color: var(--of-text);
+    font-size: 14px;
+    font-weight: 700;
+  }
   &__avatar-wrap:focus-visible {
     box-shadow:
       0 0 0 2px var(--of-surface),

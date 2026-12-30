@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { localizeGenreName } from '@/i18n/localize-genre';
 import { getGenreMeta } from '@/shared/data/genre-hub';

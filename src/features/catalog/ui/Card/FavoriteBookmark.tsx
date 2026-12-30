@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bookmark } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuth } from '@/context/AuthContext';
 import {
   resolveReturnPath,

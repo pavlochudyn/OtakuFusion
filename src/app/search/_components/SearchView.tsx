@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ANIME_SEARCH_MIN_QUERY_LENGTH } from '@/lib/api/anime-search';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAnimeSearchQuery } from '@/hooks/queries';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { SearchData } from './SearchData';
 import './search-page.scss';

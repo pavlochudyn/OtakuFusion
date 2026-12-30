@@ -55,7 +55,7 @@ export function UserMenu({ user }: UserMenuProps) {
 
   return (
     <div
-      className={`user-menu${isOpen ? 'user-menu--open' : ''}`}
+      className={`user-menu${isOpen ? ' user-menu--open' : ''}`}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) close();
       }}
@@ -105,7 +105,9 @@ export function UserMenu({ user }: UserMenuProps) {
               src={cloudinaryAvatarUrl(user?.avatar, 36)}
               alt=""
             />
-            <AvatarFallback>{user?.email?.[0]?.toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="user-menu__initial">
+              {user.username?.[0]?.toUpperCase()}
+            </AvatarFallback>
           </Avatar>
         )}
       </button>

@@ -15,7 +15,7 @@ import { RemoteImage } from '@/components/ui/RemoteImage';
 import { BANNER_SIZES } from '@/shared/utils/optimizable-image';
 import { PlaybackBar } from './PlaybackBar';
 import { Play } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useWatchPlay } from './WatchPlayProvider';
 import './WatchPlayShell.scss';
 

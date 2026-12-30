@@ -1,7 +1,7 @@
 'use client';
 
 import { Share2 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { toast } from '@/lib/toast';
 import { watchPlayPath, watchSeriesPath } from '@/shared/utils/watch-routes';
 import './WatchPlayShareButton.scss';

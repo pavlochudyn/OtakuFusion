@@ -3,7 +3,7 @@ import { StudioLogo } from '@/components/ui/StudioLogo';
 import { WaySelect } from '@/components/ui/WaySelect';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useTransition } from 'react';
 import {
   ArrowUpRight,

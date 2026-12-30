@@ -13,7 +13,7 @@ import {
 import 'swiper/css';
 import 'swiper/css/navigation';
 import './ContinueWatchingSection.scss';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { ResumeBone } from './ResumeBone';
 import { ContinueWatchingCard } from './ContinueWatchingCard';

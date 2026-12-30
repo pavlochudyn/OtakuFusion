@@ -1,7 +1,7 @@
 'use client';
 
 import { ErrorState } from '@/components/ui/states/ErrorState';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { ANIME_SEARCH_MIN_QUERY_LENGTH } from '@/lib/api/anime-search';
 import { AnimeListLayout } from '@/features/catalog/ui/Layout/AnimeListLayout';

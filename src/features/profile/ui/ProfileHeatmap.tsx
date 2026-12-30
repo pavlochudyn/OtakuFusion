@@ -1,7 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import type { HeatmapCell } from '../lib/profile-stats';
 import { heatmapWeekColumns } from '../lib/profile-stats';

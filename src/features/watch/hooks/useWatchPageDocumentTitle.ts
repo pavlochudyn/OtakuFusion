@@ -4,7 +4,7 @@ import {
 } from '@/features/watch/lib/watch-availability';
 import type { AnimeData } from '@/shared/types/animeDetailsTypes';
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 export function useWatchPageDocumentTitle(
   animeInfo: AnimeData | null,

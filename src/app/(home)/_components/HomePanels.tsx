@@ -1,6 +1,6 @@
 'use client';
 import { Suspense, use, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { PanelBone, TalkBones } from './HomeSkeleton';

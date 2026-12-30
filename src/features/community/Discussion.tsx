@@ -4,7 +4,7 @@ import { WaySelect } from '@/components/ui/WaySelect';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { ArrowUp, ArrowDown, Trash2, MessageCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { withNextQuery } from '@/features/auth/lib/safe-next-path';

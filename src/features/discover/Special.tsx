@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useMotionEnabled } from '@/components/ui/motionPreference';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import Link from 'next/link';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
 import { SlideArt } from '@/components/ui/SlideArt';

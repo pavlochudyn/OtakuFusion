@@ -4,7 +4,7 @@ import { ErrorState } from '@/components/ui/states/ErrorState';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, use, useOptimistic, useState, useTransition } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   ChevronLeft,
   ChevronRight,

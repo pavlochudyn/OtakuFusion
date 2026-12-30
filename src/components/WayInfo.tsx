@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { ArrowUpRight, ShieldCheck, ArrowDown } from 'lucide-react';
 import './WayInfo.scss';
 

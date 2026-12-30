@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { RemoteImage } from '@/components/ui/RemoteImage';
 import Link from 'next/link';
 import { Clock3, Search, X, ArrowRight } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAnimeSearchQuery } from '@/hooks/queries';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ANIME_SEARCH_MIN_QUERY_LENGTH } from '@/lib/api/anime-search';

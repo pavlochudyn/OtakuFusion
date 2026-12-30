@@ -17,7 +17,7 @@ import {
   LibraryBig,
   ArrowUpRight,
 } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { useAuth } from '@/context/AuthContext';
 import { useFavoritesQuery } from '@/hooks/useFavorites';
 import { withNextQuery } from '@/features/auth/lib/safe-next-path';
@@ -85,13 +85,15 @@ export function LibraryPanel({
       : raw === null;
   const failed = saved && user && favorites.isError && !favorites.data;
   const login = withNextQuery('/auth/login', path + '?tab=favorites');
+  // Inside the profile the user name is already the page heading.
+  const Heading = embedded ? 'h2' : 'h1';
   return (
     <section className={'av-library' + (embedded ? ' embedded' : '')}>
       <header>
-        <h2>
+        <Heading>
           <LibraryBig />
           {t('library.name')}
-        </h2>
+        </Heading>
         <Link href="/anime">
           {t('nav.catalog')}
           <ArrowUpRight size={16} />

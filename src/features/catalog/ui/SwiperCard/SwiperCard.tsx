@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useId, useMemo } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { Card } from '@/features/catalog/ui/Card/Card';
 import { ChevronLeft, ChevronRight } from 'lucide-react';

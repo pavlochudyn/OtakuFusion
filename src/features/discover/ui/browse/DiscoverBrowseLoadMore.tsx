@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import { loadDiscoverBrowsePage } from '@/app/discover/[section]/actions';
 import type { DiscoverBrowseResult } from '@/lib/api/discover';

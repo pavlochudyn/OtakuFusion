@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { DiscoverBrowseHeader } from '@/features/discover/ui/browse/DiscoverBrowseHeader';
 import { EmptyState } from '@/components/ui/states/EmptyState';

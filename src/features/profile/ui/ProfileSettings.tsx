@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from '@/lib/toast';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 import { ProfileSettingsAppearanceCard } from './profile-settings/ProfileSettingsAppearanceCard';
 import { ProfileSettingsDangerZone } from './profile-settings/ProfileSettingsDangerZone';

@@ -5,7 +5,7 @@ import { groupDubs, dubKey } from '../../lib/dub-groups';
 
 import { WatchPlayShareButton } from './WatchPlayShareButton';
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 import {
   Monitor,
   ChevronLeft,

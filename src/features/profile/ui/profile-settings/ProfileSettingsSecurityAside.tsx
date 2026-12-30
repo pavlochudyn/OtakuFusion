@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Pencil, Shield } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/useTranslation';
 
 export function ProfileSettingsSecurityAside() {
   const { t } = useTranslation('common');
