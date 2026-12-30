@@ -1,4 +1,4 @@
-import { username } from '@/features/auth/way-schema';
+import { username } from '@/features/auth/lib/way-schema';
 import { getUserFromRequest } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { auth } from '@/auth';
-import { privateNames } from '@/features/auth/way-schema';
+import { privateNames } from '@/features/auth/lib/way-schema';
 import { sameOrigin, limitedVisitor } from '@/server/auth/limit';
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

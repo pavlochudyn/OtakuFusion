@@ -3,7 +3,9 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { useSyncExternalStore } from 'react';
 import { scopeKey } from '@/features/watch/lib/progress-owner';
 
-import { Collection, FavoriteShelf, Recommendations } from './Shelf';
+import { Collection } from './shelf/Collection';
+import { FavoriteShelf } from './shelf/FavoriteShelf';
+import { Recommendations } from './shelf/Recommendations';
 import { ContinueWatchingSection } from '@/features/watch/ui/ContinueWatchingSection/ContinueWatchingSection';
 import { ProfileSkeleton } from './ProfileSkeleton';
 import { useAuth } from '@/context/AuthContext';

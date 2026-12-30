@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { password } from '@/features/auth/way-schema';
+import { password } from '@/features/auth/lib/way-schema';
 import { limitedVisitor, sameOrigin } from '@/server/auth/limit';
 import { resetPassword } from '@/server/auth/password-reset';
 

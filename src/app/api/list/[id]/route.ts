@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';
-import { statuses } from '@/features/watch/list';
+import { statuses } from '@/features/watch/lib/list';
 import { limited, sameOrigin } from '@/server/auth/limit';
 import { getAniListMediaById } from '@/lib/anilist';
 import { assertAnimeMediaAllowed } from '@/lib/anime-content-policy';

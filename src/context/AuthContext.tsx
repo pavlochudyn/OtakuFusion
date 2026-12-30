@@ -2,7 +2,7 @@
 import { currentOwner } from '@/features/watch/lib/progress-owner';
 import { selectProgressOwner } from '@/features/watch/lib/continue-watching-sync';
 
-import { privateNames } from '@/features/auth/way-schema';
+import { privateNames } from '@/features/auth/lib/way-schema';
 import { profilePane } from '@/features/profile/ui/profilePane';
 import { usePathname } from 'next/navigation';
 import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';

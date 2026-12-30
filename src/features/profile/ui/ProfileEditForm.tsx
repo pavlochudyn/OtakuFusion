@@ -8,8 +8,8 @@ import { ProfileEditFormActions } from './profile-edit/ProfileEditFormActions';
 import { ProfileEditIdentitySection } from './profile-edit/ProfileEditIdentitySection';
 import { ProfileEditVerifyBanner } from './profile-edit/ProfileEditVerifyBanner';
 import { useProfileEditForm } from './profile-edit/useProfileEditForm';
-import '../profile-edit.scss';
-import { PublicSettings } from '../PublicSettings';
+import '../styles/profile-edit.scss';
+import { PublicSettings } from './sync/PublicSettings';
 
 export function ProfileEditForm() {
   const { t } = useTranslation('common');

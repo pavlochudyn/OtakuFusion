@@ -1,4 +1,4 @@
-import { SpecialPage } from '@/features/discover/SpecialPage';
+import { SpecialPage } from '@/features/discover/ui/SpecialPage';
 import { notFound } from 'next/navigation';
 import {
   DISCOVER_NAV_SECTIONS,

@@ -5,7 +5,7 @@ import { scopeKey } from '@/features/watch/lib/progress-owner';
 
 import { MagneticGroup } from './Indicator';
 import { ProfileSkeleton } from './ProfileSkeleton';
-import { Shelf } from './Shelf';
+import { Shelf } from './shelf/Shelf';
 import { WaySelect } from '@/components/ui/WaySelect';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';

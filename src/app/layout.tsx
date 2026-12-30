@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { InitialLoader } from '@/components/ui/InitialLoader/InitialLoader';
 import { AppToaster } from '@/components/ui/AppToaster';
 import { ProfileCache } from '@/features/profile/ui/ProfileCache';
-import { SyncWorker } from '@/features/profile/AutoSync';
+import { SyncWorker } from '@/features/profile/ui/sync/AutoSync';
 import { AuthContent, AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/features/theme/ThemeProvider';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/features/theme/theme';

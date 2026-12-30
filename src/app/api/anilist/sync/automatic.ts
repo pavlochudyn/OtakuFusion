@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { isBlockedAnimeMedia } from '@/lib/anime-content-policy';
-import { remoteStatuses, toWay, toAni } from '@/features/profile/sync';
+import { remoteStatuses, toWay, toAni } from '@/features/profile/lib/sync';
 import { z } from 'zod';
 import type { UserAnimeStatus } from '@prisma/client';
 

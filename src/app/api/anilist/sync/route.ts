@@ -13,7 +13,7 @@ import {
   toAni,
   toWay,
   type Row,
-} from '@/features/profile/sync';
+} from '@/features/profile/lib/sync';
 const media = z.object({
   id: z.number().int().positive(),
   genres: z.array(z.string()),

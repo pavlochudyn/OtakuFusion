@@ -46,7 +46,7 @@ Aniway — вебзастосунок для пошуку аніме, перег
 | --- | --- |
 | Спільна оболонка, навігація, футер | `src/app/layout.tsx`, `src/components/CoreLayout/` |
 | Головна, каталог, добірки, пошук | `src/app/(home)/`, `src/app/anime/`, `src/app/discover/[section]/`, `src/app/search/` |
-| Картки та швидкий пошук | `src/features/catalog/ui/Card/`, `src/components/CoreLayout/Navbar/QuickSearch.tsx` |
+| Картки та швидкий пошук | `src/features/catalog/ui/Card/`, `src/components/CoreLayout/Navbar/QuickSearch/` |
 | Сторінка тайтлу та окремий перегляд | `/watch/[id]`, `/watch/[id]/play`, `src/features/watch/ui/watch-play/` |
 | Відео й елементи керування | `src/features/player/`, `src/features/watch/` |
 | Профіль, редагування, налаштування | `/profile/[username]`, `/profile/manage`, `/profile/preferences`, `src/features/profile/` |
@@ -55,6 +55,13 @@ Aniway — вебзастосунок для пошуку аніме, перег
 | Відновлення пароля | `src/features/auth/`, `src/server/auth/password-reset.ts` |
 | Команди, інформація, приватність | `/teams`, `/about`, `/privacy-policy` |
 | Стилі й анімації | `src/style/main.scss`, `src/features/theme/`, `src/components/ui/ContentReveal.tsx`, `src/components/ui/reveal.scss` |
+
+## Де лежать файли
+
+- `src/app` містить маршрути. Компоненти однієї сторінки лежать поруч у `_components`.
+- `src/features/<тема>` ділиться на `ui` (компоненти), `hooks`, `lib` (логіка без розмітки) і, за потреби, `styles`. У корені теми лишається тільки `index.ts`. Маленькі теми, як-от `community`, папок не потребують.
+- Компонент, що розрісся, стає папкою: головний файл збирає сторінку, частини лежать поруч, запити й стан виносяться в хуки. Приклади: `watch/ui/title-page`, `watch/ui/watch-list`, `profile/ui/shelf`, `profile/ui/alerts`, `discover/ui/schedule`.
+- Орієнтир для компонента — до 200 рядків. Ділити варто за змістом, а не заради числа.
 
 ## Як рухаються дані
 

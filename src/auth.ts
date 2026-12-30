@@ -3,7 +3,7 @@ import Google from 'next-auth/providers/google';
 import Credentials from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import { prisma } from '@/lib/prisma';
-import { login } from '@/features/auth/way-schema';
+import { login } from '@/features/auth/lib/way-schema';
 import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';

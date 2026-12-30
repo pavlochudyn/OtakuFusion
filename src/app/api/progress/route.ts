@@ -2,7 +2,7 @@ import {
   receiptStatus,
   receiptRetention,
 } from '@/features/watch/lib/progress-receipt';
-import { advance } from '@/features/profile/episode-sync';
+import { advance } from '@/features/profile/lib/episode-sync';
 import { getAniListMediaById } from '@/lib/anilist';
 import { z } from 'zod';
 import { getUserFromRequest } from '@/lib/auth';

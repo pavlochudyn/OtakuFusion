@@ -6,7 +6,7 @@ import { profilePane } from '@/features/profile/ui/profilePane';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { ProfileHero, ProfileLayoutNav } from '@/features/profile';
 import { useAuth } from '@/context/AuthContext';
-import '@/features/profile/profile.scss';
+import '@/features/profile/styles/profile.scss';
 
 type LayoutProfileType = {
   children: React.ReactNode;

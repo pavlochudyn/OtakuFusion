@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
-import { password } from '@/features/auth/way-schema';
+import { password } from '@/features/auth/lib/way-schema';
 
 import { prisma } from '@/lib/prisma';
 import { getUserFromRequest } from '@/lib/auth';

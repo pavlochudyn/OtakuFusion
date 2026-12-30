@@ -1,5 +1,5 @@
 import { anilistRequest } from '@/lib/anilist/client';
-import { distribution } from '@/features/watch/distribution';
+import { distribution } from '@/features/watch/lib/distribution';
 import { z } from 'zod';
 const rows = z
   .array(

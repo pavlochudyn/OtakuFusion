@@ -1,5 +1,5 @@
 import { it, expect, vi, beforeEach } from 'vitest';
-import { advance } from '@/features/profile/episode-sync';
+import { advance } from '@/features/profile/lib/episode-sync';
 import { automatic, SyncUnavailable } from './automatic';
 const db = vi.hoisted(() => ({
   user: { findFirstOrThrow: vi.fn(), updateMany: vi.fn() },

@@ -70,3 +70,5 @@ export function localOnly(p: {
 }) {
   return Boolean(p.q || p.uk || p.year_min || p.year_max);
 }
+
+export type CatalogParams = ReturnType<typeof parseCatalog>;

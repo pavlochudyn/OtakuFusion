@@ -1,4 +1,4 @@
-import { register } from '@/features/auth/way-schema';
+import { register } from '@/features/auth/lib/way-schema';
 import { clientIp, limitedVisitor, sameOrigin } from '@/server/auth/limit';
 import { overSharedLimit } from '@/server/auth/shared-limit';
 import { prisma } from '@/lib/prisma';

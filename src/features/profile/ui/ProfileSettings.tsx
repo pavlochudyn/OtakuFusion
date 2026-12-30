@@ -12,7 +12,7 @@ import { ProfileSettingsDangerZone } from './profile-settings/ProfileSettingsDan
 import { ProfileSettingsPasswordCard } from './profile-settings/ProfileSettingsPasswordCard';
 import { ProfileSettingsSecurityAside } from './profile-settings/ProfileSettingsSecurityAside';
 import { useProfilePasswordChange } from './profile-settings/useProfilePasswordChange';
-import '../profile-settings.scss';
+import '../styles/profile-settings.scss';
 
 export function ProfileSettings({ hasPassword }: { hasPassword: boolean }) {
   const router = useRouter();

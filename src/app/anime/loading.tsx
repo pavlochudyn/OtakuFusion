@@ -1,6 +1,6 @@
 'use client';
 import { useTranslation } from '@/i18n/useTranslation';
-import { Placeholders } from './Catalog';
+import { Placeholders } from './_components/CatalogResults';
 
 export default function Loading() {
   const { t } = useTranslation('common');

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { Text } from '@/i18n/Text';
-import { statuses, colors } from '@/features/watch/list';
+import { statuses, colors } from '@/features/watch/lib/list';
 import { getAniListMediaById, mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
 import { Card } from '@/features/catalog/ui/Card/Card';
