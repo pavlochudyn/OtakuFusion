@@ -33,6 +33,20 @@ for (const provider of ['GOOGLE', 'ANILIST']) {
     prod || Boolean(id || secret)
   );
 }
+const mail = env.EMAIL_VERIFICATION === 'on';
+check(
+  'Email for password recovery (EMAIL_VERIFICATION=on and SMTP_*)',
+  () => mail && ['HOST', 'USER', 'PASS'].every((k) => env['SMTP_' + k]?.trim()),
+  mail
+);
+check(
+  'Avatar upload (CLOUDINARY_*)',
+  () =>
+    ['CLOUD_NAME', 'API_KEY', 'API_SECRET'].every((k) =>
+      env['CLOUDINARY_' + k]?.trim()
+    ),
+  false
+);
 for (const key of ['DATABASE_URL', 'CATALOG_DATABASE_URL']) {
   if (!prod && key === 'CATALOG_DATABASE_URL') continue;
   check(key, () => {

@@ -69,6 +69,7 @@
     "db:local": "node scripts/local-postgres.mjs",
     "dev": "cross-env NODE_OPTIONS=--use-system-ca next dev --turbopack -H 127.0.0.1 -p 3001",
     "dev:webpack": "cross-env NODE_OPTIONS=--use-system-ca next dev --webpack -H 127.0.0.1 -p 3001",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "analyze": "cross-env ANALYZE=true next build --webpack",
