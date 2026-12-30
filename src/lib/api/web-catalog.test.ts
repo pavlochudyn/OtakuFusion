@@ -20,6 +20,8 @@ beforeEach(() => {
   vi.stubEnv('ANIVEY_SEARCH', 'on');
   vi.stubGlobal('fetch', call);
 });
+vi.mock('server-only', () => ({}));
+vi.mock('next/cache', () => ({ unstable_cache: (read: unknown) => read }));
 afterEach(() => {
   call.mockReset();
   vi.unstubAllGlobals();

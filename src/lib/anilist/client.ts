@@ -56,9 +56,9 @@ function anilistRetryDelayMs(status: number, attempt: number): number {
 export async function anilistRequest<TData>(
   query: string,
   variables?: Record<string, unknown>,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  maxAttempts = 3
 ): Promise<TData> {
-  const maxAttempts = 3;
   let lastError: unknown;
 
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {

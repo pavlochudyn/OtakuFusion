@@ -9,6 +9,7 @@ import { Play } from 'lucide-react';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { localizeGenreName } from '@/i18n/localize-genre';
 import { displayCatalogTitle } from '@/i18n/catalog-title';
+import { cardFacts } from '../../lib/card-facts';
 import { FavoriteBookmark } from './FavoriteBookmark';
 import { useCardProgress } from './useCardProgress';
 import './Card.scss';
@@ -50,7 +51,6 @@ export const Card = memo(function Card({
 
   const progress = useCardProgress(anime.id);
   const score = tv?.rating?.split('/')[0];
-  const year = tv?.releaseDate?.match(/\d{4}/)?.[0];
   return (
     <article className="av-tile">
       <Link
@@ -65,9 +65,10 @@ export const Card = memo(function Card({
         <span className="av-cover">
           <Image
             key={posterSrc}
+            data-fade
             src={posterSrc}
             onLoad={({ currentTarget: img }) => {
-              img.dataset.ready = priority ? 'instant' : 'true';
+              img.dataset.ready = 'true';
             }}
             alt=""
             width={240}
@@ -91,10 +92,12 @@ export const Card = memo(function Card({
           )}
           <span className="av-detail">
             <Play size={22} fill="currentColor" />
-            <b>{anime.genres
+            <b>
+              {anime.genres
                 ?.slice(0, 2)
                 .map((genre) => localizeGenreName(genre, t))
-                .join(' · ')}</b>
+                .join(' · ')}
+            </b>
             <span>{anime.description || anime.japanese_title}</span>
           </span>
           {progress > 0 && (
@@ -104,17 +107,7 @@ export const Card = memo(function Card({
           )}
         </span>
         <h3>{catalogTitle}</h3>
-        <small>
-          {[
-            tv?.showType,
-            year,
-            tv?.episodeTotal && tv.showType !== 'MOVIE'
-              ? tv.episodeTotal + ' ep'
-              : tv?.duration,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </small>
+        <small>{cardFacts(tv, t)}</small>
       </Link>
       <FavoriteBookmark
         anime={anime}

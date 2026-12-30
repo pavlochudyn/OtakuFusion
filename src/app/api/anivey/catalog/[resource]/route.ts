@@ -1,6 +1,10 @@
 import { readWebCatalog } from '@/lib/api/web-catalog';
+import { publicSchedule } from '@/server/public-schedule';
 import { ApiError } from '@/lib/errors/ApiError';
 import { z } from 'zod';
+
+const day = z.strictObject({ date: z.iso.date() });
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ resource: string }> }
@@ -14,8 +18,14 @@ export async function GET(
     new Set(query.keys()).size !== query.size
   )
     return Response.json({ error: 'invalid_parameters' }, { status: 400 });
+  const schedule =
+    resource === 'schedule' ? day.safeParse(Object.fromEntries(query)) : null;
+  if (schedule && !schedule.success)
+    return Response.json({ error: 'invalid_parameters' }, { status: 400 });
   try {
-    const result = await readWebCatalog(resource, query);
+    const result = schedule
+      ? await publicSchedule(schedule.data.date)
+      : await readWebCatalog(resource, query);
     return Response.json(result, {
       headers: {
         'Cache-Control':

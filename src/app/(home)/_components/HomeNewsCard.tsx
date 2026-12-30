@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useTranslation } from '@/i18n/useTranslation';
 import { RemoteImage } from '@/components/ui/RemoteImage';
 import { localizeGenreName } from '@/i18n/localize-genre';
+import { cardFacts } from '@/features/catalog/lib/card-facts';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 
 export function HomeNewsCard({
@@ -23,19 +24,15 @@ export function HomeNewsCard({
           height={198}
           sizes="264px"
           alt=""
+          data-fade
+          onLoad={({ currentTarget }) => {
+            currentTarget.dataset.ready = 'true';
+          }}
         />
       )}
       <div>
         <b>{x.title}</b>
-        <small>
-          {[
-            x.tvInfo?.showType,
-            x.tvInfo?.releaseDate,
-            x.tvInfo?.episodeTotal && x.tvInfo.episodeTotal + ' ep',
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </small>
+        <small>{cardFacts(x.tvInfo, t)}</small>
         <small>
           {x.genres
             ?.slice(0, 2)

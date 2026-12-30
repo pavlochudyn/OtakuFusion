@@ -170,10 +170,11 @@ export function catalogTitle(id: number) {
     title
   );
 }
-export function catalogSchedule(date: string) {
+export function catalogSchedule(date: string, signal?: AbortSignal) {
   return primary(
     'schedule',
     new URLSearchParams({ date: z.iso.date().parse(date) }),
-    schedule
+    schedule,
+    signal
   );
 }

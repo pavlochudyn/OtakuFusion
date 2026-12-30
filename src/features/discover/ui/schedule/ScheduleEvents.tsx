@@ -7,6 +7,18 @@ import type { useScheduleQuery } from '@/hooks/queries';
 
 type Events = NonNullable<ReturnType<typeof useScheduleQuery>['data']>;
 
+/** Shown while another day loads. Keeps about the same height as the previous day. */
+export function ScheduleBones({ count }: { count: number }) {
+  const { t } = useTranslation('common');
+  return (
+    <div className="events" role="status" aria-label={t('actions.loading')}>
+      {Array.from({ length: Math.min(Math.max(count, 4), 12) }, (_, i) => (
+        <i key={i} className="way-bone schedule-bone" aria-hidden />
+      ))}
+    </div>
+  );
+}
+
 export function ScheduleEmpty({ today }: { today: boolean }) {
   const { t } = useTranslation('common');
   return (

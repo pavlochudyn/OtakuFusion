@@ -1,5 +1,7 @@
 {
   "nav": {
+    "home": "Start",
+    "catalogShort": "Katalog",
     "schedule": "Release-Kalender",
     "categories": "Kategorien",
     "new": "Neu",
@@ -136,7 +138,8 @@
     "navigate": "Auswählen",
     "open": "Öffnen",
     "close": "Schließen",
-    "ep": "{{number}} F."
+    "ep": "{{number}} F.",
+    "min": "{{number}} Min."
   },
   "schedule": {
     "title": "Release-Plan",

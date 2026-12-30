@@ -5,8 +5,9 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 import { useMotionEnabled } from '@/components/ui/motionPreference';
 import { useScheduleQuery } from '@/hooks/queries';
+import { useDelayedFlag } from '@/hooks/useDelayedFlag';
 import { DayRail } from './DayRail';
-import { ScheduleEmpty, ScheduleEvents } from './ScheduleEvents';
+import { ScheduleBones, ScheduleEmpty, ScheduleEvents } from './ScheduleEvents';
 import { useKyivToday } from './useKyivToday';
 import { useSmoothHeight } from './useSmoothHeight';
 import '../Special.scss';
@@ -27,6 +28,7 @@ export function Schedule({ today }: { today: string }) {
     isPending,
     isPlaceholderData,
   } = useScheduleQuery(day);
+  const loading = useDelayedFlag(isPending || isPlaceholderData, 160);
   const animate = useMotionEnabled();
   const results = useSmoothHeight(animate);
   return (
@@ -53,15 +55,17 @@ export function Schedule({ today }: { today: string }) {
       >
         <div className="schedule-stack">
           <AnimatePresence mode="wait">
-            {!isPending && (
+            {(loading || !isPending) && (
               <motion.div
-                key={isError ? 'error' : displayed}
+                key={loading ? 'loading' : isError ? 'error' : displayed}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, pointerEvents: 'none' }}
                 transition={{ duration: animate ? 0.18 : 0, ease: 'easeInOut' }}
               >
-                {isError ? (
+                {loading ? (
+                  <ScheduleBones count={data?.length ?? 0} />
+                ) : isError ? (
                   <ErrorState
                     message={t('schedule.loadError')}
                     onRetry={() => void refetch()}

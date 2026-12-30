@@ -1,4 +1,5 @@
 import { Header } from '../components/CoreLayout/Header/Header';
+import { MobileNav } from '../components/CoreLayout/MobileNav/MobileNav';
 import { Footer } from '../components/CoreLayout/Footer/Footer';
 import { Inter } from 'next/font/google';
 import '../style/main.scss';
@@ -103,6 +104,7 @@ export default function RootLayout({
                     <Suspense fallback={null}>
                       <Footer />
                     </Suspense>
+                    <MobileNav />
                   </div>
                   <AppToaster />
                 </AuthProvider>

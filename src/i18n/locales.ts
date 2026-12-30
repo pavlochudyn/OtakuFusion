@@ -16,6 +16,12 @@ export function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === 'string' && (APP_LOCALES as readonly string[]).includes(value);
 }
 
+/** The first language of the browser that the site is translated into. */
+export function detectLocale(languages: readonly string[]): AppLocale {
+  const codes = languages.map((x) => x.toLowerCase().split('-')[0]);
+  return codes.find(isAppLocale) ?? DEFAULT_LOCALE;
+}
+
 export function parseAppLocale(value: unknown): AppLocale {
   return isAppLocale(value) ? value : DEFAULT_LOCALE;
 }

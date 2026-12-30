@@ -10,7 +10,8 @@ import type {
 } from './types';
 
 export async function getAniListScheduleByDate(
-  date: string
+  date: string,
+  { signal, attempts }: { signal?: AbortSignal; attempts?: number } = {}
 ): Promise<ScheduleAnime[]> {
   const start = new Date(`${date}T00:00:00.000Z`);
   const end = new Date(`${date}T23:59:59.999Z`);
@@ -48,15 +49,15 @@ export async function getAniListScheduleByDate(
     }
   `;
 
-  const primary = await catalogSchedule(date);
+  const primary = await catalogSchedule(date, signal);
   const data = primary
     ? { Page: primary }
-    : await anilistRequest<{ Page: AniListAiringPageResponse }>(query, {
-        from: from - 1,
-        to: to + 1,
-        page: 1,
-        perPage: 50,
-      });
+    : await anilistRequest<{ Page: AniListAiringPageResponse }>(
+        query,
+        { from: from - 1, to: to + 1, page: 1, perPage: 50 },
+        signal,
+        attempts
+      );
 
   const schedules = data.Page.airingSchedules ?? [];
 

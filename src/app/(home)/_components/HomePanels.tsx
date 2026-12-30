@@ -20,8 +20,9 @@ type Props = { source: HomeFeeds['featured'] };
 function RandomPick({ source }: Props) {
   const data = use(source);
   const { t } = useTranslation('common');
-  const [index, set] = useState(0);
   const pool = data.spotlights;
+  // The hero already shows the first six titles.
+  const [index, set] = useState(6);
   const pick = pool[index] ?? pool[0];
 
   if (!pick)
@@ -39,7 +40,9 @@ function RandomPick({ source }: Props) {
           disabled={pool.length < 2}
           onClick={() =>
             set(
-              (index + 1 + Math.floor(Math.random() * (pool.length - 1))) %
+              ((pool[index] ? index : 0) +
+                1 +
+                Math.floor(Math.random() * (pool.length - 1))) %
                 pool.length
             )
           }

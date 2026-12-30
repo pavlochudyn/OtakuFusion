@@ -1,5 +1,7 @@
 {
   "nav": {
+    "home": "Головна",
+    "catalogShort": "Каталог",
     "schedule": "Календар релізів",
     "categories": "Категорії",
     "new": "Новинки",
@@ -136,7 +138,8 @@
     "navigate": "Вибір",
     "open": "Відкрити",
     "close": "Закрити",
-    "ep": "{{number}} сер."
+    "ep": "{{number}} сер.",
+    "min": "{{number}} хв"
   },
   "schedule": {
     "title": "Розклад релізів",

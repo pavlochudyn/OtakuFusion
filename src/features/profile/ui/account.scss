@@ -97,6 +97,8 @@ nav.way-switch[data-magnetic] {
     object-fit:cover;
   }
   .user-menu__avatar-wrap {overflow:hidden;}
+  // The picture fills its circle. Rem sizes were larger than it and pushed it off centre.
+  .user-menu__avatar-wrap > *,.user-menu__avatar-wrap img {display:flex;width:100%;height:100%;}
 }
 .way-bell {
   position: relative;

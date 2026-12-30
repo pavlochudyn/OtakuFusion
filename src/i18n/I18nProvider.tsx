@@ -5,18 +5,20 @@ import { I18nextProvider } from 'react-i18next';
 
 import i18n, { loadLocale } from './config';
 import {
-  DEFAULT_LOCALE,
+  detectLocale,
   LOCALE_STORAGE_KEY,
   parseAppLocale,
   type AppLocale,
 } from './locales';
 
-function readStoredLocale(): AppLocale {
+function initialLocale(): AppLocale {
   try {
-    return parseAppLocale(localStorage.getItem(LOCALE_STORAGE_KEY));
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved) return parseAppLocale(saved);
   } catch {
-    return DEFAULT_LOCALE;
+    /* private mode: fall back to the browser language */
   }
+  return detectLocale(navigator.languages ?? []);
 }
 
 let requested: AppLocale | null = null;
@@ -43,7 +45,7 @@ export async function changeAppLocale(locale: AppLocale): Promise<void> {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
-    const stored = readStoredLocale();
+    const stored = initialLocale();
     if (stored !== i18n.language) {
       void changeAppLocale(stored);
     } else {

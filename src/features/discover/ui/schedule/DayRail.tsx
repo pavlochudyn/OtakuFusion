@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 
@@ -21,6 +21,13 @@ export function DayRail({
   const { t, i18n } = useTranslation('common');
   const first = Math.floor(offset / DAYS) * DAYS;
   const rail = useRef<HTMLDivElement>(null);
+  // Load ahead only when the pointer rests on a day, not when it passes over the row.
+  const resting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(resting.current), []);
+  function warmSoon(day: string) {
+    clearTimeout(resting.current);
+    resting.current = setTimeout(() => onWarm(day), 120);
+  }
   useLayoutEffect(() => {
     const row = rail.current;
     const active = row?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
@@ -54,9 +61,10 @@ export function DayRail({
               onClick={() => onChoose(n)}
               onPointerEnter={(event) => {
                 if (event.pointerType !== 'touch')
-                  onWarm(d.toISOString().slice(0, 10));
+                  warmSoon(d.toISOString().slice(0, 10));
               }}
-              onFocus={() => onWarm(d.toISOString().slice(0, 10))}
+              onPointerLeave={() => clearTimeout(resting.current)}
+              onFocus={() => warmSoon(d.toISOString().slice(0, 10))}
             >
               <small>
                 {d.toLocaleDateString(i18n.language, {

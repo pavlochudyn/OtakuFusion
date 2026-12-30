@@ -14,6 +14,8 @@ function options(client: QueryClient, date: string) {
   return {
     queryKey: [...queryKeys.schedule(date), 'Kyiv'],
     staleTime: STALE_TIME.schedule,
+    // A hidden retry only doubles the wait. The error has its own button.
+    retry: false,
     queryFn: async () => {
       // A Kyiv calendar day spans two UTC catalog dates. Share each half across adjacent dates.
       const previous = new Date(Date.parse(date + 'T00:00:00Z') - 86400000)
