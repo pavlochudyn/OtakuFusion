@@ -59,28 +59,24 @@ export function FavoriteBookmark({
   const hydrated = useSyncExternalStore(subscribe, client, server);
   const isFavorite = useIsFavoriteAnime(anime.id) && hydrated;
 
+  function mark(save: boolean) {
+    queryClient.setQueryData<AnimeInfo[]>(queryKeys.favorites, (old = []) => {
+      const rest = old.filter((item) => item.id !== anime.id);
+      return save ? [anime, ...rest] : rest;
+    });
+  }
+
   const mutation = useMutation({
-    mutationFn: async () => {
-      if (isFavorite) await removeFavoriteAnime(anime.id);
-      else await addFavoriteAnime(anime.id);
-    },
-    onMutate: async () => {
+    mutationKey: queryKeys.favorites,
+    mutationFn: (save: boolean) =>
+      save ? addFavoriteAnime(anime.id) : removeFavoriteAnime(anime.id),
+    onMutate: async (save) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.favorites });
-      const previousFavorites =
-        queryClient.getQueryData<AnimeInfo[]>(queryKeys.favorites) ?? [];
-      const nextFavorites = isFavorite
-        ? previousFavorites.filter((item) => item.id !== anime.id)
-        : [anime, ...previousFavorites.filter((item) => item.id !== anime.id)];
-      queryClient.setQueryData<AnimeInfo[]>(queryKeys.favorites, nextFavorites);
-      return { previousFavorites };
+      mark(save);
     },
-    onError: (err: Error, _variables, context) => {
-      if (context) {
-        queryClient.setQueryData<AnimeInfo[]>(
-          queryKeys.favorites,
-          context.previousFavorites
-        );
-      }
+    onError: (err: Error, save) => {
+      // Undo this title only. Other bookmarks may have changed meanwhile.
+      mark(!save);
       if (err.message === 'Unauthorized') {
         toastSignInToSaveFavorites(t);
         return;
@@ -88,7 +84,9 @@ export function FavoriteBookmark({
       toast.error(t('toast.favoritesUpdate'));
     },
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.favorites });
+      // The last change reloads the list. An earlier reload would miss the rest.
+      if (queryClient.isMutating({ mutationKey: queryKeys.favorites }) === 1)
+        void queryClient.invalidateQueries({ queryKey: queryKeys.favorites });
     },
   });
 
@@ -116,7 +114,7 @@ export function FavoriteBookmark({
           toastSignInToSaveFavorites(t);
           return;
         }
-        mutation.mutate();
+        mutation.mutate(!isFavorite);
       }}
     >
       <Bookmark

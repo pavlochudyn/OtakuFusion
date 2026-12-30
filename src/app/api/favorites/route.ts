@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
 import { getAniListMediaById, mapAniListMediaToAnimeInfo } from '@/lib/anilist';
+import { getAniListMediaCards } from '@/lib/anilist/getMediaCards';
 import {
   handleRouteError,
+  jsonMessage,
   parseWithSchema,
   readJsonBody,
   unauthorizedResponse,
@@ -12,32 +13,30 @@ import { prisma } from '@/lib/prisma';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import { FavoriteAnimeBodySchema } from '@/shared/schemas/api';
 
+/** Keeps a bookmark visible and removable while its details are unavailable. */
+const placeholder = (id: string): AnimeInfo =>
+  mapAniListMediaToAnimeInfo({
+    id: Number(id),
+    title: { english: 'Anime #' + id },
+  });
+
 export async function GET() {
   try {
-    const sessionUser = await getUserFromRequest();
-    if (!sessionUser) return unauthorizedResponse();
-
-    const doc = await prisma.user.findUnique({
-      where: { id: sessionUser.id },
+    const user = await getUserFromRequest();
+    if (!user) return unauthorizedResponse();
+    const row = await prisma.user.findUnique({
+      where: { id: user.id },
       select: { favoriteAnimeIds: true },
     });
-    if (!doc) return unauthorizedResponse();
+    if (!row) return unauthorizedResponse();
 
-    const ids = doc.favoriteAnimeIds ?? [];
-    const settled = await Promise.allSettled(
-      ids.map(async (id: string) => {
-        const media = await getAniListMediaById(String(id));
-        return mapAniListMediaToAnimeInfo(media);
-      })
-    );
-
-    const favorites: AnimeInfo[] = [];
-    for (const item of settled) {
-      if (item.status === 'fulfilled' && !isBlockedAnimeInfo(item.value)) {
-        favorites.push(item.value);
-      }
-    }
-
+    const ids = row.favoriteAnimeIds.filter((id) => /^[1-9]\d{0,8}$/.test(id));
+    const cards = await getAniListMediaCards(ids.map(Number));
+    const favorites = ids.flatMap((id) => {
+      const media = cards.get(Number(id));
+      if (media === null) return [];
+      return [media ? mapAniListMediaToAnimeInfo(media) : placeholder(id)];
+    });
     return NextResponse.json({ favorites });
   } catch (err) {
     return handleRouteError(err, 'GET /api/favorites');
@@ -46,47 +45,22 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const sessionUser = await getUserFromRequest();
-    if (!sessionUser) return unauthorizedResponse();
+    const user = await getUserFromRequest();
+    if (!user) return unauthorizedResponse();
 
     const json = await readJsonBody(req);
     if (!json.ok) return json.response;
-
     const parsed = parseWithSchema(FavoriteAnimeBodySchema, json.data);
     if (!parsed.ok) return parsed.response;
-
     const { animeId } = parsed.data;
-    const numericId = Number(animeId);
-    if (!Number.isInteger(numericId) || numericId <= 0) {
-      return NextResponse.json(
-        { message: 'Invalid anime id.' },
-        { status: 400 }
-      );
-    }
 
     try {
       await getAniListMediaById(animeId);
     } catch {
-      return NextResponse.json(
-        { message: 'Anime not found.' },
-        { status: 404 }
-      );
+      return jsonMessage('Anime not found.', 404);
     }
-
-    const doc = await prisma.user.findUnique({
-      where: { id: sessionUser.id },
-      select: { favoriteAnimeIds: true },
-    });
-    if (!doc) return unauthorizedResponse();
-
-    const current = [...(doc.favoriteAnimeIds ?? [])];
-    const without = current.filter((id) => id !== animeId);
-    doc.favoriteAnimeIds = [animeId, ...without];
-    await prisma.user.update({
-      where: { id: sessionUser.id },
-      data: { favoriteAnimeIds: doc.favoriteAnimeIds },
-    });
-
+    // One statement, so simultaneous bookmarks cannot overwrite each other.
+    await prisma.$executeRaw`UPDATE "User" SET "favoriteAnimeIds" = array_prepend(${animeId}::text, array_remove("favoriteAnimeIds", ${animeId}::text)) WHERE id = ${user.id}`;
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, 'POST /api/favorites');
@@ -95,31 +69,12 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const sessionUser = await getUserFromRequest();
-    if (!sessionUser) return unauthorizedResponse();
+    const user = await getUserFromRequest();
+    if (!user) return unauthorizedResponse();
 
-    const animeId = new URL(req.url).searchParams.get('animeId');
-    if (!animeId || animeId.trim() === '') {
-      return NextResponse.json(
-        { message: 'Missing animeId.' },
-        { status: 400 }
-      );
-    }
-
-    const doc = await prisma.user.findUnique({
-      where: { id: sessionUser.id },
-      select: { favoriteAnimeIds: true },
-    });
-    if (!doc) return unauthorizedResponse();
-
-    doc.favoriteAnimeIds = (doc.favoriteAnimeIds ?? []).filter(
-      (id: string) => id !== animeId
-    );
-    await prisma.user.update({
-      where: { id: sessionUser.id },
-      data: { favoriteAnimeIds: doc.favoriteAnimeIds },
-    });
-
+    const animeId = new URL(req.url).searchParams.get('animeId')?.trim();
+    if (!animeId) return jsonMessage('Missing animeId.', 400);
+    await prisma.$executeRaw`UPDATE "User" SET "favoriteAnimeIds" = array_remove("favoriteAnimeIds", ${animeId}::text) WHERE id = ${user.id}`;
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleRouteError(err, 'DELETE /api/favorites');

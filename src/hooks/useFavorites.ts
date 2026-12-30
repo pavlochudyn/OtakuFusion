@@ -11,7 +11,11 @@ export function useFavoritesQuery(enabled: boolean) {
     queryKey: queryKeys.favorites,
     queryFn: fetchFavorites,
     enabled,
-    staleTime: STALE_TIME.favorites,
+    // Titles without a poster could not be loaded yet. Try them again sooner.
+    staleTime: (query) =>
+      query.state.data?.some((item) => !item.poster)
+        ? 30_000
+        : STALE_TIME.favorites,
   });
 }
 

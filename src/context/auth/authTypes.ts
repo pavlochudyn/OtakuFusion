@@ -10,7 +10,7 @@ export interface AuthUser {
   avatar: string;
   role: string;
   bio?: string | null;
-  anilistId?:string | null;
+  anilistId?: string | null;
   isVerified: boolean;
   /** False while the server has no mailbox to send codes from. */
   canVerifyEmail?: boolean;
@@ -20,6 +20,8 @@ export interface AuthContextType {
   user: AuthUser | null;
   isAuth: boolean;
   isLoading: boolean;
+  /** Saved watch progress of the current user has been loaded. */
+  historyReady: boolean;
   profileSavePending: boolean;
   setProfileSavePending: (pending: boolean) => void;
   profileNavbarAvatarHold: boolean;

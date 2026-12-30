@@ -13,7 +13,7 @@ export const PresetAvatarBodySchema = z.object({
 });
 
 export const FavoriteAnimeBodySchema = z.object({
-  animeId: z.string().min(1, 'Anime id is required'),
+  animeId: z.string().regex(/^[1-9]\d{0,8}$/, 'Invalid anime id.'),
 });
 
 export const ContinueWatchingEntrySchema = z.object({

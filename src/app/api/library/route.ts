@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { filterAniListMediaArray } from '@/lib/anime-content-policy';
 import { anilistRequest } from '@/lib/anilist/client';
+import { CARD_MEDIA_QUERY } from '@/lib/anilist/getMediaCards';
 import type { AniListMedia } from '@/lib/anilist/types';
 export async function GET(req: Request) {
   const user = await getUserFromRequest();
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
       const { Page } = await anilistRequest<{
         Page: { media: AniListMedia[] };
       }>(
-        'query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){id idMal title{romaji english native} coverImage{extraLarge large medium} format duration status episodes averageScore seasonYear genres synonyms isAdult startDate{year month day}}}}',
+        CARD_MEDIA_QUERY,
         { ids: batch.map((r) => r.animeId) },
         req.signal
       );

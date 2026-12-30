@@ -12,27 +12,36 @@ const anilistMediaByIdCache = new Map<
 >();
 const anilistMediaByIdInFlight = new Map<number, Promise<AniListMedia>>();
 
+export function cachedMedia(id: number) {
+  const cached = anilistMediaByIdCache.get(id);
+  return cached && Date.now() - cached.cachedAt < ANILIST_MEDIA_BY_ID_TTL_MS
+    ? cached.media
+    : null;
+}
+/** Store complete title data only. Card data lacks fields the title page needs. */
+export function rememberMedia(media: AniListMedia) {
+  if (anilistMediaByIdCache.size >= 500) {
+    const oldest = anilistMediaByIdCache.keys().next().value;
+    if (oldest !== undefined) anilistMediaByIdCache.delete(oldest);
+  }
+  anilistMediaByIdCache.set(media.id, { media, cachedAt: Date.now() });
+}
+
 export async function getAniListMediaById(id: string): Promise<AniListMedia> {
   const parsedId = Number(id);
   if (!Number.isInteger(parsedId) || parsedId <= 0) {
     throw new ApiError('Invalid AniList id', 400);
   }
 
-  const cached = anilistMediaByIdCache.get(parsedId);
-  if (cached && Date.now() - cached.cachedAt < ANILIST_MEDIA_BY_ID_TTL_MS) {
-    return cached.media;
-  }
+  const cached = cachedMedia(parsedId);
+  if (cached) return cached;
 
   const inflight = anilistMediaByIdInFlight.get(parsedId);
   if (inflight) return inflight;
 
   const promise = fetchAniListMediaByIdUncached(parsedId)
     .then((media) => {
-      if (anilistMediaByIdCache.size >= 500) {
-        const oldest = anilistMediaByIdCache.keys().next().value;
-        if (oldest !== undefined) anilistMediaByIdCache.delete(oldest);
-      }
-      anilistMediaByIdCache.set(parsedId, { media, cachedAt: Date.now() });
+      rememberMedia(media);
       return media;
     })
     .finally(() => {
