@@ -396,10 +396,6 @@
     "showPassword": "Passwort anzeigen",
     "security": "Sicherheit der Anmeldung",
     "external": "Du meldest dich über ein externes Konto an. Verwalte dein Passwort beim jeweiligen Anbieter.",
-    "playback": "Wiedergabe",
-    "playbackHint": "Gilt für diesen Browser.",
-    "russianAudio": "Russische Tonspur",
-    "russianAudioHint": "Zeigt russischen Ton im Player, wenn ein Video ihn hat. Zum Ausblenden ausschalten.",
     "instant": "Design und Sprache ändern sich sofort.",
     "ruleSize": "Höchstens 72 Byte",
     "typeUsername": "Zum Bestätigen {{name}} eingeben"
@@ -448,7 +444,6 @@
     "audioJapanese": "Japanisch",
     "audioEnglish": "Englisch",
     "audioUkrainian": "Ukrainisch",
-    "audioRussian": "Russisch",
     "status": "Status:",
     "duration": "Dauer:",
     "season": "Staffel {{n}}",

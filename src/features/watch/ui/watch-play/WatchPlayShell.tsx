@@ -7,9 +7,7 @@ import {
   embeddedIndex,
   switchEmbedded,
   shouldPrepareNext,
-  type EmbeddedLang,
 } from '../../lib/embedded-audio';
-import { useRussianAudio } from '../../lib/russian-audio';
 import { setPendingPlaybackResume } from '../../lib/playback-resume-pending';
 import { useRef, useState, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
@@ -80,41 +78,13 @@ export function WatchPlayShell({
     url: string;
     ja: boolean;
     en: boolean;
-    ru: boolean;
   } | null>(null);
-  // Russian plays as an extra track of the stream that is already open. The choice
-  // carries over to the next episode when its stream has the track too.
-  const allowRussian = useRussianAudio();
-  const [wantsRussian, setRussian] = useState(false);
-  const originalTrack = useRef(0);
-  const hasRussian =
-    allowRussian && available?.url === streamUrl && available.ru;
-  const russian = hasRussian && wantsRussian;
-  function playRussian() {
-    const hls = hlsForVideo(stage.current?.querySelector('video'));
-    if (hls && hls.audioTrack !== embeddedIndex(hls, 'ru'))
-      originalTrack.current = hls.audioTrack;
-    return switchEmbedded(hls, 'ru');
-  }
-  function leaveRussian() {
-    setRussian(false);
-    const hls = hlsForVideo(stage.current?.querySelector('video'));
-    if (russian && hls) hls.audioTrack = originalTrack.current;
-  }
   const lastWarm = useRef({ key: '', at: 0 });
-  function embedded(lang: EmbeddedLang, apply: boolean) {
-    if (buffering || !streamUrl) return false;
-    if (lang === 'ru') {
-      if (!apply) return hasRussian;
-      if (!hasRussian || !playRussian()) return false;
-      setRussian(true);
-      return true;
-    }
-    if (playbackAudio === 'uk') return false;
+  function embedded(lang: 'ja' | 'en', apply: boolean) {
+    if (buffering || !streamUrl || playbackAudio === 'uk') return false;
     const hls = hlsForVideo(stage.current?.querySelector('video'));
     if (!apply) return embeddedIndex(hls, lang) >= 0;
     if (!switchEmbedded(hls, lang)) return false;
-    setRussian(false);
     watch.selectEmbeddedAudio(lang);
     return true;
   }
@@ -205,11 +175,9 @@ export function WatchPlayShell({
       <PlaybackBar
         embeddedAvailable={
           available && available.url === streamUrl
-            ? { ...available, ru: hasRussian }
-            : { en: false, ja: false, ru: false }
+            ? available
+            : { en: false, ja: false }
         }
-        russian={russian}
-        leaveRussian={leaveRussian}
         embedded={embedded}
         phase={
           showErrorBlock || (streamOverlayMessage && !buffering)
@@ -246,17 +214,18 @@ export function WatchPlayShell({
         onEndedCapture={capture}
         onLoadedMetadataCapture={(event) => {
           const video = event.target;
-          if (video instanceof HTMLVideoElement && streamUrl) {
+          if (
+            video instanceof HTMLVideoElement &&
+            playbackAudio !== 'uk' &&
+            streamUrl
+          ) {
             const hls = hlsForVideo(video);
-            const base = playbackAudio === 'uk' ? null : playbackAudio;
             setAvailable({
               url: streamUrl,
-              en: !!base && embeddedIndex(hls, 'en') >= 0,
-              ja: !!base && embeddedIndex(hls, 'ja') >= 0,
-              ru: embeddedIndex(hls, 'ru') >= 0,
+              en: embeddedIndex(hls, 'en') >= 0,
+              ja: embeddedIndex(hls, 'ja') >= 0,
             });
-            if (base) switchEmbedded(hls, base);
-            if (allowRussian && wantsRussian) playRussian();
+            switchEmbedded(hls, playbackAudio);
           }
         }}
         onTimeUpdateCapture={(event) => {

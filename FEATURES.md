@@ -8,7 +8,6 @@ Ideas for Aniway that are not built yet. The order is the order I plan to work i
 | 2 | [Hosted PostgreSQL](#2-hosted-postgresql) | Next, choosing a provider |
 | 3 | [Watch together](#3-watch-together) | Planned |
 | 4 | [World map of visits](#4-world-map-of-visits) | Planned |
-| 5 | [Russian dubbing teams](#5-russian-dubbing-teams) | Player ready, waiting for permission |
 
 ## 1. Public demo
 
@@ -58,13 +57,3 @@ An infographic that shows which countries visitors come from.
 - [ ] Privacy policy updated before counting starts
 
 **Done when** the map works with a keyboard and on a phone, and the database holds nothing that points to one person.
-
-## 5. Russian dubbing teams
-
-The player can already offer a Russian track when a video contains one, and viewers can hide it in settings. No source with Russian audio is connected.
-
-- [ ] Ask AniDub and AniLibria for permission to show their work, and keep the answer in writing
-- [ ] Check that the video itself may be shown too: a dubbing team cannot give rights to the anime
-- [ ] Name the team next to the track
-
-**Done when** there is written permission for both the audio and the video. Until then this stays off.

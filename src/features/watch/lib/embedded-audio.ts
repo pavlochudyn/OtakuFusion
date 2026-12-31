@@ -1,22 +1,19 @@
-export type EmbeddedLang = 'ja' | 'en' | 'ru';
-const names: Record<EmbeddedLang, string[]> = {
-  ja: ['ja', 'jpn', 'japanese'],
-  en: ['en', 'eng', 'english'],
-  ru: ['ru', 'rus', 'russian'],
-};
+type Lang = 'ja' | 'en';
 type AudioSource = {
   audioTracks: ReadonlyArray<{ lang?: string; name?: string }>;
   audioTrack: number;
 };
-export function embeddedIndex(source: AudioSource | null, lang: EmbeddedLang) {
+export function embeddedIndex(source: AudioSource | null, lang: Lang) {
   if (!source || source.audioTracks.length < 2) return -1;
+  const aliases =
+    lang === 'ja' ? ['ja', 'jpn', 'japanese'] : ['en', 'eng', 'english'];
   return source.audioTracks.findIndex((track) =>
-    names[lang].includes(
+    aliases.includes(
       (track.lang || track.name || '').trim().toLowerCase().split(/[-_]/)[0]
     )
   );
 }
-export function switchEmbedded(source: AudioSource | null, lang: EmbeddedLang) {
+export function switchEmbedded(source: AudioSource | null, lang: Lang) {
   const index = embeddedIndex(source, lang);
   if (!source || index < 0) return false;
   try {

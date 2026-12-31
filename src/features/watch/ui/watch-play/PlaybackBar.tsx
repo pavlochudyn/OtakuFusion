@@ -1,6 +1,5 @@
 'use client';
 import { StudioLogo } from '@/components/ui/StudioLogo';
-import type { EmbeddedLang } from '../../lib/embedded-audio';
 import { WaySelect } from '@/components/ui/WaySelect';
 import { groupDubs, dubKey } from '../../lib/dub-groups';
 
@@ -36,16 +35,11 @@ export function PlaybackBar({
   embeddedAvailable,
   results,
   phase,
-  russian,
-  leaveRussian,
 }: {
-  /** The Russian track of the current stream is playing over the base selection. */
-  russian: boolean;
-  leaveRussian: () => void;
   phase: PlaybackPhase;
   beforeSwitch: () => void;
-  embeddedAvailable: { ja: boolean; en: boolean; ru: boolean };
-  embedded: (lang: EmbeddedLang, apply: boolean) => boolean;
+  embeddedAvailable: { ja: boolean; en: boolean };
+  embedded: (lang: 'ja' | 'en', apply: boolean) => boolean;
   results: Record<string, 'playing' | 'failed'>;
   onEpisode: (id: string) => void;
 }) {
@@ -59,12 +53,10 @@ export function PlaybackBar({
   const options = current?.dubOptions ?? [];
   const groups = groupDubs(options);
   const chosen = options.find((o) => o.token === watch.selectedDubToken);
-  // What the stream was chosen for. Russian is a track inside that stream.
-  const base =
+  const selected =
     watch.playbackAudio === 'uk' && chosen
       ? 'uk:' + dubKey(chosen.team)
       : watch.playbackAudio;
-  const selected = russian ? 'ru' : base;
   const audioOption = (
     value: string,
     label: string,
@@ -76,9 +68,7 @@ export function PlaybackBar({
     const prepared =
       !eligible || active
         ? undefined
-        : value === 'ru' ||
-            (russian && value === base) ||
-            ((value === 'ja' || value === 'en') && embeddedAvailable[value])
+        : (value === 'ja' || value === 'en') && embeddedAvailable[value]
           ? 'ready'
           : watch.audioState(
               value === 'ja' || value === 'en' ? value : 'uk',
@@ -140,9 +130,6 @@ export function PlaybackBar({
       'English Dub',
       !!watch.anikotoEnglishEligible || embeddedAvailable.en
     ),
-    ...(embeddedAvailable.ru
-      ? [audioOption('ru', t('watch.audioRussian'), true)]
-      : []),
     ...(groups.length
       ? groups.map((g) => ({
           ...audioOption(
@@ -274,22 +261,12 @@ export function PlaybackBar({
             onChange={async (key) => {
               const request = ++selection.current;
               if (key === selected) return;
-              if (
-                (key === 'ja' || key === 'en' || key === 'ru') &&
-                embedded(key, true)
-              )
-                return;
-              if (key === 'ru') return;
-              if (key === base) {
-                leaveRussian();
-                return;
-              }
+              if ((key === 'ja' || key === 'en') && embedded(key, true)) return;
               const ok = await watch.prepareAudio(
                 key === 'ja' || key === 'en' ? key : 'uk',
                 key.startsWith('uk:') ? key.slice(3) : undefined
               );
               if (!ok || request !== selection.current) return;
-              leaveRussian();
               beforeSwitch();
               if (key === 'ja' || key === 'en' || key === 'uk')
                 watch.setPlaybackAudio(key);

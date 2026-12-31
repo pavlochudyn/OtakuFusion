@@ -396,10 +396,6 @@
     "showPassword": "Show password",
     "security": "Sign-in security",
     "external": "You sign in through an external account. Manage your password with your sign-in provider.",
-    "playback": "Playback",
-    "playbackHint": "Saved in this browser.",
-    "russianAudio": "Russian audio",
-    "russianAudioHint": "Shows Russian audio in the player when a video has it. Turn it off to hide it.",
     "instant": "Theme and language changes apply immediately.",
     "ruleSize": "Up to 72 bytes",
     "typeUsername": "Type {{name}} to confirm"
@@ -448,7 +444,6 @@
     "audioJapanese": "Japanese",
     "audioEnglish": "English",
     "audioUkrainian": "Ukrainian",
-    "audioRussian": "Russian",
     "status": "Status:",
     "duration": "Duration:",
     "season": "Season {{n}}",
