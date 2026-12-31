@@ -442,6 +442,61 @@ body:has(.av-watch) {
     gap: 18px;
     flex-wrap: wrap;
   }
+  .av-under {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .av-under > .av-card {
+    flex: 1 1 auto;
+  }
+  .av-under > .av-services {
+    flex-basis: 440px;
+  }
+  .av-services {
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+      padding: 0;
+      list-style: none;
+    }
+    a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: var(--way-control);
+      padding: 0 14px;
+      border: 1px solid var(--av-line);
+      border-radius: var(--way-radius);
+      background: #ffffff0a;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color var(--way-hover);
+      &:hover {
+        background: #ffffff17;
+      }
+      svg {
+        color: var(--av-muted);
+      }
+    }
+    i {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      color: #0b1018;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 800;
+    }
+    small {
+      color: var(--av-muted);
+      font-size: 12px;
+    }
+  }
   .av-stars {
     gap: 2px;
     margin-left: auto;
@@ -593,7 +648,7 @@ body:has(.av-watch) {
     #player {
       order: 1;
     }
-    .av-strip {
+    .av-under {
       order: 2;
     }
     .av-rail {

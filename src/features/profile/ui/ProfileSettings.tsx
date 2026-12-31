@@ -8,6 +8,7 @@ import { localizeMessage } from '@/i18n/localize-message';
 import { useTranslation } from '@/i18n/useTranslation';
 
 import { ProfileSettingsAppearanceCard } from './profile-settings/ProfileSettingsAppearanceCard';
+import { ProfileSettingsPlaybackCard } from './profile-settings/ProfileSettingsPlaybackCard';
 import { ProfileSettingsDangerZone } from './profile-settings/ProfileSettingsDangerZone';
 import { ProfileSettingsPasswordCard } from './profile-settings/ProfileSettingsPasswordCard';
 import { ProfileSettingsSecurityAside } from './profile-settings/ProfileSettingsSecurityAside';
@@ -52,6 +53,7 @@ export function ProfileSettings({ hasPassword }: { hasPassword: boolean }) {
       <div className="profile-settings__grid">
         <div>
           <ProfileSettingsAppearanceCard />
+          <ProfileSettingsPlaybackCard />
           {hasPassword ? (
             <ProfileSettingsPasswordCard {...password} />
           ) : (

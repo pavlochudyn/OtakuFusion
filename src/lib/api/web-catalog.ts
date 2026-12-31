@@ -9,6 +9,7 @@ import type { AniListPageParams, AniListMedia } from '@/lib/anilist/types';
 const time = z.number().int();
 const word = z.string().nullish();
 const title = media.extend({
+  degraded: z.boolean().optional(),
   trailer: z.object({ id: word, site: word, thumbnail: word }).nullish(),
   characters: z
     .object({
@@ -30,6 +31,9 @@ const title = media.extend({
   nextAiringEpisode: z.object({ airingAt: time, episode: time }).nullish(),
   streamingEpisodes: z
     .array(z.object({ title: word, thumbnail: word }).nullable())
+    .nullish(),
+  externalLinks: z
+    .array(z.object({ url: word, type: word }).nullable())
     .nullish(),
   recommendations: z
     .object({

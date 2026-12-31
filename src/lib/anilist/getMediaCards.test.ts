@@ -27,6 +27,13 @@ it('asks AniList once per 50 titles missing from our catalog', async () => {
   expect(mocks.catalog).not.toHaveBeenCalled();
 });
 
+it('asks again for a title that came back incomplete', async () => {
+  mocks.catalog.mockResolvedValue({ id: 3001, degraded: true });
+  expect((await getAniListMediaCards([3001])).size).toBe(1);
+  await getAniListMediaCards([3001]);
+  expect(mocks.catalog).toHaveBeenCalledTimes(2);
+});
+
 it('separates blocked titles from unavailable ones', async () => {
   mocks.catalog.mockImplementation(async (id: number) => {
     if (id === 2001) throw new ApiError('no', 404, 'CONTENT_BLOCKED');

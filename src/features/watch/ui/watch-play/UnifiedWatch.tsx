@@ -13,6 +13,7 @@ import { TitleLinks } from '../title-page/TitleLinks';
 import { TitleMedia } from '../title-page/TitleMedia';
 import { TitleRating } from '../title-page/TitleRating';
 import { TitleRecommendations } from '../title-page/TitleRecommendations';
+import { TitleServices } from '../title-page/TitleServices';
 import { TitleSummary } from '../title-page/TitleSummary';
 import { TitleTeams } from '../title-page/TitleTeams';
 import { useAniListStats } from '../watch-list/useAniListStats';
@@ -101,8 +102,13 @@ export function UnifiedWatch({ autoStart }: { autoStart: boolean }) {
                 autoStart={autoStart}
               />
             </div>
-            {score != null && (
-              <TitleRating score={score} ratings={community?.ratings} />
+            {(score != null || !!a.services?.length) && (
+              <div className="av-under">
+                {!!a.services?.length && <TitleServices services={a.services} />}
+                {score != null && (
+                  <TitleRating score={score} ratings={community?.ratings} />
+                )}
+              </div>
             )}
             <TitleTeams />
             <TitleMedia

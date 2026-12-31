@@ -64,6 +64,7 @@ The diagram leaves out video sources. See [Status and limitations](#status-and-l
 
 **Player**
 - Quality, speed, subtitles, and skipping of intros and endings
+- Choice of audio track, with an option to hide Russian audio
 - Resume from the last position
 - Optional upscaling and a cinema picture mode
 
@@ -134,7 +135,7 @@ prisma/          Schema and migrations
 e2e/             Browser tests
 ```
 
-Design notes: [architecture decisions](docs/architecture-v2.md).
+Design notes: [architecture decisions](docs/architecture-v2.md). Next steps: [planned features](FEATURES.md).
 
 ## Status and limitations
 

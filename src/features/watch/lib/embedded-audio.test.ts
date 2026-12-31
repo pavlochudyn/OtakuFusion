@@ -24,6 +24,14 @@ it('leaves separate and unsupported tracks to the normal resolver', () => {
     )
   ).toBe(false);
 });
+it('finds a Russian track inside the same stream', () => {
+  const source = {
+    audioTrack: 0,
+    audioTracks: [{ lang: 'ja' }, { name: 'Russian' }],
+  };
+  expect(switchEmbedded(source, 'ru')).toBe(true);
+  expect(source.audioTrack).toBe(1);
+});
 it('prepares only near the end, accounting for short clips and slow playback', () => {
   expect(shouldPrepareNext(1330, 1400, 1)).toBe(true);
   expect(shouldPrepareNext(1330, 1400, 0.5)).toBe(false);

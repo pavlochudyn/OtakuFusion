@@ -1,5 +1,7 @@
 import type { AnimeInfo, SeasonsTypes, TvInfo } from "./GlobalAnimeTypes";
 
+import type { OfficialService } from '@/features/watch/lib/official-services';
+
 export interface AnimeApiResponse {
   success: boolean;
   results: AnimeResults;
@@ -16,6 +18,8 @@ export interface AnimeData {
   characters?:{name:string;image:string}[];
   frames?:string[];
   seasonIds?:number[];
+  /** Licensed services that carry the title, from AniList. */
+  services?: OfficialService[];
   aniveyId?: number;
   titleUk?: string | null;
   teams?: string[];

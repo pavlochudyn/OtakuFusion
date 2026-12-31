@@ -17,6 +17,8 @@ export interface AniListDate {
 }
 
 export interface AniListMedia {
+  /** Our catalog's short copy, sent while AniList is unavailable. */
+  degraded?: boolean;
   trailer?: {
     id?: string | null;
     site?: string | null;
@@ -61,6 +63,10 @@ export interface AniListMedia {
   streamingEpisodes?: Array<{
     thumbnail?: string | null;
     title?: string | null;
+  } | null> | null;
+  externalLinks?: Array<{
+    url?: string | null;
+    type?: string | null;
   } | null> | null;
   recommendations?: {
     nodes?: Array<{

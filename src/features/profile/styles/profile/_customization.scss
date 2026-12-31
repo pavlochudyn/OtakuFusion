@@ -45,7 +45,7 @@
     font-size: 14px;
     line-height: 1.55;
   }
-  :is(.profile-edit, .profile-settings) input:not([type='file']) {
+  :is(.profile-edit, .profile-settings) input:not([type='file'], [type='checkbox']) {
     height: var(--way-control-lg);
     padding-block: 0;
   }

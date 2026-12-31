@@ -20,6 +20,7 @@ export function cachedMedia(id: number) {
 }
 /** Store complete title data only. Card data lacks fields the title page needs. */
 export function rememberMedia(media: AniListMedia) {
+  if (media.degraded) return;
   if (anilistMediaByIdCache.size >= 500) {
     const oldest = anilistMediaByIdCache.keys().next().value;
     if (oldest !== undefined) anilistMediaByIdCache.delete(oldest);
@@ -164,6 +165,7 @@ async function fetchAniListMediaByIdUncached(
         streamingEpisodes { thumbnail
           title
         }
+        externalLinks { url type }
       }
     }
   `;

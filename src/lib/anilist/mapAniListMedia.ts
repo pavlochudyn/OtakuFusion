@@ -8,6 +8,7 @@ import type {
 import type { AnimeSearchItems } from '@/shared/types/AnimeSearchTypes';
 import type { AnimeData, AnimeResults } from '@/shared/types/animeDetailsTypes';
 
+import { officialServices } from '@/features/watch/lib/official-services';
 import type { AniListMedia } from './types';
 import {
   buildAnilistEpisodeTitleRecord,
@@ -84,6 +85,7 @@ export function mapAniListMediaToAnimeDetails(
           ['PREQUEL', 'SEQUEL'].includes(e.relationType)
       )
       .map((e) => e.node.id),
+    services: officialServices(media.externalLinks),
     aniveyId: media.aniveyId,
     titleUk: media.titleUk,
     teams: media.teams,
