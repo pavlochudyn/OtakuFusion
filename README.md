@@ -139,7 +139,7 @@ Design notes: [architecture decisions](docs/architecture-v2.md).
 ## Status and limitations
 
 - **Video is not ready for a public release.** Playback uses third-party sources, and permission to use them has not been documented. The catalog and accounts do not depend on them.
-- **The [online demo](https://otaku-fusion.vercel.app/) is an older version** under the previous name, OtakuFusion. The screenshots here show the current one.
+- **There is no public demo yet.** The screenshots show the current version running locally.
 - Password recovery needs a configured mail server.
 - There is no native app or offline mode.
 
