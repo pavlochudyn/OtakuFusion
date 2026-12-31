@@ -23,8 +23,9 @@ it('falls back once without touching playback or retrying a slow GPU', async () 
     await vi.advanceTimersByTimeAsync(300);
     await vi.dynamicImportSettled();
     const [, signal, ready, fail] = vi.mocked(upscale).mock.calls[0];
-    ready({ width: 2560, height: 1440, level: 2 });
-    expect(layer.textContent).toContain('720p → 2560 × 1440 · Anime4K · Max');
+    ready({ width: 2560, height: 1440 });
+    expect(layer.textContent).toContain('720p → 2560 × 1440');
+    expect(layer.innerHTML).not.toMatch(/Anime4K|Max/);
     fail(true);
     expect(signal.aborted).toBe(true);
     expect(layer.textContent).toContain('player.upscaleSlow');

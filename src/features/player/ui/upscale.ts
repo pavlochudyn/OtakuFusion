@@ -10,7 +10,7 @@ import { CINEMA, presentShader } from './upscalePresent';
 export async function upscale(
   video: HTMLVideoElement,
   signal: AbortSignal,
-  ready: (size: { width: number; height: number; level: number }) => void,
+  ready: (size: { width: number; height: number }) => void,
   fail: (slow?: boolean) => void
 ) {
   const { videoWidth: width, videoHeight: height } = video;
@@ -159,7 +159,7 @@ export async function upscale(
           canvas.hidden = false;
           if (first) {
             first = false;
-            ready({ width: canvas.width, height: canvas.height, level });
+            ready({ width: canvas.width, height: canvas.height });
           }
         })
         .catch(failure);

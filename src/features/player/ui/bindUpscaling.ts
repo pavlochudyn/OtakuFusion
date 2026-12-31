@@ -95,20 +95,12 @@ export function bindUpscaling(video: HTMLVideoElement, layer: HTMLElement) {
           return upscale(
             video,
             run.signal,
-            ({ width, height, level }) => {
+            ({ width, height }) => {
               clearTimeout(timeout);
               divider.dataset.enhanced =
-                'Anime4K ×' + Math.round(width / video.videoWidth);
+                '×' + Math.round(width / video.videoWidth);
               compare.hidden = false;
-              report(
-                video.videoHeight +
-                  'p → ' +
-                  width +
-                  ' × ' +
-                  height +
-                  ' · Anime4K' +
-                  (level === 2 ? ' · Max' : '')
-              );
+              report(video.videoHeight + 'p → ' + width + ' × ' + height);
             },
             fail
           );
