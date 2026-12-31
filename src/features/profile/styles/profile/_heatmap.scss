@@ -13,7 +13,7 @@
 /* Thin dark scrollbars for profile panels */
 .profile-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgb(159 122 255 /  0.5) rgba(255, 255, 255, 0.05);
+  scrollbar-color: rgb(159 122 255 / 0.5) rgba(255, 255, 255, 0.05);
 }
 
 .profile-scroll::-webkit-scrollbar {
@@ -29,11 +29,11 @@
 
 .profile-scroll::-webkit-scrollbar-thumb {
   border-radius: var(--of-radius-pill);
-  background: rgb(159 122 255 /  0.42);
+  background: rgb(159 122 255 / 0.42);
 }
 
 .profile-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgb(159 122 255 /  0.68);
+  background: rgb(159 122 255 / 0.68);
 }
 
 .profile-heatmap__body {
@@ -152,43 +152,57 @@
 }
 
 .profile-heatmap__cell:not(.profile-heatmap__cell--legend):hover::after,
-.profile-heatmap__cell:not(.profile-heatmap__cell--legend):focus-visible::after {
+.profile-heatmap__cell:not(
+    .profile-heatmap__cell--legend
+  ):focus-visible::after {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
 
 .profile-heatmap__cell:not(.profile-heatmap__cell--legend):hover::before,
-.profile-heatmap__cell:not(.profile-heatmap__cell--legend):focus-visible::before {
+.profile-heatmap__cell:not(
+    .profile-heatmap__cell--legend
+  ):focus-visible::before {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) rotate(45deg) translateY(0);
 }
 
-.profile-heatmap__week:first-child .profile-heatmap__cell:not(.profile-heatmap__cell--legend)::after {
+.profile-heatmap__week:first-child
+  .profile-heatmap__cell:not(.profile-heatmap__cell--legend)::after {
   left: 0;
   transform: translateX(0) translateY(4px);
 }
 
-.profile-heatmap__week:first-child .profile-heatmap__cell:not(.profile-heatmap__cell--legend):hover::after,
-.profile-heatmap__week:first-child .profile-heatmap__cell:not(.profile-heatmap__cell--legend):focus-visible::after {
+.profile-heatmap__week:first-child
+  .profile-heatmap__cell:not(.profile-heatmap__cell--legend):hover::after,
+.profile-heatmap__week:first-child
+  .profile-heatmap__cell:not(
+    .profile-heatmap__cell--legend
+  ):focus-visible::after {
   transform: translateX(0) translateY(0);
 }
 
-.profile-heatmap__week:last-child .profile-heatmap__cell:not(.profile-heatmap__cell--legend)::after {
+.profile-heatmap__week:last-child
+  .profile-heatmap__cell:not(.profile-heatmap__cell--legend)::after {
   left: auto;
   right: 0;
   transform: translateX(0) translateY(4px);
 }
 
-.profile-heatmap__week:last-child .profile-heatmap__cell:not(.profile-heatmap__cell--legend):hover::after,
-.profile-heatmap__week:last-child .profile-heatmap__cell:not(.profile-heatmap__cell--legend):focus-visible::after {
+.profile-heatmap__week:last-child
+  .profile-heatmap__cell:not(.profile-heatmap__cell--legend):hover::after,
+.profile-heatmap__week:last-child
+  .profile-heatmap__cell:not(
+    .profile-heatmap__cell--legend
+  ):focus-visible::after {
   transform: translateX(0) translateY(0);
 }
 
 .profile-heatmap__cell--legend {
-  max-width: 11px;
-  max-height: 11px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
   pointer-events: auto;
   cursor: help;
@@ -238,4 +252,3 @@
   margin-left: auto;
   color: var(--of-text-muted);
 }
-

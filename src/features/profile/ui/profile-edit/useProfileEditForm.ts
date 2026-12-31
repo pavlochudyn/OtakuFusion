@@ -21,9 +21,6 @@ export function useProfileEditForm() {
   } = useAuth();
   const fileInputId = useId();
 
-  const [draft, setBio] = useState<string | null>(null);
-  const bio = draft ?? user?.bio ?? '';
-  const bioChanged = bio.trim() !== (user?.bio ?? '');
   const [username, setUsername] = useState(user?.username ?? '');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -52,8 +49,7 @@ export function useProfileEditForm() {
     isPresetAvatarSrc(selectedPresetSrc);
   const hasAvatarChange = Boolean(avatarFile) || hasPresetChange;
   const hasChanges =
-    user !== null &&
-    (trimmedUsername !== user.username || hasAvatarChange || bioChanged);
+    user !== null && (trimmedUsername !== user.username || hasAvatarChange);
   const saveDisabled = isLoading || !hasChanges || Boolean(usernameError);
 
   function handleAvatarChange(file: File | undefined) {
@@ -77,7 +73,6 @@ export function useProfileEditForm() {
 
   function handleDiscard() {
     if (!user) return;
-    setBio(null);
     setUsername(user.username);
     setAvatarFile(null);
     setSelectedPresetSrc(null);
@@ -103,17 +98,12 @@ export function useProfileEditForm() {
 
     let savedText = false;
     try {
-      if (trimmedUsername !== user.username || bioChanged) {
+      if (trimmedUsername !== user.username) {
         const usernameRes = await fetch('/api/user/update', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({
-            ...(trimmedUsername !== user.username
-              ? { username: trimmedUsername }
-              : {}),
-            ...(bioChanged ? { bio: bio.trim() } : {}),
-          }),
+          body: JSON.stringify({ username: trimmedUsername }),
         });
 
         if (!usernameRes.ok) {
@@ -168,7 +158,6 @@ export function useProfileEditForm() {
 
       await refreshUser();
       savedText = false;
-      setBio(null);
       setAvatarFile(null);
       setSelectedPresetSrc(null);
       setPreview(null);
@@ -191,8 +180,6 @@ export function useProfileEditForm() {
 
   return {
     user,
-    bio,
-    setBio,
     fileInputId,
     username,
     preview,

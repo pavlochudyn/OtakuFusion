@@ -104,7 +104,8 @@
 }
 
 .art-video-player .art-progress {
-  padding-block: 8px 6px;
+  --way-track: 4px;
+  padding-block: 0;
   margin-bottom: 0;
   cursor: pointer;
   opacity: 0;
@@ -121,10 +122,28 @@
   display: none !important;
 }
 
-.art-video-player .art-control-progress,
-.art-video-player .art-control-progress-inner {
-  height: 3px !important;
+// The whole strip reacts to the pointer. Only the thin line inside it is visible.
+.art-video-player .art-control-progress {
+  height: 26px !important;
+  touch-action: none;
+}
+
+.art-video-player .art-control-progress:hover {
+  --way-track: 8px;
+}
+
+.art-video-player .art-progress .art-control-progress-inner,
+.art-video-player .art-chapters .art-chapter-inner {
+  position: relative;
+  height: var(--way-track) !important;
   border-radius: 999px;
+  transition: height 0.14s ease;
+}
+
+// Marked segments (intro, outro) show their name over the full strip as well.
+.art-video-player .art-progress .art-chapters {
+  inset: calc((var(--way-track) - 26px) / 2) 0;
+  height: auto;
 }
 
 .art-video-player .art-control-progress-inner {
@@ -141,8 +160,8 @@
 }
 
 .art-video-player .art-progress-indicator {
-  width: 12px !important;
-  height: 12px !important;
+  width: 16px !important;
+  height: 16px !important;
   background: var(--art-theme, #f47521) !important;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
@@ -921,7 +940,7 @@ html:has(.watch-play-shell__stage:fullscreen, .way-window-full) {
   .art-chapter[data-segment]::before {
     content: '';
     position: absolute;
-    inset: -1px 2px;
+    inset: calc((26px - var(--way-track)) / 2 - 1px) 2px;
     background: var(--segment);
     border-radius: 3px;
   }
@@ -1095,7 +1114,6 @@ html:has(.watch-play-shell__stage:fullscreen, .way-window-full) {
   }
 
   .art-video-player .art-progress {
-    padding-block: 6px 4px;
     margin-bottom: 0;
   }
 
@@ -1151,7 +1169,6 @@ html:has(.watch-play-shell__stage:fullscreen, .way-window-full) {
   }
 
   .art-video-player .art-progress {
-    padding-block: 2px 6px;
     margin-bottom: 0;
   }
 }

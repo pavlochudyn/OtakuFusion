@@ -2,7 +2,7 @@
 import { useTranslation } from '@/i18n/useTranslation';
 import { RetryButton } from '@/components/ui/RetryButton';
 import { colors, statuses } from '@/features/watch/lib/list';
-import { PanelSkeleton } from '../ProfileSkeleton';
+import { ListStatusSkeleton } from '../ProfileSkeleton';
 import { useShelf } from './useLibraryCards';
 import '../ViewerLibrary.scss';
 
@@ -17,14 +17,14 @@ export function Collection() {
     <section className="profile-panel list-summary">
       <h2>
         {t('lists.status')}{' '}
-        <small>{t('lists.title', { count: rows.length })}</small>
+        {q.data && <small>{t('lists.title', { count: rows.length })}</small>}
       </h2>
       {q.isError && !q.data ? (
         <RetryButton busy={q.isFetching} retry={q.refetch}>
           {t('lists.retryStats')}
         </RetryButton>
       ) : !q.data ? (
-        <PanelSkeleton />
+        <ListStatusSkeleton />
       ) : (
         <div>
           <div

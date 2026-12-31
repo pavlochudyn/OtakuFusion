@@ -14,13 +14,10 @@
   .way-route
     :where(
       .av-directory > section,
-      .way-board > section,
       .av-duo > section,
       .av-stacks > div > a,
       .av-watch .av-details,
       .av-catalog > h1,
-      .profile-edit .profile-panel,
-      .profile-settings .profile-panel,
       [data-reveal]
     ) {
     // Tune travel, duration and stagger here. Cap the cascade at five steps.
@@ -74,7 +71,8 @@
   }
 }
 
-// Cards on the first screen. Cards further down are handled by revealOnScroll.ts.
+// Cards on the first screen. The profile stays still: its placeholders already hold
+// the exact place of every card. Cards further down are handled by revealOnScroll.ts.
 @keyframes way-card-in {
   from {
     opacity: 0;
@@ -86,7 +84,7 @@
   }
 }
 @include motion.enabled {
-  .way-route :is(.av-tile, .av-news, .way-resume) {
+  .way-route :is(.av-tile, .av-news, .way-resume):not(.profile-shell *) {
     animation: way-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
     @for $i from 2 through 5 {
       &:nth-child(#{$i}) {

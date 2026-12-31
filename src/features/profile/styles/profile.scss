@@ -113,15 +113,7 @@
   }
   .profile-hero__meta {
     flex: 1 1 140px;
-    p {
-      color: #a6b1c9;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-      margin-top: 9px;
-      max-width: 60ch;
-    }
   }
-  .add-bio,
   .identity-actions > a,
   .identity-actions > button {
     display: inline-flex;
@@ -140,13 +132,6 @@
       background: #aa91ff20;
       color: white;
     }
-  }
-  .add-bio {
-    min-height: var(--way-control-sm);
-    margin-top: 10px;
-    border-style: dashed;
-    background: none;
-    color: #abb4ca;
   }
   .identity-actions {
     display: flex;

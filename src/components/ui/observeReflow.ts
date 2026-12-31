@@ -1,7 +1,7 @@
 import { motionEnabled, subscribeMotion } from './motionPreference';
 // Position-only FLIP. Read layout in one batch before starting any animations.
 const groups =
-  '.av-grid, .av-strip, .av-saved-grid, .av-history-grid, .events, .av-directory, .av-ranking > div, .way-board, .av-feed, [data-flow]';
+  '.av-grid, .av-strip, .av-saved-grid, .av-history-grid, .events, .av-directory, .av-ranking > div, .av-feed, [data-flow]';
 const items = '.av-tile, .av-news, .way-resume';
 const timing = { duration: 290, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
 type Point = { x: number; y: number };

@@ -51,6 +51,10 @@
     "rights": "Alle Rechte vorbehalten.",
     "support": "Auf Patreon unterstützen"
   },
+  "pages": {
+    "label": "Seiten",
+    "page": "Seite {{number}}"
+  },
   "actions": {
     "save": "Änderungen speichern",
     "saving": "Speichern…",
@@ -341,12 +345,13 @@
     "lastWeek": "Letzte 7 Tage",
     "statistics": "Statistik",
     "achievements": "Erfolge",
-    "addBio": "Beschreibung hinzufügen",
+    "addStatus": "Status hinzufügen…",
     "share": "Teilen",
     "copied": "Link kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
-    "bio": "Beschreibung",
-    "bioPlaceholder": "Was schaust du gerade?",
+    "status": "Status",
+    "editStatus": "Status ändern",
+    "statusPlaceholder": "Was schaust du gerade?",
     "usernameHint": "Dieser Name steht im Link zu deinem öffentlichen Profil.",
     "provider": "Anmeldung über",
     "loading": "Profil wird geladen",
@@ -504,7 +509,10 @@
     "skipOutro": "Outro überspringen",
     "skipIntro": "Intro überspringen",
     "nextEpisode": "Nächste Folge",
-    "settings": "Wiedergabeeinstellungen"
+    "settings": "Wiedergabeeinstellungen",
+    "processing": "Verarbeitung",
+    "bufferingState": "Puffert",
+    "unavailable": "Nicht verfügbar"
   },
   "userMenu": {
     "settings": "Einstellungen",
@@ -602,7 +610,14 @@
     "END_DATE_DESC": "Enddatum",
     "updated": "Zuletzt aktualisiert",
     "title": "Titel",
-    "year": "Jahr"
+    "year": "Jahr",
+    "age": "Altersfreigabe",
+    "ageAll": "Alle",
+    "ageSafe": "Ohne 18+",
+    "ageOnly": "Nur 18+",
+    "removeFilter": "Filter entfernen: {{name}}",
+    "clearAll": "Alle löschen",
+    "genreHint": "Alle gewählten Genres müssen passen"
   },
   "library": {
     "name": "Mediathek",

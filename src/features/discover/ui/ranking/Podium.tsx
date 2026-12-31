@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { Play } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { SlideArt } from '@/components/ui/SlideArt';
@@ -32,10 +32,10 @@ export function Podium({ items }: { items: RankedAnime[] }) {
           <h1>{x.title}</h1>
           <em>{x.japanese_title}</em>
           <p>{x.description}</p>
-          <Link href={'/watch/' + x.id}>
+          <TitleLink href={'/watch/' + x.id}>
             <Play size={16} fill="currentColor" />
             {t('browse.watch')}
-          </Link>
+          </TitleLink>
         </article>
         <div key={'poster-' + x.id} className="way-poster">
           {x.poster && <SlideArt priority sizes="300px" src={x.poster} />}

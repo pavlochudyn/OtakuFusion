@@ -16,7 +16,8 @@ export async function getAniListMediaPage(
       $sort: [MediaSort]
       $status: MediaStatus
       $format: MediaFormat
-      $genre: String
+      $genres: [String]
+      $isAdult: Boolean
       $search: String
     ) {
       Page(page: $page, perPage: $perPage) {
@@ -32,7 +33,9 @@ export async function getAniListMediaPage(
           sort: $sort
           status: $status
           format: $format
-          genre: $genre
+          genre_in: $genres
+          genre_not_in: ["Hentai"]
+          isAdult: $isAdult
           search: $search
         ) {
           id
@@ -74,7 +77,8 @@ export async function getAniListMediaPage(
     sort: params.sort ?? ['POPULARITY_DESC'],
     status: params.status,
     format: params.format,
-    genre: params.genre,
+    genres: params.genre?.split(','),
+    ...(params.adult ? { isAdult: params.adult === 'true' } : {}),
     search: params.search,
   });
 

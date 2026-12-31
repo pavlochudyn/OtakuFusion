@@ -1,0 +1,72 @@
+.bio-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: var(--way-control-sm);
+  margin-top: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--of-border);
+  border-radius: var(--of-radius-md);
+  background: rgb(255 255 255 / 0.04);
+  color: #b9c3d8;
+  font: 400 13px/1.4 var(--of-font-sans);
+  text-align: left;
+  overflow-wrap: anywhere;
+  svg {
+    flex: none;
+    color: var(--of-accent);
+  }
+  &--empty {
+    border-style: dashed;
+    background: none;
+    color: #abb4ca;
+  }
+  &--edit {
+    display: flex;
+    width: min(100%, 380px);
+    padding: 0 3px 0 12px;
+    &:focus-within {
+      border-color: var(--of-accent);
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      color: var(--of-text);
+      outline: none;
+      @media (pointer: coarse) {
+        // Smaller text makes phones zoom into the field.
+        font-size: 16px;
+      }
+    }
+    small {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--of-text-muted);
+    }
+    button {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--of-radius-sm);
+      margin-left: -4px;
+      &:hover {
+        background: rgb(255 255 255 / 0.1);
+      }
+      &:disabled {
+        opacity: 0.4;
+      }
+    }
+  }
+}
+button.bio-status {
+  cursor: pointer;
+  transition: background-color var(--way-hover);
+  &:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--of-text);
+  }
+}

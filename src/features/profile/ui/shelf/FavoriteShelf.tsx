@@ -5,7 +5,7 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { RetryButton } from '@/components/ui/RetryButton';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import { useFavoritesQuery } from '@/hooks/useFavorites';
-import { PanelSkeleton } from '../ProfileSkeleton';
+import { CardBone } from '../ProfileSkeleton';
 import '../ViewerLibrary.scss';
 
 export function FavoriteShelf() {
@@ -24,7 +24,11 @@ export function FavoriteShelf() {
           {t('lists.retryFavorites')}
         </RetryButton>
       ) : f.isLoading ? (
-        <PanelSkeleton />
+        <div className="av-saved-grid" aria-busy="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <CardBone key={i} />
+          ))}
+        </div>
       ) : !f.data?.length ? (
         <Link href="/anime" className="empty-fav">
           <Bookmark size={20} />

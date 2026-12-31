@@ -37,11 +37,7 @@ export function ProfileDashboard() {
   if (!user) return null;
 
   if (!hydrated) {
-    return (
-      <div className="profile-dashboard profile-dashboard--loading">
-        <ProfileSkeleton pane="stats" />
-      </div>
-    );
+    return <ProfileSkeleton pane="stats" />;
   }
 
   const days = dashboard.heatmap.slice(-7),

@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { CalendarDays, ChevronRight } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { RemoteImage } from '@/components/ui/RemoteImage';
@@ -43,7 +43,7 @@ export function ScheduleEvents({
   return (
     <div className="events" aria-busy={stale} inert={stale}>
       {events.map((e, i) => (
-        <Link
+        <TitleLink
           key={e.releaseDate + e.id + '-' + e.episode_no}
           href={'/watch/' + e.id}
         >
@@ -64,7 +64,7 @@ export function ScheduleEvents({
             </small>
           </div>
           <ChevronRight size={14} />
-        </Link>
+        </TitleLink>
       ))}
     </div>
   );

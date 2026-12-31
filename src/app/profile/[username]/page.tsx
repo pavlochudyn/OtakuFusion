@@ -1,5 +1,8 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { MessageCircle } from 'lucide-react';
+import { Pagination } from '@/components/ui/Pagination';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { prisma } from '@/lib/prisma';
 import { Text } from '@/i18n/Text';
 import { statuses, colors } from '@/features/watch/lib/list';
@@ -7,6 +10,7 @@ import { getAniListMediaById, mapAniListMediaToAnimeInfo } from '@/lib/anilist';
 import { isBlockedAnimeInfo } from '@/lib/anime-content-policy';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import '@/features/profile/ui/bio-status.scss';
 import './public.scss';
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({
@@ -42,18 +46,19 @@ export default async function PublicProfile({
       avatar: true,
       bio: true,
       anilistId: true,
+      _count: { select: { statuses: { where: { status } } } },
       statuses: {
         where: { status },
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         select: { animeId: true },
         skip: (page - 1) * 12,
-        take: 13,
+        take: 12,
       },
     },
   });
   if (!user) notFound();
   const cards = await Promise.all(
-    user.statuses.slice(0, 12).map(async ({ animeId }) => {
+    user.statuses.map(async ({ animeId }) => {
       try {
         const anime = mapAniListMediaToAnimeInfo(
           await getAniListMediaById(String(animeId))
@@ -63,9 +68,9 @@ export default async function PublicProfile({
         );
       } catch {
         return (
-          <Link key={animeId} href={'/watch/' + animeId}>
+          <TitleLink key={animeId} href={'/watch/' + animeId}>
             Anime #{animeId}
-          </Link>
+          </TitleLink>
         );
       }
     })
@@ -83,9 +88,16 @@ export default async function PublicProfile({
           {user.anilistId && (
             <a href={'https://anilist.co/user/' + user.anilistId}>✓ AniList</a>
           )}
+          {user.bio && (
+            <div>
+              <p className="bio-status">
+                <MessageCircle size={14} aria-hidden />
+                {user.bio}
+              </p>
+            </div>
+          )}
         </div>
       </div>
-      {user.bio && <p>{user.bio}</p>}
       <nav>
         {statuses.map((s) => (
           <Link
@@ -104,18 +116,11 @@ export default async function PublicProfile({
           <Text k="lists.publicEmpty" />
         </p>
       )}
-      <nav>
-        {page > 1 && (
-          <Link href={'?status=' + status + '&page=' + (page - 1)}>
-            ← <Text k="actions.previous" />
-          </Link>
-        )}
-        {user.statuses.length > 12 && (
-          <Link href={'?status=' + status + '&page=' + (page + 1)}>
-            <Text k="actions.next" /> →
-          </Link>
-        )}
-      </nav>
+      <Pagination
+        base={'/profile/' + user.username + '?status=' + status}
+        page={page}
+        last={Math.max(1, Math.ceil(user._count.statuses / 12))}
+      />
     </section>
   );
 }

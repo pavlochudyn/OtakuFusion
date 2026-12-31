@@ -41,6 +41,8 @@ export function useScheduleQuery(date: string) {
     ...options(client, date),
     enabled: !!date,
     placeholderData: keepPreviousData,
+    // A failed day repairs itself while it stays on screen.
+    refetchInterval: ({ state }) => (state.status === 'error' ? 15000 : false),
   });
   return {
     data: query.data?.items,

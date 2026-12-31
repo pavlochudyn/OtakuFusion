@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { Check, Flag, Trash2 } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { Button } from '@/components/ui/Button';
@@ -61,9 +61,9 @@ export function ReportQueue({ posts }: { posts: ReportedPost[] }) {
             <time dateTime={x.created}>
               {new Date(x.created).toLocaleDateString(i18n.language)}
             </time>
-            <Link href={'/watch/' + x.animeId + '#discussion'}>
+            <TitleLink href={'/watch/' + x.animeId + '#discussion'}>
               {t('community.openPost')}
-            </Link>
+            </TitleLink>
           </header>
           <p>{x.body}</p>
           <ul>

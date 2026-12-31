@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { useTranslation } from '@/i18n/useTranslation';
 
 import { formatActivityRelativeTime } from '../lib/profile-stats';
@@ -15,7 +15,10 @@ export function ProfileActivityFeed({ activity }: ProfileActivityFeedProps) {
   const { t } = useTranslation('common');
 
   return (
-    <section className="profile-activity profile-panel" aria-label={t('profile.activityAria')}>
+    <section
+      className="profile-activity profile-panel"
+      aria-label={t('profile.activityAria')}
+    >
       <div className="profile-activity__header">
         <h2 className="profile-panel__title">{t('profile.activity')}</h2>
       </div>
@@ -28,8 +31,10 @@ export function ProfileActivityFeed({ activity }: ProfileActivityFeedProps) {
             const title = entry.title?.trim() || t('profile.unknownAnime');
 
             return (
-              <li key={`${entry.animeId}-${entry.episodeId}-${entry.watchedAt}`}>
-                <Link
+              <li
+                key={`${entry.animeId}-${entry.episodeId}-${entry.watchedAt}`}
+              >
+                <TitleLink
                   href={`/watch/${entry.animeId}/play?ep=${encodeURIComponent(entry.episodeId)}`}
                   className="profile-activity__item"
                 >
@@ -44,7 +49,10 @@ export function ProfileActivityFeed({ activity }: ProfileActivityFeedProps) {
                         sizes="48px"
                       />
                     ) : (
-                      <div className="profile-activity__poster-fallback" aria-hidden />
+                      <div
+                        className="profile-activity__poster-fallback"
+                        aria-hidden
+                      />
                     )}
                   </div>
                   <p className="profile-activity__text">
@@ -61,7 +69,7 @@ export function ProfileActivityFeed({ activity }: ProfileActivityFeedProps) {
                   >
                     {formatActivityRelativeTime(entry.watchedAt)}
                   </time>
-                </Link>
+                </TitleLink>
               </li>
             );
           })}

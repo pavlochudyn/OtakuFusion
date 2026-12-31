@@ -103,7 +103,10 @@ export interface AniListPageParams {
   sort?: string[];
   status?: string;
   format?: string;
+  /** One genre, or several separated by commas. A title must have all of them. */
   genre?: string;
+  /** 18+ titles: 'true' shows only them, 'false' hides them. */
+  adult?: string;
   search?: string;
 }
 

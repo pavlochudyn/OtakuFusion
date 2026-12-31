@@ -138,13 +138,7 @@
   }
   .edit-fields {
     display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 16px;
-    align-items: start;
-    textarea {
-      min-height: 88px;
-      resize: vertical;
-    }
+    max-width: 460px;
   }
   .profile-edit__picker {
     padding-top: 16px;
@@ -196,7 +190,6 @@
   }
   :is(
       .identity-actions,
-      .add-bio,
       .profile-edit__shortcut,
       .profile-edit__avatar-btn,
       .connections h3,
@@ -333,9 +326,6 @@
   }
   @media (max-width: 1110px) {
     .profile-edit__picker-groups,
-    .edit-fields {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     .profile-settings__swatch-row {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -347,9 +337,6 @@
     }
   }
   @media (max-width: 560px) {
-    .edit-fields {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .profile-edit__avatar-block {
       gap: 12px;
       padding: 12px;

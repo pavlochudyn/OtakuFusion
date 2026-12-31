@@ -2,7 +2,7 @@
 
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import Image from 'next/image';
 import { thumbnailUrl, LIST_THUMBNAIL_RES } from '@/shared/utils/thumbnail-url';
 import { Play } from 'lucide-react';
@@ -46,19 +46,14 @@ export const Card = memo(function Card({
     setPosterSrc(resolvedPosterSrc);
   }
 
-  const [intent, preload] = useState(false);
   const tv = anime.tvInfo;
 
   const progress = useCardProgress(anime.id);
   const score = tv?.rating?.split('/')[0];
   return (
     <article className="av-tile">
-      <Link
+      <TitleLink
         key={anime.id}
-        prefetch={intent}
-        onMouseEnter={() => preload(true)}
-        onFocus={() => preload(true)}
-        onTouchStart={() => preload(true)}
         href={'/watch/' + anime.id}
         aria-label={t('watch.watchTitle', { title: catalogTitle })}
       >
@@ -108,7 +103,7 @@ export const Card = memo(function Card({
         </span>
         <h3>{catalogTitle}</h3>
         <small>{cardFacts(tv, t)}</small>
-      </Link>
+      </TitleLink>
       <FavoriteBookmark
         anime={anime}
         variant="square"

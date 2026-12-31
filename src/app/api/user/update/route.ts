@@ -1,4 +1,5 @@
 import { username } from '@/features/auth/lib/way-schema';
+import { MAX_BIO } from '@/features/profile/bio';
 import { getUserFromRequest } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
@@ -9,7 +10,7 @@ export async function PATCH(req: Request) {
   const parsed = z
     .strictObject({
       username: username.optional(),
-      bio: z.string().trim().max(500).nullable().optional(),
+      bio: z.string().trim().max(MAX_BIO).nullable().optional(),
     })
     .refine((v) => Object.keys(v).length > 0)
     .safeParse(await req.json().catch(() => null));

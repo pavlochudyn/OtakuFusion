@@ -16,8 +16,6 @@ export function ProfileEditForm() {
   const router = useRouter();
   const {
     user,
-    bio,
-    setBio,
     fileInputId,
     username,
     preview,
@@ -59,8 +57,6 @@ export function ProfileEditForm() {
         <div className="profile-edit__grid">
           <div className="edit-primary">
             <ProfileEditIdentitySection
-              bio={bio}
-              onBioChange={setBio}
               fileInputId={fileInputId}
               username={username}
               usernameError={usernameError}

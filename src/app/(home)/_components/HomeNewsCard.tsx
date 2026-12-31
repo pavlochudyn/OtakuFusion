@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { useTranslation } from '@/i18n/useTranslation';
 import { RemoteImage } from '@/components/ui/RemoteImage';
 import { localizeGenreName } from '@/i18n/localize-genre';
@@ -15,7 +15,7 @@ export function HomeNewsCard({
 }) {
   const { t } = useTranslation('common');
   return (
-    <Link className="av-news" href={'/watch/' + x.id}>
+    <TitleLink className="av-news" href={'/watch/' + x.id}>
       {x.poster && (
         <RemoteImage
           src={x.poster}
@@ -44,6 +44,6 @@ export function HomeNewsCard({
           {x.teams?.length ? ' · UA' : ''}
         </strong>
       </div>
-    </Link>
+    </TitleLink>
   );
 }

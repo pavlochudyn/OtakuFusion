@@ -179,6 +179,15 @@ export function WatchPlayShell({
             : { en: false, ja: false }
         }
         embedded={embedded}
+        phase={
+          showErrorBlock || (streamOverlayMessage && !buffering)
+            ? 'failed'
+            : buffering || !streamUrl
+              ? 'processing'
+              : loading
+                ? 'buffering'
+                : 'ready'
+        }
         beforeSwitch={remember}
         onEpisode={(id) => {
           if (id !== episodeId) {

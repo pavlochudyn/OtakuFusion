@@ -4,12 +4,14 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { useAuth } from '@/context/AuthContext';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
+import { PicksSkeleton } from '../ProfileSkeleton';
 import { useShelf } from './useLibraryCards';
 import '../ViewerLibrary.scss';
 
 export function Recommendations() {
   const { t } = useTranslation('common');
-  const rows = useShelf().data ?? [];
+  const shelf = useShelf();
+  const rows = shelf.data ?? [];
   const { user } = useAuth();
   const picks = useQuery({
     queryKey: ['shelf', user?.id, 'picks'],
@@ -25,6 +27,8 @@ export function Recommendations() {
     },
   });
 
+  // isLoading is false for viewers without a list, so they never see the placeholder.
+  if (shelf.isLoading || picks.isLoading) return <PicksSkeleton />;
   if (!picks.data?.length) return null;
   return (
     <section className="profile-panel board-picks">

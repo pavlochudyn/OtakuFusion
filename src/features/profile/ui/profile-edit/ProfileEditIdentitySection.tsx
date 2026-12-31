@@ -13,8 +13,6 @@ import { cloudinaryAvatarUrl } from '@/shared/utils/cloudinary-avatar-url';
 import { ProfileEditPresetAvatars } from './ProfileEditPresetAvatars';
 
 interface ProfileEditIdentitySectionProps {
-  bio: string;
-  onBioChange: (next: string) => void;
   fileInputId: string;
   username: string;
   usernameError: string | null;
@@ -29,8 +27,6 @@ interface ProfileEditIdentitySectionProps {
 }
 
 export function ProfileEditIdentitySection({
-  bio,
-  onBioChange,
   fileInputId,
   username,
   usernameError,
@@ -132,19 +128,6 @@ export function ProfileEditIdentitySection({
               {localizeMessage(usernameError)}
             </span>
           ) : null}
-        </label>
-        <label className="profile-edit__field">
-          <span className="profile-edit__label">
-            {t('profile.bio')} <small>{bio.length} / 500</small>
-          </span>
-          <textarea
-            className="profile-edit__input"
-            value={bio}
-            disabled={isLoading}
-            maxLength={500}
-            placeholder={t('profile.bioPlaceholder')}
-            onChange={(event) => onBioChange(event.target.value)}
-          />
         </label>
       </div>
       <ProfileEditPresetAvatars

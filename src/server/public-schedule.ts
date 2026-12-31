@@ -1,6 +1,7 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
-import { readWebCatalog } from '@/lib/api/web-catalog';
+import { readWebCatalog, scheduleSchema } from '@/lib/api/web-catalog';
+import { scheduleDay } from './schedule-week';
 
 type Day = Awaited<ReturnType<typeof readWebCatalog>>;
 
@@ -30,12 +31,16 @@ const DAY = 86400000;
 /** One calendar day, shared by all visitors. Far dates skip the cache to keep it bounded. */
 export async function publicSchedule(date: string): Promise<Day> {
   const distance = Math.abs(Date.parse(date + 'T00:00:00Z') - Date.now());
-  if (!(distance < 60 * DAY))
-    return readWebCatalog('schedule', new URLSearchParams({ date }));
   try {
+    if (!(distance < 60 * DAY))
+      return await readWebCatalog('schedule', new URLSearchParams({ date }));
     return await read(date);
   } catch (error) {
     if (error instanceof PartialDay) return error.day;
-    throw error;
+    try {
+      return scheduleSchema.parse(await scheduleDay(date));
+    } catch {
+      throw error;
+    }
   }
 }

@@ -15,21 +15,32 @@ export const choices = {
   format: ['TV', 'MOVIE', 'TV_SHORT', 'OVA', 'ONA', 'SPECIAL', 'MUSIC'],
   status: ['RELEASING', 'FINISHED', 'NOT_YET_RELEASED', 'HIATUS', 'CANCELLED'],
 };
+/** A title must have every chosen genre, so a long list only finds nothing. */
+export const MAX_GENRES = 5;
 export type Field = keyof typeof choices;
 export const fields = Object.keys(choices) as Field[];
 export function parseCatalog(
   raw: Record<string, string | string[] | undefined>
 ) {
   const result: Partial<
-    Record<Field | 'q' | 'uk' | 'year_min' | 'year_max' | 'mode', string>
+    Record<
+      Field | 'q' | 'uk' | 'adult' | 'year_min' | 'year_max' | 'mode',
+      string
+    >
   > = {};
   for (const key of fields) {
     const v = raw[key];
-    if (typeof v === 'string' && choices[key].includes(v)) result[key] = v;
+    if (typeof v !== 'string') continue;
+    if (key === 'genre') {
+      const list = genreList(v).filter((g) => choices.genre.includes(g));
+      if (list.length)
+        result.genre = [...new Set(list)].slice(0, MAX_GENRES).join(',');
+    } else if (choices[key].includes(v)) result[key] = v;
   }
   if (typeof raw.q === 'string' && raw.q.trim())
     result.q = raw.q.trim().slice(0, 100);
   if (raw.uk === 'true') result.uk = 'true';
+  if (raw.adult === 'true' || raw.adult === 'false') result.adult = raw.adult;
   if (raw.mode === 'list' || raw.mode === 'compact') result.mode = raw.mode;
   for (const key of ['year_min', 'year_max'] as const) {
     const y = raw[key];
@@ -69,6 +80,47 @@ export function localOnly(p: {
   year_max?: string;
 }) {
   return Boolean(p.q || p.uk || p.year_min || p.year_max);
+}
+
+export function genreList(value?: string) {
+  return value ? value.split(',').filter(Boolean) : [];
+}
+
+export function toggleGenre(value: string | undefined, genre: string) {
+  const list = genreList(value);
+  return (
+    list.includes(genre) ? list.filter((g) => g !== genre) : [...list, genre]
+  ).join(',');
+}
+
+export type ActiveFilter = {
+  key: 'q' | 'uk' | 'adult' | 'year' | 'format' | 'status' | 'genre';
+  value: string;
+  /** Applying this change removes the filter. */ clear: Partial<CatalogParams>;
+};
+
+/** Everything that narrows the list, one entry per removable chip. */
+export function activeFilters(p: CatalogParams): ActiveFilter[] {
+  const list: ActiveFilter[] = [];
+  if (p.q) list.push({ key: 'q', value: p.q, clear: { q: '' } });
+  if (p.year_min || p.year_max)
+    list.push({
+      key: 'year',
+      value: (p.year_min ?? '…') + '–' + (p.year_max ?? '…'),
+      clear: { year_min: '', year_max: '' },
+    });
+  if (p.uk) list.push({ key: 'uk', value: p.uk, clear: { uk: '' } });
+  if (p.adult)
+    list.push({ key: 'adult', value: p.adult, clear: { adult: '' } });
+  for (const key of ['format', 'status'] as const)
+    if (p[key]) list.push({ key, value: p[key], clear: { [key]: '' } });
+  for (const value of genreList(p.genre))
+    list.push({
+      key: 'genre',
+      value,
+      clear: { genre: toggleGenre(p.genre, value) },
+    });
+  return list;
 }
 
 export type CatalogParams = ReturnType<typeof parseCatalog>;

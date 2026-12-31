@@ -1,18 +1,12 @@
 'use client';
 import { StudioLogo } from '@/components/ui/StudioLogo';
+import { Pagination } from '@/components/ui/Pagination';
 import { WaySelect } from '@/components/ui/WaySelect';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useTransition } from 'react';
-import {
-  ArrowUpRight,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  UsersRound,
-} from 'lucide-react';
+import { ArrowUpRight, ArrowLeft, Search, UsersRound } from 'lucide-react';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
 import './teams.scss';
@@ -44,12 +38,11 @@ export function Teams({
     router = useRouter();
   const [busy, start] = useTransition();
   const team = rows[0];
-  const url = (p: number, s = sort) =>
+  const url = (s = sort) =>
     '/teams?' +
     new URLSearchParams({
       ...(selected ? { team: selected } : { q }),
       sort: s,
-      page: String(p),
     });
   const count = selected
     ? Math.max(1, Math.ceil((team?.works?.total ?? 0) / 24))
@@ -111,7 +104,7 @@ export function Teams({
         <WaySelect
           label={t('browse.sort')}
           value={sort}
-          onChange={(v) => start(() => router.push(url(1, v)))}
+          onChange={(v) => start(() => router.push(url(v)))}
           options={(selected
             ? ['score', 'year', 'updated', 'title']
             : ['titles', 'title']
@@ -154,20 +147,8 @@ export function Teams({
           ))}
         </div>
       )}
-      {!failed && !!rows.length && (page > 1 || count > 1) && (
-        <nav>
-          {page > 1 && (
-            <Link href={url(page - 1)} aria-label={t('actions.previous')}>
-              <ChevronLeft />
-            </Link>
-          )}
-          {page} / {count}
-          {page < count && (
-            <Link href={url(page + 1)} aria-label={t('actions.next')}>
-              <ChevronRight />
-            </Link>
-          )}
-        </nav>
+      {!failed && !!rows.length && (
+        <Pagination base={url()} page={page} last={count} />
       )}
     </div>
   );

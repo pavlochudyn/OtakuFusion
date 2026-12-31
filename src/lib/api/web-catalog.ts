@@ -65,11 +65,11 @@ const page = z.object({
     .optional(),
   degraded: z.boolean().optional(),
 });
-const schedule = z.object({
+export const scheduleSchema = z.object({
   degraded: z.boolean().optional(),
   airingSchedules: z
     .array(z.object({ airingAt: time, episode: time, media }))
-    .max(50),
+    .max(200),
 });
 const resource = z.enum(['browse', 'search', 'title', 'schedule']);
 type Resource = z.infer<typeof resource>;
@@ -118,7 +118,7 @@ export async function readWebCatalog(
     assertAnimeMediaAllowed(result);
     return result;
   }
-  if (key === 'schedule') return schedule.parse(payload);
+  if (key === 'schedule') return scheduleSchema.parse(payload);
   const result = page.parse(payload);
   if (
     key === 'browse' &&
@@ -158,7 +158,7 @@ export function catalogPage(input: AniListPageParams, signal?: AbortSignal) {
   if (input.search) params.set('q', searchQuery.parse(input.search));
   else {
     if (input.sort?.length) params.set('sort', input.sort[0]);
-    for (const k of ['genre', 'status', 'format'] as const)
+    for (const k of ['genre', 'status', 'format', 'adult'] as const)
       if (input[k]) params.set(k, input[k]);
   }
   return primary(input.search ? 'search' : 'browse', params, page, signal);
@@ -174,7 +174,7 @@ export function catalogSchedule(date: string, signal?: AbortSignal) {
   return primary(
     'schedule',
     new URLSearchParams({ date: z.iso.date().parse(date) }),
-    schedule,
+    scheduleSchema,
     signal
   );
 }

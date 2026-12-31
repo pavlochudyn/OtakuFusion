@@ -19,13 +19,24 @@ import { useWatchPlay } from './WatchPlayProvider';
 import { findWatchEpisode } from '@/features/watch/lib/watch-play-episode-utils';
 import './PlaybackBar.scss';
 
+/** What the chosen audio track is doing right now. */
+export type PlaybackPhase = 'processing' | 'buffering' | 'ready' | 'failed';
+const phases = {
+  processing: { state: 'pending', note: 'player.processing' },
+  buffering: { state: 'pending', note: 'player.bufferingState' },
+  ready: { state: 'playing', note: 'player.ready' },
+  failed: { state: 'failed', note: 'player.unavailable' },
+} as const;
+
 export function PlaybackBar({
   onEpisode,
   beforeSwitch,
   embedded,
   embeddedAvailable,
   results,
+  phase,
 }: {
+  phase: PlaybackPhase;
   beforeSwitch: () => void;
   embeddedAvailable: { ja: boolean; en: boolean };
   embedded: (lang: 'ja' | 'en', apply: boolean) => boolean;
@@ -86,6 +97,7 @@ export function PlaybackBar({
         !broken &&
         (prepared === 'ready' ||
           (prepared !== 'failed' && history.includes('playing')));
+    const status = phases[active ? (broken ? 'failed' : phase) : 'ready'];
     return {
       value,
       label,
@@ -94,8 +106,8 @@ export function PlaybackBar({
       available,
       active,
       prepared,
-      state: 'playing' as const,
-      note: t('player.ready'),
+      state: status.state,
+      note: t(status.note),
     };
   };
   const counts = useMemo(() => {
@@ -142,6 +154,22 @@ export function PlaybackBar({
         ]),
   ];
   const confirmed = tracks.filter((t) => t.available);
+  // The chosen track stays in the menu while it loads, so its state is always visible.
+  const listed = [
+    // The team is unknown until the episode data arrives.
+    ...(tracks.some((track) => track.active)
+      ? []
+      : [
+          {
+            value: selected,
+            label: t('watch.audioUkrainian'),
+            icon: <span className="way-lang">UK</span>,
+            state: phases[phase].state,
+            note: t(phases[phase].note),
+          },
+        ]),
+    ...tracks.filter((track) => track.available || track.active),
+  ];
   const candidates = tracks
     .filter((t) => !t.active && t.eligible && !t.available && !t.prepared)
     .map((t) => t.value);
@@ -227,13 +255,8 @@ export function PlaybackBar({
             icon={<Mic2 />}
             className="av-team"
             label={t('player.audio')}
-            fallbackLabel={
-              watch.buffering
-                ? tracks.find((track) => track.active)?.label
-                : undefined
-            }
             value={selected}
-            options={confirmed}
+            options={listed}
             onOpen={() => watch.prepareMenu(candidates, true)}
             onChange={async (key) => {
               const request = ++selection.current;

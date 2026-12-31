@@ -443,9 +443,9 @@ test('library reserves the grid and displays the first batch independently', asy
   });
   try {
     await page.goto('/library?tab=lists', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.shelf-bone')).toHaveCount(30);
+    await expect(page.locator('.shelf-grid .card-bone')).toHaveCount(30);
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    const box = await page.locator('.shelf-bone').nth(6).boundingBox();
+    const box = await page.locator('.shelf-grid .card-bone').nth(6).boundingBox();
     release();
     const items = page.locator('.shelf-item');
     await expect(items).toHaveCount(30);

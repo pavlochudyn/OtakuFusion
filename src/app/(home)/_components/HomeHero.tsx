@@ -1,6 +1,7 @@
 'use client';
 import { use } from 'react';
 import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { useTranslation } from '@/i18n/useTranslation';
 import { SlideArt } from '@/components/ui/SlideArt';
 import { useHeroSlide } from '@/components/ui/useHeroSlide';
@@ -26,7 +27,7 @@ export function HomeHero({ feeds }: { feeds: HomeFeeds }) {
     <section className="av-feature" aria-label={t('browse.featured')}>
       {background && <SlideArt key={background} priority src={background} />}
       <div className="av-stage">
-        <Link
+        <TitleLink
           key={x.id}
           className="av-copy"
           aria-live="polite"
@@ -44,7 +45,7 @@ export function HomeHero({ feeds }: { feeds: HomeFeeds }) {
             ))}
             {!!x.scorePercent && <span>★ {x.scorePercent / 10}</span>}
           </div>
-        </Link>
+        </TitleLink>
         <div className="av-picks">
           {slides.map((slide, i) => (
             <button

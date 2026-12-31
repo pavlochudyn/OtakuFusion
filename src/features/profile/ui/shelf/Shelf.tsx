@@ -68,7 +68,7 @@ export function Shelf({
         {m.isError && <p role="alert">{t('lists.updateFailed')}</p>}
         {!rows.length && q.pending ? (
           <div className="av-saved-grid">
-            <CardBone />
+            <CardBone status />
           </div>
         ) : (
           !rows.length && (
@@ -87,7 +87,8 @@ export function Shelf({
         )}
         <div className="av-saved-grid">
           {rows.slice(0, limit).map((r) => {
-            if (r.anime === undefined) return <CardBone key={r.animeId} />;
+            if (r.anime === undefined)
+              return <CardBone key={r.animeId} status />;
             const ep = history.find(
               (e) => e.id === String(r.animeId) || e.data_id === r.animeId
             )?.episodeNum;

@@ -143,8 +143,7 @@
 }
 
 .av-library .shelf-grid {
-  .shelf-item,
-  .shelf-bone {
+  .shelf-item {
     min-width: 0;
   }
   .av-tile h3 {
@@ -172,70 +171,14 @@
     border-radius: var(--of-radius-lg);
     overflow-wrap: anywhere;
   }
-  .shelf-bone {
-    display: flex;
-    flex-direction: column;
-    i,
-    span {
-      display: block;
-      background: var(--of-fill);
-      border-radius: var(--of-radius-sm);
-    }
-    i {
-      aspect-ratio: 2/3;
-      border-radius: var(--of-radius-lg);
-    }
-    span:nth-child(2) {
-      height: 14px;
-      width: 86%;
-      margin: 11px 0 26px;
-    }
-    span:nth-child(3) {
-      height: 12px;
-      width: 60%;
-      margin: 3px 0;
-    }
-    span:nth-child(4) {
-      height: 12px;
-      width: 78%;
-      margin: 11px 0 29px;
-    }
-    span:last-child {
-      height: var(--way-control);
-      width: min(118px, 100%);
-      border-radius: var(--of-radius-md);
-    }
-  }
-  .status-bone,
   .facet-bone {
+    height: 137px;
     background: var(--of-surface);
     border: 1px solid var(--of-border);
     border-radius: var(--of-radius-lg);
-    padding: 16px;
-    &::before {
-      content: '';
-      display: block;
-      width: 60%;
-      height: 13px;
-      border-radius: var(--of-radius-sm);
-      background: var(--of-fill);
-      box-shadow:
-        0 40px var(--of-fill),
-        0 80px var(--of-fill);
-    }
-  }
-  .status-bone {
-    height: 183px;
-  }
-  .facet-bone {
-    height: 137px;
-  }
-  .facet-bone:last-child {
-    height: 216px;
   }
   @media (max-width: 800px) {
     .facet-bone,
-    .facet-bone:last-child,
     details:not([open]) {
       height: 55px;
       overflow: hidden;

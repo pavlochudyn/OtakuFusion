@@ -3,7 +3,19 @@ import Link from 'next/link';
 import { RotateCcw, Search } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { localizeGenreName } from '@/i18n/localize-genre';
-import { choices, type CatalogParams } from '../filters';
+import {
+  MAX_GENRES,
+  choices,
+  genreList,
+  toggleGenre,
+  type CatalogParams,
+} from '../filters';
+
+const ages = [
+  ['', 'browse.ageAll'],
+  ['false', 'browse.ageSafe'],
+  ['true', 'browse.ageOnly'],
+] as const;
 
 export function CatalogFilters({
   params,
@@ -15,6 +27,7 @@ export function CatalogFilters({
   onChange: (change: Partial<CatalogParams>) => void;
 }) {
   const { t } = useTranslation('common');
+  const selected = genreList(params.genre);
   const name = (v: string) => t('browse.' + v, { defaultValue: v });
   return (
     <aside className={expanded ? 'expanded' : ''}>
@@ -33,6 +46,7 @@ export function CatalogFilters({
         <label>
           {t('nav.find')}
           <input
+            type="search"
             name="q"
             maxLength={100}
             defaultValue={params.q}
@@ -59,25 +73,68 @@ export function CatalogFilters({
           {t('community.search')}
         </button>
       </form>
-      <button
-        aria-pressed={!!params.uk}
-        onClick={() => onChange({ uk: params.uk ? '' : 'true' })}
-      >
-        {t('audit.uk')}
-      </button>
-      {(['format', 'status', 'genre'] as const).map((k) => (
-        <details open key={k}>
-          <summary>{name(k)}</summary>
-          <div>
-            {choices[k].map((v) => (
+      <div className="filter-options">
+        <button
+          type="button"
+          role="switch"
+          className="filter-switch"
+          aria-checked={!!params.uk}
+          onClick={() => onChange({ uk: params.uk ? '' : 'true' })}
+        >
+          {t('audit.uk')}
+          <i aria-hidden />
+        </button>
+        <div role="group" aria-labelledby="filter-age">
+          <span id="filter-age">{t('browse.age')}</span>
+          <div className="filter-segments">
+            {ages.map(([value, label]) => (
               <button
-                key={v}
-                aria-pressed={params[k] === v}
-                onClick={() => onChange({ [k]: params[k] === v ? '' : v })}
+                key={value}
+                type="button"
+                aria-pressed={(params.adult ?? '') === value}
+                onClick={() => onChange({ adult: value })}
               >
-                {k === 'genre' ? localizeGenreName(v, t) : name(v)}
+                {t(label)}
               </button>
             ))}
+          </div>
+        </div>
+      </div>
+      {(['format', 'status', 'genre'] as const).map((k) => (
+        <details open key={k}>
+          <summary>
+            {name(k)}
+            {k === 'genre' && selected.length > 0 && (
+              <b className="filter-count">{selected.length}</b>
+            )}
+          </summary>
+          {k === 'genre' && selected.length > 1 && (
+            <small>{t('browse.genreHint')}</small>
+          )}
+          <div>
+            {choices[k].map((v) => {
+              const genre = k === 'genre';
+              const pressed = genre ? selected.includes(v) : params[k] === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={pressed}
+                  disabled={genre && !pressed && selected.length >= MAX_GENRES}
+                  onClick={() =>
+                    onChange({
+                      [k]: genre
+                        ? toggleGenre(params.genre, v)
+                        : pressed
+                          ? ''
+                          : v,
+                    })
+                  }
+                >
+                  {genre ? localizeGenreName(v, t) : name(v)}
+                </button>
+              );
+            })}
           </div>
         </details>
       ))}

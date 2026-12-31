@@ -1,7 +1,10 @@
 'use client';
 
 import { ProfileSlot } from '@/features/profile/ui/ProfileCache';
-import { ProfileSkeleton } from '@/features/profile/ui/ProfileSkeleton';
+import {
+  IdentitySkeleton,
+  ProfileSkeleton,
+} from '@/features/profile/ui/ProfileSkeleton';
 import { profilePane } from '@/features/profile/ui/profilePane';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { ProfileHero, ProfileLayoutNav } from '@/features/profile';
@@ -19,13 +22,7 @@ export default function LayoutProfile({ children }: LayoutProfileType) {
 
   return (
     <div className="profile-shell">
-      {isLoading && pane && (
-        <div className="profile-bones bones-identity" aria-hidden>
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
+      {isLoading && pane && <IdentitySkeleton />}
       {user && !username ? (
         <>
           <ProfileHero

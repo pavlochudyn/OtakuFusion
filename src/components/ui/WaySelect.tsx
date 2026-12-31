@@ -22,7 +22,6 @@ type Props = {
   onOpen?: () => void;
   onPreview?: (value: string) => void;
   previewScope?: string;
-  fallbackLabel?: string;
   icon?: ReactNode;
   className?: string;
   optionsClassName?: string;
@@ -37,7 +36,6 @@ export function WaySelect({
   onOpen,
   onPreview,
   previewScope,
-  fallbackLabel,
   icon,
   className = '',
   optionsClassName,
@@ -99,7 +97,7 @@ export function WaySelect({
       >
         {current?.icon ?? icon}
         <span className="way-choice">
-          {current?.label ?? fallbackLabel ?? label}
+          {current?.label ?? label}
         </span>
         {current?.note && <small title={current.note}>{current.note}</small>}
         <Select.Icon asChild>

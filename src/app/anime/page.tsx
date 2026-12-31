@@ -15,6 +15,9 @@ export default async function AnimePage({
   return <Catalog params={params} results={loadCatalog(params)} />;
 }
 
+// AniList serves the first 5000 titles of any list.
+const ANILIST_PAGES = 200;
+
 async function loadCatalog(params: ReturnType<typeof parseCatalog>) {
   const { sort, page, mode, ...filters } = params;
   const base =
@@ -34,6 +37,7 @@ async function loadCatalog(params: ReturnType<typeof parseCatalog>) {
     return {
       items: result?.items ?? [],
       total: result?.total,
+      last: result ? Math.max(1, Math.ceil(result.total / 25)) : undefined,
       failed: !result,
       more: !!result && result.total > 25 * page,
     };
@@ -53,10 +57,18 @@ async function loadCatalog(params: ReturnType<typeof parseCatalog>) {
           perPage: 25,
         })
   ).catch(() => null);
+  const more = Boolean(data?.pageInfo?.hasNextPage) && page < ANILIST_PAGES;
   return {
+    // With filters AniList only guesses the length, so the end is known on arrival.
+    last:
+      more && Object.keys(filters).length
+        ? undefined
+        : more
+          ? ANILIST_PAGES
+          : page,
     total: data?.pageInfo?.total ?? undefined,
     items: data?.media?.map(mapAniListMediaToAnimeInfo).map(cardPreview) ?? [],
     failed: !data,
-    more: Boolean(data?.pageInfo?.hasNextPage) && page < 10000,
+    more,
   };
 }

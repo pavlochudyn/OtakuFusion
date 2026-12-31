@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Flag, Pencil, Settings, Share2, Plus } from 'lucide-react';
+import { Flag, Pencil, Settings, Share2 } from 'lucide-react';
 import { canModerate } from '@/features/community/contracts';
 import { useTranslation } from '@/i18n/useTranslation';
 
+import { BioStatus } from './BioStatus';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { VerifiedSealIcon } from '@/components/icons/verified-seal-icon';
 import { cloudinaryAvatarUrl } from '@/shared/utils/cloudinary-avatar-url';
@@ -49,14 +50,7 @@ export function ProfileHero({
             />
           ) : null}
         </h1>
-        {user?.bio ? (
-          <p>{user.bio}</p>
-        ) : (
-          <Link className="add-bio" href="/profile/manage">
-            <Plus size={14} />
-            {t('profile.addBio')}
-          </Link>
-        )}
+        <BioStatus />
       </div>
       <div className="identity-actions">
         <Link

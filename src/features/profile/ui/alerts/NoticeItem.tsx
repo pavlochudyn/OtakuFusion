@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { Bell, Check } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { relativeTime } from '@/i18n/relative-time';
@@ -20,7 +20,7 @@ export function NoticeItem({
   return (
     <article data-unread={!n.read}>
       <Bell size={16} />
-      <Link
+      <TitleLink
         href={'/watch/' + n.animeId}
         onClick={() => {
           onOpen();
@@ -32,7 +32,7 @@ export function NoticeItem({
         <time dateTime={n.airedAt}>
           {relativeTime(new Date(n.airedAt), i18n.language)}
         </time>
-      </Link>
+      </TitleLink>
       {!n.read && (
         <button
           aria-label={t('alerts.read', { title: n.title })}

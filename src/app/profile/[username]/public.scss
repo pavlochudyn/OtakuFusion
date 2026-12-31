@@ -21,17 +21,17 @@
     color: #cfbaff;
     margin-right: 14px;
   }
-  p {
+  > p {
     margin: 20px 0;
     color: #b5c3dc;
   }
-  nav {
+  nav:not(.way-pages) {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin: 24px 0;
   }
-  nav a {
+  nav:not(.way-pages) a {
     display: inline-flex;
     align-items: center;
     min-height: var(--way-control);
@@ -41,7 +41,7 @@
     border: 1px solid transparent;
     font-size: 14px;
   }
-  nav a:is(:hover, [aria-current]) {
+  nav:not(.way-pages) a:is(:hover, [aria-current]) {
     background: #313956;
   }
   > section {

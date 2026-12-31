@@ -145,7 +145,7 @@ live('updates only the name and bio of the signed-in user', () =>
       {},
       { role: 'ADMIN' },
       { username: 'manage' },
-      { bio: 'x'.repeat(501) },
+      { bio: 'x'.repeat(61) },
     ])
       expect((await updateProfile(call('PATCH', body))).status).toBe(400);
     expect(

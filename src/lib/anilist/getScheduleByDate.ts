@@ -1,4 +1,5 @@
 import { catalogSchedule } from '@/lib/api/web-catalog';
+import { ApiError } from '@/lib/errors/ApiError';
 import { isBlockedAnimeMedia } from '@/lib/anime-content-policy';
 import type { ScheduleAnime } from '@/shared/types/GlobalAnimeTypes';
 
@@ -50,6 +51,9 @@ export async function getAniListScheduleByDate(
   `;
 
   const primary = await catalogSchedule(date, signal);
+  // Our server has already asked AniList itself. Asking again only spends the shared limit.
+  if (!primary && typeof window !== 'undefined')
+    throw new ApiError('Schedule unavailable', 503);
   const data = primary
     ? { Page: primary }
     : await anilistRequest<{ Page: AniListAiringPageResponse }>(

@@ -1,9 +1,8 @@
 'use client';
 import { use } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from '@/i18n/useTranslation';
+import { Pagination } from '@/components/ui/Pagination';
 import { ErrorState } from '@/components/ui/states/ErrorState';
 import { Card } from '@/features/catalog/ui/Card/Card';
 import type { AnimeInfo } from '@/shared/types/GlobalAnimeTypes';
@@ -14,13 +13,25 @@ export type Results = Promise<{
   failed: boolean;
   more: boolean;
   total?: number;
+  /** Number of pages, when the source knows it. */
+  last?: number;
 }>;
 export type CatalogProps = { params: CatalogParams; results: Results };
 
-export function Count({ results }: { results: Results }) {
+export function Count({
+  results,
+  narrowed,
+}: {
+  results: Results;
+  narrowed: boolean;
+}) {
   const { t } = useTranslation('common');
   const { items, total, failed } = use(results);
-  return failed ? null : (total ?? items.length) + ' ' + t('nav.anime');
+  if (failed) return null;
+  const count = total ?? items.length;
+  // AniList answers 5000 for any long list, so with filters the number says nothing.
+  if (count === 5000 && narrowed) return null;
+  return count + (count === 5000 ? '+ ' : ' ') + t('nav.anime');
 }
 
 export function Placeholders({ mode }: { mode?: string }) {
@@ -43,11 +54,15 @@ export function Placeholders({ mode }: { mode?: string }) {
   );
 }
 
-export function Cards({ params, results }: CatalogProps) {
+export function Cards({
+  params,
+  results,
+  onPage,
+}: CatalogProps & { onPage: (page: number) => void }) {
   const { t } = useTranslation('common'),
     router = useRouter();
   const { page, mode } = params;
-  const { items, more, failed } = use(results);
+  const { items, more, last, failed } = use(results);
   return (
     <>
       <h2 className="sr-only">{t('nav.catalog')}</h2>
@@ -76,26 +91,14 @@ export function Cards({ params, results }: CatalogProps) {
           </p>
         )
       )}
-      {!failed && (page > 1 || more) && (
-        <nav>
-          {page > 1 && (
-            <Link
-              href={catalogUrl({ ...params, page: page - 1 })}
-              aria-label={t('actions.previous')}
-            >
-              <ChevronLeft />
-            </Link>
-          )}
-          <b>{page}</b>
-          {more && (
-            <Link
-              href={catalogUrl({ ...params, page: page + 1 })}
-              aria-label={t('actions.next')}
-            >
-              <ChevronRight />
-            </Link>
-          )}
-        </nav>
+      {!failed && (
+        <Pagination
+          base={catalogUrl({ ...params, page: 1 })}
+          page={page}
+          last={last}
+          more={more}
+          onPage={onPage}
+        />
       )}
     </>
   );

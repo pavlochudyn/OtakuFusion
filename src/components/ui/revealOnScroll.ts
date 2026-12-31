@@ -41,8 +41,12 @@ export function revealOnScroll(root: HTMLElement) {
   });
 
   function watch(node: HTMLElement) {
+    if (node.closest('.profile-shell')) return;
     if (node.matches(cards)) seen.observe(node);
-    else node.querySelectorAll(cards).forEach((card) => seen.observe(card));
+    else
+      node.querySelectorAll(cards).forEach((card) => {
+        if (!card.closest('.profile-shell')) seen.observe(card);
+      });
   }
   const added = new MutationObserver((records) => {
     for (const record of records) {

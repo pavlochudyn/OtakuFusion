@@ -182,7 +182,7 @@ export async function loadAwards() {
     1,
     'bio',
     'Introduction|Знайомство|Vorstellung',
-    'Profile bio|Опис профілю|Profiltext',
+    'Profile status|Статус у профілі|Profilstatus',
     Number(!!user.bio?.trim()),
     [1]
   );

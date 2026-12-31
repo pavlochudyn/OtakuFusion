@@ -13,7 +13,7 @@ export async function GET(
   const query = new URL(req.url).searchParams;
   if (
     !['browse', 'search', 'schedule', 'title'].includes(resource) ||
-    query.size > 6 ||
+    query.size > 7 ||
     query.toString().length > 1500 ||
     new Set(query.keys()).size !== query.size
   )

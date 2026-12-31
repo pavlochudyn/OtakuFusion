@@ -1,0 +1,52 @@
+.way-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 30px;
+  a,
+  span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--way-control);
+    height: var(--way-control);
+    padding: 0 8px;
+    font: 600 14px/1 var(--of-font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--of-text-secondary);
+  }
+  span {
+    min-width: 20px;
+    padding: 0;
+  }
+  a {
+    border: 1px solid var(--of-border);
+    border-radius: var(--of-radius-md);
+    background: var(--of-surface-raised);
+    transition:
+      background-color var(--way-hover),
+      border-color var(--way-hover),
+      color var(--way-hover);
+    &:hover {
+      color: var(--of-text);
+      border-color: var(--of-border-strong);
+    }
+    &[aria-current] {
+      color: var(--of-text);
+      background: linear-gradient(110deg, #926cff52, #607dff36);
+      border-color: #b6a3ff4a;
+    }
+  }
+  @media (max-width: 420px) {
+    gap: 4px;
+    a {
+      min-width: 36px;
+      padding: 0 4px;
+    }
+    span {
+      min-width: 12px;
+    }
+  }
+}

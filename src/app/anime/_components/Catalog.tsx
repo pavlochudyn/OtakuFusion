@@ -1,5 +1,11 @@
 'use client';
-import { Suspense, useOptimistic, useState, useTransition } from 'react';
+import {
+  Suspense,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -13,11 +19,13 @@ import { useTranslation } from '@/i18n/useTranslation';
 import { WaySelect } from '@/components/ui/WaySelect';
 import {
   catalogUrl,
+  activeFilters,
   choices,
   localOnly,
   parseCatalog,
   type CatalogParams,
 } from '../filters';
+import { ActiveFilters } from './ActiveFilters';
 import { CatalogFilters } from './CatalogFilters';
 import {
   Cards,
@@ -52,6 +60,12 @@ export function Catalog({ params: current, results }: CatalogProps) {
       router.push(url, { scroll: false });
     });
   }
+  const top = useRef<HTMLElement>(null);
+  function turnPage(page: number) {
+    update({ page });
+    top.current?.scrollIntoView();
+  }
+  const active = activeFilters(params);
   const name = (v: string) => t('browse.' + v, { defaultValue: v });
   return (
     <div className="av-catalog">
@@ -63,15 +77,16 @@ export function Catalog({ params: current, results }: CatalogProps) {
         onClick={() => show(!visible)}
       >
         <SlidersHorizontal size={16} /> {t('audit.filters')}
+        {active.length > 0 && <b className="filter-count">{active.length}</b>}
       </button>
       <div className="catalog-layout">
         <CatalogFilters params={params} expanded={visible} onChange={update} />
-        <section>
+        <section ref={top}>
           <header>
             <span>
               {!pending && (
                 <Suspense key={key} fallback={null}>
-                  <Count results={results} />
+                  <Count results={results} narrowed={active.length > 0} />
                 </Suspense>
               )}
             </span>
@@ -108,11 +123,12 @@ export function Catalog({ params: current, results }: CatalogProps) {
               ))}
             </div>
           </header>
+          <ActiveFilters filters={active} onChange={update} />
           {pending ? (
             <Placeholders mode={mode} />
           ) : (
             <Suspense key={key} fallback={<Placeholders mode={mode} />}>
-              <Cards params={params} results={results} />
+              <Cards params={params} results={results} onPage={turnPage} />
             </Suspense>
           )}
         </section>

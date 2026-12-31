@@ -51,6 +51,10 @@
     "rights": "All rights reserved.",
     "support": "Support on Patreon"
   },
+  "pages": {
+    "label": "Pages",
+    "page": "Page {{number}}"
+  },
   "actions": {
     "save": "Save changes",
     "saving": "Saving…",
@@ -341,12 +345,13 @@
     "lastWeek": "Last 7 days",
     "statistics": "Statistics",
     "achievements": "Achievements",
-    "addBio": "Add a bio",
+    "addStatus": "Add a status…",
     "share": "Share",
     "copied": "Link copied",
     "copyFailed": "Copy failed",
-    "bio": "Bio",
-    "bioPlaceholder": "What are you watching lately?",
+    "status": "Status",
+    "editStatus": "Edit status",
+    "statusPlaceholder": "What are you watching?",
     "usernameHint": "Your public profile link uses this name.",
     "provider": "Sign-in provider",
     "loading": "Loading profile",
@@ -504,7 +509,10 @@
     "skipOutro": "Skip Outro",
     "skipIntro": "Skip Intro",
     "nextEpisode": "Next Episode",
-    "settings": "Playback settings"
+    "settings": "Playback settings",
+    "processing": "Processing",
+    "bufferingState": "Buffering",
+    "unavailable": "Unavailable"
   },
   "userMenu": {
     "settings": "Settings",
@@ -602,7 +610,14 @@
     "END_DATE_DESC": "End date",
     "updated": "Recently updated",
     "title": "Title",
-    "year": "Year"
+    "year": "Year",
+    "age": "Age rating",
+    "ageAll": "All",
+    "ageSafe": "Hide 18+",
+    "ageOnly": "Only 18+",
+    "removeFilter": "Remove filter: {{name}}",
+    "clearAll": "Clear all",
+    "genreHint": "Matches all chosen genres"
   },
   "library": {
     "name": "Library",

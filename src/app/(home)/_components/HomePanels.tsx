@@ -3,6 +3,7 @@ import { Suspense, use, useState } from 'react';
 import { useTranslation } from '@/i18n/useTranslation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { TitleLink } from '@/components/ui/TitleLink';
 import { PanelBone, TalkBones } from './HomeSkeleton';
 import { SlideArt } from '@/components/ui/SlideArt';
 import { RemoteImage } from '@/components/ui/RemoteImage';
@@ -50,14 +51,14 @@ function RandomPick({ source }: Props) {
           <Shuffle size={17} />
         </button>
       </header>
-      <Link className="av-random" href={'/watch/' + pick.id}>
+      <TitleLink className="av-random" href={'/watch/' + pick.id}>
         {(pick.heroImageUrl || pick.poster) && (
           <SlideArt priority src={pick.heroImageUrl || pick.poster} />
         )}
         <b key={pick.id}>
           {pick.title} <ArrowRight size={17} />
         </b>
-      </Link>
+      </TitleLink>
     </section>
   );
 }
@@ -67,7 +68,7 @@ function TalkLinks({ source }: Props) {
     <>
       {' '}
       {data.trending.slice(0, 3).map((x) => (
-        <Link
+        <TitleLink
           className="av-talk"
           key={x.id}
           href={'/watch/' + x.id + '#discussion'}
@@ -77,7 +78,7 @@ function TalkLinks({ source }: Props) {
           )}
           {x.title}
           <ArrowRight size={16} />
-        </Link>
+        </TitleLink>
       ))}
     </>
   );
@@ -110,7 +111,7 @@ export function HomePanels({ source }: Props) {
           ) : comments?.length ? (
             <div className="av-latest">
               {comments.map((c) => (
-                <Link key={c.id} href={'/watch/' + c.animeId + '#discussion'}>
+                <TitleLink key={c.id} href={'/watch/' + c.animeId + '#discussion'}>
                   <b>
                     {c.author} {c.rating && '★ ' + c.rating + '/10'}
                   </b>
@@ -118,7 +119,7 @@ export function HomePanels({ source }: Props) {
                     {new Date(c.created).toLocaleDateString(i18n.language)}
                   </time>
                   <p>{c.excerpt}</p>
-                </Link>
+                </TitleLink>
               ))}
             </div>
           ) : (
