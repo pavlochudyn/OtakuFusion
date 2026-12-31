@@ -5,9 +5,12 @@ import { useTranslation } from '@/i18n/useTranslation';
 import type { OfficialService } from '../../lib/official-services';
 
 const LOGOS: Record<string, string> = {
-  // The view box leaves out the wordmark, unreadable at this size.
+  // A view box shows only the part of a logo that is readable at this size.
   Crunchyroll: '/icon/Crunchyroll_Logo.svg#svgView(viewBox(19,0,213,213))',
   Netflix: '/icon/Netflix_icon.svg',
+  'Prime Video':
+    '/icon/Amazon_Prime_Video_logo.svg#svgView(viewBox(186,144,430,104))',
+  Hulu: '/icon/Hulu_logo_(2018).svg#svgView(viewBox(-9,0,71,71))',
 };
 
 export function TitleServices({ services }: { services: OfficialService[] }) {
@@ -31,7 +34,7 @@ export function TitleServices({ services }: { services: OfficialService[] }) {
                   src={LOGOS[name]}
                   alt=""
                   width={22}
-                  height={22}
+                  height={name === 'Prime Video' ? 5 : 22}
                   unoptimized
                 />
               ) : (
